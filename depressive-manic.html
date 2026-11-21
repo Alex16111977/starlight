@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<script src="theme.js" data-native="light"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Starlight — Депресивний і маніакальний типи</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Montserrat:wght@100;200;300;400&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{width:100%;min-height:100%;background:#edecf3;font-family:'Montserrat',sans-serif;color:rgba(52,58,94,.85);scroll-behavior:smooth}
+body{min-height:100vh;position:relative;overflow-x:hidden}
+canvas{position:fixed;inset:0;z-index:0}
+.nebula{position:fixed;inset:0;z-index:1;pointer-events:none}
+.nebula::before{content:'';position:absolute;width:70vw;height:70vw;top:50%;left:50%;transform:translate(-50%,-50%);background:radial-gradient(ellipse,rgba(120,160,200,.20) 0%,rgba(80,120,180,.12) 35%,transparent 70%);border-radius:50%;animation:breath 8s ease-in-out infinite alternate}
+.nebula::after{content:'';position:absolute;width:40vw;height:60vw;top:30%;left:60%;transform:translate(-50%,-50%);background:radial-gradient(ellipse,rgba(212,175,110,.16) 0%,transparent 60%);border-radius:50%;animation:breath 11s ease-in-out infinite alternate-reverse}
+@keyframes breath{from{transform:translate(-50%,-50%) scale(1)}to{transform:translate(-50%,-50%) scale(1.15)}}
+
+.content{position:relative;z-index:10;max-width:860px;margin:0 auto;padding:60px 32px 100px}
+.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:72px;opacity:0;animation:riseIn 1s .2s ease forwards}
+.back{font-size:11px;font-weight:400;letter-spacing:0.16em;color:rgba(52,58,94,.75);text-transform:uppercase;text-decoration:none;transition:color .4s;padding-bottom:4px;border-bottom:1px solid transparent}
+.back:hover{color:rgba(52,58,94,.9);border-bottom-color:rgba(52,58,94,.3)}
+.page-logo{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:24px;letter-spacing:.15em;color:transparent;background:linear-gradient(135deg,#8ab0ff,#c8d8ff,#fff,#d4af6e);-webkit-background-clip:text;background-clip:text}
+
+.page-title{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(42px,8vw,72px);letter-spacing:.1em;color:transparent;background:linear-gradient(135deg,#8ab0ff 0%,#c8d8ff 30%,#fff 50%,#d4af6e 70%,#c8d8ff 100%);-webkit-background-clip:text;background-clip:text;text-align:center;margin-bottom:16px;opacity:0;animation:riseIn 1.2s .4s ease forwards}
+.page-subtitle{text-align:center;font-size:12px;font-weight:400;letter-spacing:0.16em;color:rgba(52,58,94,.75);text-transform:uppercase;margin-bottom:64px;opacity:0;animation:riseIn 1s .7s ease forwards}
+
+.divider{display:flex;align-items:center;gap:16px;justify-content:center;margin:48px 0}
+.div-dot{width:3px;height:3px;border-radius:50%;background:rgba(52,58,94,.3)}
+.div-dot.big{width:5px;height:5px;background:rgba(52,58,94,.6);box-shadow:0 0 8px rgba(52,58,94,.3)}
+.div-line{width:60px;height:1px;background:linear-gradient(to right,transparent,rgba(52,58,94,.2),transparent)}
+
+.section{opacity:0;animation:riseIn 1s ease forwards;margin-bottom:56px}
+.section-title{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(24px,4vw,32px);letter-spacing:.08em;color:rgba(36,40,68,1);margin-bottom:24px;position:relative;padding-left:20px}
+.section-title::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:6px;height:6px;border-radius:50%;background:#8ab0ff;box-shadow:0 0 12px #8ab0ff}
+.section p{font-size:15px;font-weight:300;line-height:1.85;color:rgba(36,40,68,.9);margin-bottom:16px}
+.section p a{color:#3f4a9e;text-decoration:none;border-bottom:1px solid rgba(138,176,255,.35)}
+.section p a:hover{color:#3f4a9e}
+
+.hero-quote{text-align:center;padding:40px 20px;margin-bottom:24px;position:relative}
+.hero-quote::before,.hero-quote::after{content:'';position:absolute;left:50%;transform:translateX(-50%);width:80px;height:1px;background:linear-gradient(to right,transparent,rgba(212,175,110,.4),transparent)}
+.hero-quote::before{top:0}.hero-quote::after{bottom:0}
+.hero-text{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(22px,3.6vw,32px);line-height:1.4;color:transparent;background:linear-gradient(135deg,#8ab0ff,#c8d8ff,#fff,#d4af6e);-webkit-background-clip:text;background-clip:text;margin-bottom:18px}
+
+.phrases{display:grid;grid-template-columns:1fr;gap:16px;margin-top:20px}
+.phrase{background:rgba(52,58,94,.06);border:1px solid rgba(52,58,94,.14);border-radius:16px;padding:28px;transition:all .4s;position:relative;overflow:hidden;display:flex;gap:22px;align-items:flex-start}
+.phrase::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent);opacity:0;transition:opacity .4s}
+.phrase:hover{background:rgba(52,58,94,.10);border-color:rgba(52,58,94,.25);transform:translateY(-4px)}
+.phrase:hover::before{opacity:1}
+.phrase-icon{font-size:28px;flex-shrink:0;width:36px;text-align:center}
+.phrase-body{flex:1;min-width:0}
+.phrase-said{font-family:'Cormorant Garamond',serif;font-weight:400;font-style:italic;font-size:17px;line-height:1.5;color:rgba(36,40,68,.92);margin-bottom:12px}
+.reply-label{font-size:12px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:#3c6352;margin-bottom:6px}
+.reply-text{font-size:14px;font-weight:300;line-height:1.75;color:rgba(36,40,68,.9)}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;margin-top:20px}
+.card{background:rgba(52,58,94,.06);border:1px solid rgba(52,58,94,.14);border-radius:16px;padding:28px 24px;transition:all .4s;position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent);opacity:0;transition:opacity .4s}
+.card:hover{background:rgba(52,58,94,.10);border-color:rgba(52,58,94,.25);transform:translateY(-4px)}
+.card:hover::before{opacity:1}
+.card-icon{font-size:28px;margin-bottom:14px;display:block}
+.card-title{font-family:'Cormorant Garamond',serif;font-weight:400;font-size:18px;letter-spacing:.05em;color:rgba(36,40,68,.95);margin-bottom:10px}
+.card-text{font-size:14px;font-weight:300;line-height:1.75;color:rgba(36,40,68,.9)}
+
+.highlight{background:linear-gradient(135deg,rgba(138,176,255,.10),rgba(212,175,110,.07));border:1px solid rgba(138,176,255,.20);border-radius:20px;padding:36px 32px;margin-top:20px;position:relative;overflow:hidden}
+.highlight::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent)}
+.highlight p{font-size:15px;font-weight:300;line-height:1.85;color:rgba(36,40,68,.92);margin:0}
+.highlight em{font-style:normal;color:#7a5410}
+
+.warn{background:linear-gradient(135deg,rgba(178,60,46,.10),rgba(200,120,40,.05));border:1px solid rgba(178,60,46,.26);border-radius:20px;padding:32px 30px;margin-top:20px;position:relative;overflow:hidden}
+.warn::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(178,60,46,.4),transparent)}
+.warn p{font-size:15px;font-weight:300;line-height:1.85;color:rgba(96,44,32,.92);margin:0 0 12px}
+.warn p:last-child{margin-bottom:0}
+.warn em{font-style:normal;color:#9c2f22}
+
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
+.col{border-radius:16px;padding:24px;border:1px solid rgba(52,58,94,.14)}
+.col.bad{background:rgba(180,80,120,.06);border-color:rgba(180,80,120,.18)}
+.col.good{background:rgba(138,176,255,.06);border-color:rgba(138,176,255,.18)}
+.col-label{font-size:11px;font-weight:400;letter-spacing:0.16em;text-transform:uppercase;margin-bottom:14px}
+.col.bad .col-label{color:#242844}
+.col.good .col-label{color:#505b71}
+.col-text{font-family:'Montserrat',sans-serif;font-weight:400;font-style:normal;font-size:15px;line-height:1.75;color:rgba(36,40,68,.9)}
+.col-note{font-size:12px;font-weight:200;line-height:1.8;color:rgba(52,58,94,.85);margin-top:10px}
+@media (max-width:600px){.compare{grid-template-columns:1fr}}
+
+.question-card{background:linear-gradient(135deg,rgba(138,176,255,.08),rgba(212,175,110,.05));border:1px solid rgba(52,58,94,.15);border-radius:20px;padding:44px 36px;margin-top:24px;text-align:center;position:relative;overflow:hidden}
+.question-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(212,175,110,.5),transparent)}
+.question-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.3),transparent)}
+.question-label{font-size:11px;font-weight:400;letter-spacing:0.16em;text-transform:uppercase;color:rgba(52,58,94,.85);margin-bottom:18px}
+.question-main{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(22px,3.4vw,30px);color:transparent;background:linear-gradient(135deg,#8ab0ff,#c8d8ff,#fff,#d4af6e);-webkit-background-clip:text;background-clip:text;line-height:1.3}
+
+.final-quote{text-align:center;padding:50px 20px;margin-top:20px;position:relative}
+.final-quote::before,.final-quote::after{content:'';position:absolute;left:50%;transform:translateX(-50%);width:120px;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent)}
+.final-quote::before{top:0}.final-quote::after{bottom:0}
+.final-text{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(18px,2.6vw,24px);line-height:1.6;color:rgba(52,58,94,.88);max-width:620px;margin:0 auto}
+.final-text strong{font-weight:400;color:#7a5410}
+
+@keyframes riseIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.shoot{position:fixed;width:2px;height:2px;background:white;border-radius:50%;z-index:5;pointer-events:none}
+.shoot::after{content:'';position:absolute;top:50%;right:2px;transform:translateY(-50%);width:120px;height:1px;background:linear-gradient(to left,white,transparent)}
+.nav-card.read::after{content:'✓';position:absolute;top:12px;right:12px;width:22px;height:22px;border-radius:50%;background:rgba(212,175,110,.9);color:#080b1a;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;z-index:6;box-shadow:0 0 10px rgba(212,175,110,.5)}
+.read-toggle{display:block;margin:48px auto 0;padding:14px 32px;background:rgba(52,58,94,.06);border:1px solid rgba(52,58,94,.25);border-radius:100px;color:rgba(52,58,94,.8);font-family:'Montserrat',sans-serif;font-size:12px;font-weight:400;letter-spacing:0.14em;text-transform:uppercase;cursor:pointer;transition:all .3s;position:relative;z-index:10}.read-toggle:hover{background:rgba(212,175,110,.1);border-color:rgba(212,175,110,.4);color:rgba(36,40,68,.95)}.read-toggle.active{background:rgba(212,175,110,.18);border-color:rgba(212,175,110,.6);color:#7a5410}
+
+/* sl-light-v1 — світла тема (dark→light) */
+html{color:rgba(52,58,94,.9)!important}
+.page-title,.hero-text,.question-main,.page-logo{background:linear-gradient(135deg,#5261c2,#7a5fbe,#313868,#a9772e,#5f63bd)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
+.section-title{color:#242844!important}
+.section-title::before,.div-dot.big{background:#5261c2!important;box-shadow:0 0 12px rgba(82,97,194,.4)!important}
+.section p a{color:#5a3f9e!important;border-bottom-color:rgba(122,95,190,.45)!important}
+.section p a:hover{color:#3f4a9e!important}
+.highlight em,.final-text strong{color:#7a5410!important}
+.warn em{font-style:normal;color:#9c2f22!important}
+.warn p{color:rgba(96,44,32,.92)!important}
+.card,.phrase{background:rgba(52,58,94,.05)!important;border-color:rgba(52,58,94,.14)!important}
+.card:hover,.phrase:hover{background:rgba(52,58,94,.09)!important;border-color:rgba(52,58,94,.25)!important}
+.card-title{color:#242844!important}.card-text{color:rgba(36,40,68,.9)!important}
+.phrase-icon{color:#7a5410!important}
+.phrase-said{color:#242844!important}
+.reply-text{color:rgba(36,40,68,.92)!important}
+.reply-label{color:#146239!important}
+.highlight{background:linear-gradient(135deg,rgba(82,97,194,.08),rgba(148,103,23,.07))!important;border-color:rgba(52,58,94,.16)!important}
+.highlight p{color:rgba(36,40,68,.9)!important}
+.warn{background:linear-gradient(135deg,rgba(178,60,46,.10),rgba(200,120,40,.05))!important;border-color:rgba(178,60,46,.26)!important}
+.question-card{background:linear-gradient(135deg,rgba(82,97,194,.08),rgba(148,103,23,.06))!important;border-color:rgba(52,58,94,.15)!important}
+.col-label{color:#242844!important}
+.col.bad .col-label{color:#9c2f22!important}
+.col.good .col-label{color:#146239!important}
+.col.good{background:rgba(31,122,77,.07)!important;border-color:rgba(31,122,77,.22)!important}
+.col.bad{background:rgba(178,60,46,.06)!important;border-color:rgba(178,60,46,.20)!important}
+.col-text{color:rgba(36,40,68,.9)!important}
+.col-note{color:rgba(52,58,94,.8)!important}
+.final-text{color:rgba(52,58,94,.9)!important}
+.nebula::before{background:radial-gradient(ellipse,rgba(150,140,220,.16) 0%,rgba(120,150,230,.09) 35%,transparent 70%)!important}
+.nebula::after{background:radial-gradient(ellipse,rgba(220,150,180,.10) 0%,transparent 60%)!important}
+.shoot{background:#7a5fbe!important}
+.shoot::after{background:linear-gradient(to left,#7a5fbe,transparent)!important}
+.read-toggle{color:#4a4f78!important;border-color:rgba(52,58,94,.25)!important}
+.read-toggle:hover{background:rgba(148,103,23,.10)!important;border-color:rgba(148,103,23,.4)!important;color:#2c2c2c!important}
+.read-toggle.active{background:rgba(148,103,23,.16)!important;border-color:rgba(148,103,23,.55)!important;color:#7a5410!important}
+.soft{background:linear-gradient(135deg,rgba(110,200,160,.08),rgba(138,176,255,.05));border:1px solid rgba(110,200,160,.22);border-radius:20px;padding:32px 30px;margin-top:20px;position:relative;overflow:hidden}
+.soft p{font-size:15px;font-weight:300;line-height:1.85;color:#146239;margin:0}
+.soft em{font-style:normal;color:#146239}
+.quote-block{padding:28px 28px;border-left:2px solid rgba(148,103,23,.45);margin:24px 0;background:rgba(212,175,110,.08);border-radius:0 16px 16px 0}
+.quote-block p{font-family:'Cormorant Garamond',serif;font-weight:400;font-style:italic;font-size:18px;line-height:1.6;color:rgba(36,40,68,.94);margin-bottom:10px}
+.qa{font-size:11px;font-weight:400;letter-spacing:0.14em;text-transform:uppercase;color:#7a5410}
+.key-tag{display:inline-block;font-size:9.5px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:#7a5410;background:rgba(212,175,110,.14);border:1px solid rgba(212,175,110,.4);border-radius:100px;padding:3px 10px;margin-left:10px;vertical-align:middle}
+.rule-num{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:15px;color:rgba(52,58,94,.5);margin-right:8px}
+.safin-note{font-size:12.5px;font-weight:300;font-style:italic;color:rgba(52,58,94,.68);margin-top:8px}
+.hero-author{font-size:11px;font-weight:400;letter-spacing:0.18em;text-transform:uppercase;color:rgba(52,58,94,.85);margin-top:18px}
+.reply{margin-top:14px;padding-top:14px;border-top:1px solid rgba(31,122,77,.32)}
+.reply-label{font-family:'Montserrat',sans-serif;font-size:12px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:#146239;margin-bottom:10px}
+.reply-text{font-family:'Montserrat',sans-serif;font-style:normal;font-size:15px;font-weight:400;line-height:1.75;color:rgba(36,40,68,.92)}
+.num-list{display:grid;gap:10px;margin-top:20px}
+.num-row{display:flex;gap:14px;align-items:flex-start;background:rgba(52,58,94,.05);border:1px solid rgba(52,58,94,.13);border-radius:14px;padding:16px 18px}
+.num-badge{flex-shrink:0;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:13px;color:#7a5410;background:rgba(212,175,110,.16);border:1px solid rgba(212,175,110,.45)}
+.num-text{font-size:14.5px;font-weight:300;line-height:1.75;color:rgba(36,40,68,.9)}
+.page-subtitle{text-wrap:balance}
+</style></head>
+<body>
+<canvas id="stars"></canvas>
+<div class="nebula"></div>
+
+<div class="content">
+  <div class="header">
+    <a class="back" href="index.html">Home</a>
+    <span class="page-logo">Starlight</span>
+  </div>
+
+  <h1 class="page-title">Депресивний і маніакальний типи</h1>
+  <p class="page-subtitle">Неоплакане горе, самозвинувачення, втеча в дію й любов до себе</p>
+
+  <!-- Hero -->
+  <div class="section" style="animation-delay:.9s">
+    <div class="hero-quote">
+      <div class="hero-text">Депресивний і маніакальний типи він називає двома боками однієї монети.</div>
+      <div class="hero-author">Альберт Сафін</div>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Вступ: чому два типи в одному уроці -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Вступ: чому два типи в одному уроці</h2>
+    <p>Депресивний і маніакальний типи він називає двома боками однієї монети. Метал, з якого вона зроблена, це тема втрати, горя й прив'язаності. Якщо монета падає одним боком, людина переживає втрату через самозвинувачення («я поганий, тому мене кинули»): це депресивний полюс. Якщо іншим, через заперечення («у мене все чудово, мені ніхто не потрібен, життя триває»): це маніакальний полюс. Корінь один, відрізняються захисти. Не можна дослідити манію, не побачивши під нею прихованої депресії, і навпаки, у депресивної людини не побачивши прихованого голоду за любов'ю.</p>
+    <p>Це можуть бути двоє різних людей, стійко «глибокий, винуватий, меланхолійний» і стійко «гіперактивний, що заперечує проблеми». А може бути циклічний процес в одній людині, особливо в стресі: сьогодні ейфорія й грандіозні плани, завтра не можна встати з ліжка від відчуття нікчемності. Урок про механізми, які працюють в обох випадках.</p>
+    <p>Два яскраві портрети:</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Депресивний тип</strong> — «атлант», що несе на плечах провину. Він вибачається, навіть якщо йому наступили на ногу, «жилетка» для всіх друзів, глибокий, надійний, емпатичний. Внутрішній монолог: «якщо щось пішло не так, я недостатньо старався, я гірший за інших, щастя треба заслужити». Увесь гнів спрямовує на себе, щоб не зруйнувати стосунки.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Маніакальний тип</strong> — «біг по лезу ножа»: душа компанії, трудоголік, людина-феєрверк, спить по 4 години, 28 бізнесів і 16 хобі, говорить швидко, голосно жартує, ніколи не виглядає сумним. Монолог: «зупинятися не можна, якщо зупинюсь, накриє порожнеча, смуток для слабаків». Людей і досягнення використовує як знеболювальне, щоб втекти від внутрішньої діри.</div></div>
+    </div>
+    <p><strong>Діагностичний блок.</strong> Десять тверджень, кожне за шкалою від 1 до 10:</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">Часто відчуваю провину за події, на які об'єктивно не міг вплинути (поганий настрій партнера, розлучення батьків).</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">Приховую свої справжні негативні почуття (гнів, образу), щоб не зіпсувати стосунки.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">Часто ловлю себе на думці, що я гірший за інших, недостатньо хороший, фундаментально дефектний.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">Миттєво переключаюся на бурхливу діяльність, жарти чи роботу, щойно відчуваю сум чи тривогу.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">Не можу залишатися наодинці в тиші, потрібен постійний фон (спілкування, соцмережі, справи).</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">Я «жилетка» для інших, рятую й вислуховую, але просити допомоги для себе соромно чи страшно.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">Ідеалізую людей на початку, потім болісно розчаровуюся й звинувачую себе.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">Будь-який смуток перетворюю на гнів чи роздратування, або навпаки, будь-який гнів на сльози й самозвинувачення.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">Відчуваю, що моя цінність залежить від досягнень, корисності чи зовнішності.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">Відчуваю внутрішню порожнечу, яку заповнюю їжею, покупками, новими проєктами чи випадковими зв'язками.</div></div>
+    </div>
+    <p>Є три рівні крихкості психіки (метафора будинку): невротичний (міцний фундамент), прикордонний (тріщина в фундаменті), психотичний (замість фундаменту склеєні слиною карти з колоди).</p>
+    <p>Суть двох способів проживати втрату: депресивний «проковтує» втрату, спрямовує гнів на себе й зберігає об'єкт любові ціною власної самоповаги (почуває провину, щоб не відчувати безпорадність). Маніакальний користується запереченням: тікає від болю втрати в гіперактивність, тріумф, знецінення важливості прив'язаностей. Депресивний тоне в горі, маніакальний біжить по воді, бо боїться утонути, якщо зупиниться. Розуміння цих механізмів допомагає перестати або нескінченно себе звинувачувати, або нескінченно бігти від себе.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- 1. Чому я постійно відчуваю провину, хоч нічого поганого не зробив -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title"><span class="rule-num">1.</span> Чому я постійно відчуваю провину, хоч нічого поганого не зробив</h2>
+    <p><strong>Парадокс:</strong> провина часто захист від нестерпної безпорадності. Для психіки є щось страшніше, ніж бути поганим чи винним, це бути абсолютно безпорадним, «тріскою в океані хаосу». Тому вмикається стратегія «я винний»: якщо це моя вина, я міг учинити інакше, значить, у мене був контроль, я можу виправитися, мене пробачать, і все повернеться. Провина створює ілюзію контролю. Така людина воліє нести тягар провини, лише б не визнавати, що світ нерідко несправедливий, а інші люди автономні й можуть бути мною невдоволені, навіть без моєї причини.</p>
+    <p>Якщо брати на себе 100% провини й відповідальності за стосунки, ти забираєш у партнера його 50%. Провина — сигнал порушення меж (моїх чи чужих), але не доказ, що я всемогутній. Визнати своє безсилля в чомусь — не слабкість, а початок свободи від токсичної провини.</p>
+    <p><strong>Вправа «коло контролю»:</strong> намалювати коло. Усередині записати, що в конкретній тривожній ситуації залежало від мене (мої слова, вчинки). Зовні записати те, що не залежало (реакція іншого, погода, обставини, минуле, настрій партнера). Подивитися на зовнішнє й сказати вголос: «Тут моєї влади немає». Мозок поступово перестає обробляти чужі емоції як свою зону відповідальності.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- 2. Чому легше ненавидіти себе, ніж розізлитися на близького -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title"><span class="rule-num">2.</span> Чому легше ненавидіти себе, ніж розізлитися на близького</h2>
+    <p>Спрямування агресії на себе — спосіб зберегти стосунки з важливою людиною, яку боїшся втратити. Образ дитини, що залежить від батька чи матері: злитися на того, хто ображає, небезпечно (кинуть). Щоб зберегти образ «хорошого, люблячого» батька, дитина вирішує, що вона сама погана. У дорослому віці так само: придушуєш злість на партнера чи друга, бо несвідомо вважаєш її руйнівною, і всередині вона перетворюється на самокритику, депресивний стан чи психосоматику. Самоненависть — це згорнута, зупинена атака на іншого.</p>
+    <p>Тому гнів треба легалізувати: це не бажання руйнувати, а сигнал «мені боляче, зі мною так не можна». Злитися на кохану людину нормально, це не скасовує любові. <strong>Вправа — «неіменований лист гніву»:</strong> написати тому, хто зачепив (зараз чи в минулому), по схемі «я злюся на тебе за те, що… мене бісить, коли ти…» до повного вичерпання («папір усе витримає»). Наприкінці дописати: «Я маю право на цю злість, і ця злість не робить мене монстром». Це виводить агресію назовні й знімає напругу, а головне показує, що від твоєї злості світ не завалився. Стосунки руйнує нещирість і накопичені образи, а не гнів.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- 3. Звідки відчуття «я поганий, не заслуговую щастя» -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title"><span class="rule-num">3.</span> Звідки відчуття «я поганий, не заслуговую щастя»</h2>
+    <p>Зазвичай це не факт, а інтроєкт: чужа установка чи висновок, що я «проковтнув» у ранньому дитинстві й сприймаю як свій. Зовнішнє стало внутрішнім: моїй самосвідомості передує те, як мене усвідомлювали інші. Для несвідомого часу немає. <strong>Приклад:</strong> якщо новорічне свято в дитинстві супроводжувалося стресом від батьківської пиятики, то й за 40 років наближення Нового року може викликати тривогу: розум знає, що минуло 40 років, а тіло не знає.</p>
+    <p>Діти егоцентричні (через розвиток мозку): якщо в сім'ї щось погане (розлучення, холод, ігнорування, насильство, депресія мами, проблеми тата), дитина не думає «у батьків свої проблеми», а думає «я якийсь не такий, я не зміг зробити маму й тата щасливими». Так формуються глибинні переконання про власну дефектність. З часом реальні голоси критикуючих дорослих стають твоїм внутрішнім голосом, і ти починаєш ставитися до себе так, як ставилися до тебе. Тоді ти стаєш собі наглядачем і вважаєш, що щастя треба заслужити стражданням чи ідеальністю.</p>
+    <p><strong>Практика відстеження внутрішніх обвинувачень</strong> (на кшталт «ти лінивий осел, ти нікому не потрібен»): запитати себе (а) хто це сказав і чиїм голосом/інтонацією воно звучить (мама, тато, бабуся, вчителі); (б) чи це правда на 100%; (в) які є приклади, що це спростовують. <strong>Жарт:</strong> «ти тупий осел? скільки буде 3+5? вісім… то вже не тупий; подивись у дзеркало — шерсті ослячої нема». Ці установки чужорідні, їх треба переглядати й викидати. Ти народився гідним любові й щастя за самим фактом народження, решта — нав'язані умови й чужі проблеми. Також, коли тобі щось говорять інші, це зазвичай не про тебе, а про їхні фільтри й напругу, яку вони так знімають.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- 4. Чому я весь час перепрошую, навіть коли мене штовхнули -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title"><span class="rule-num">4.</span> Чому я весь час перепрошую, навіть коли мене штовхнули</h2>
+    <p>Постійні перепрошування — форма запобіжного захисту, спроба стати «безпечненьким» і відвернути можливу агресію. Часто так роблять ті, хто виріс у непередбачуваності й прихованій загрозі. Заздалегідь вибачаючись, подаєш сигнал: «Я не претендую на домінування, я маленький, не бийте». Сюди ж смайлики в повідомленнях «на всяк випадок». Це ще й спосіб керувати дистанцією: «ой, вибачте» означає не каяття, а прохання «не відкидайте мене, не сердьтеся». Людині здається, що саме її існування незручне для інших, і вона вибачається за те, що займає місце. Відмінність від мазохістичного типу: мазохіст знаходить привід страждати, щоб заслужити любов і прощення, а тут спроба стати безпечним.</p>
+    <p><strong>Мікровправа:</strong> слова формують реальність (не магічно, але вносять внесок), тож змінювати лінгвістичні звички. Скласти список ситуацій, де зазвичай вибачаюся першим, а поряд записати заміну через подяку чи констатацію: замість «вибач, що навантажую» — «дякую, що вислухав, мені це дуже цінно»; замість «вибачте, можна запитати» — «дякую за увагу й час, у мене кілька питань». Одне таке формулювання щодня. І фізично зайняти місце в просторі: сісти, розправити плечі, відчути вагу тіла, розслабити живіт, видихнути. Твоє існування не вимагає вибачень.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- 5. Чому я не можу просто сісти й відпочити, мене накриває тривога -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title"><span class="rule-num">5.</span> Чому я не можу просто сісти й відпочити, мене накриває тривога</h2>
+    <p>Тут перехід до маніакального полюса: активність — це маніакальний захист, втеча від того, що піднімається в тиші. <strong>Образ:</strong> біжиш тонким льодом, поки біжиш швидко, лід тримає, як зупинишся — провалишся. Під льодом депресивні почуття: печаль, горе, самотність, порожнеча, вразливість. Тому постійна зайнятість, скролінг стрічок, прибирання, робота до знемоги — усе заглушує внутрішній голос. Тривога в спокої — це страх зустрічі із собою.</p>
+    <p>Паузи треба витримувати дозовано, не «медитувати годину». <strong>Вправа «хвилини тиші»:</strong> таймер на 2 хвилини, відкласти телефон, нічого не робити. Потім сформулювати, які почуття виникли (нудьга, страх, провина за безділля, свербіж у руках), про що думалося, від чого хотілося втекти в дію. Мета — перевести тривогу з безформного стану в усвідомлений («назвати монстра на ім'я»; він втрачає силу). Справжній відпочинок можливий, коли перестаєш тікати від почуттів.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- 6. Душа компанії, коли всередині хочеться вити -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title"><span class="rule-num">6.</span> Душа компанії, коли всередині хочеться вити</h2>
+    <p>Це класична «усміхнена депресія» чи гіпоманіакальний захист: фасад веселощів, щоб ніхто не здогадався про біль, навіть сам. Переконання: «якщо мене побачать сумним чи слабким, я нікому не буду потрібен». Гумор і харизма стають валютою, за яку купується любов, але панує глибока самотність, бо люблять маску, а справжній (сумний, вразливий) сидить у підвалі. Чим яскравіший фасад, тим темніше всередині. Головний інструмент — заперечення важливості проблем («та дрібниця, усе клас»).</p>
+    <p><strong>Що робити:</strong> ризикнути зняти маску не перед усіма, а перед одним-двома довіреними. Близькість народжується не зі спільного сміху, а з можливості розділити біль. <strong>Вправа «маска і обличчя»:</strong> аркуш на дві колонки. Ліворуч фасад (що я показую людям: сильний, веселий, у мене ніколи нема проблем, я завжди всім допоможу). Праворуч обличчя/виворіт (що я насправді відчуваю на самоті: втомився, страшно, хочу на ручки, не знаю, що робити). Унизу дописати: «Обидві частини — це я. Мій смуток такий самий реальний, як моя радість». Це інтеграція особистості: визнати свою сумну, тіньову частину, і знімається величезна напруга, що йшла на підтримку «щасливого» фасаду. Бути живим важливіше, ніж бути веселим.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- 7. Чому я знецінюю людей, щойно вони стають мені важливими -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title"><span class="rule-num">7.</span> Чому я знецінюю людей, щойно вони стають мені важливими</h2>
+    <p>Це маніакальний захист: уникнути залежності й болю можливого розставання. Щойно людина стає значущою, психіка б'є тривогу: «якщо він стане надто важливим, він зможе мене зруйнувати, якщо піде». Щоб знешкодити небезпеку, несвідомо знецінюєш об'єкт прив'язаності наперед: у партнері бачиш лише недоліки (дурний, нудний, відразливий), бо «тоді мені не страшно його втратити». Знецінення — «щеплення від горя»: ти ніби кидаєш людину емоційно раніше, ніж вона гіпотетично кине тебе. Завдання — вчитися витримувати амбівалентність (двозначність, коли все є у всьому). <strong>Приклад-жарт:</strong> «Альберте, ти позіхнув у цьому випуску чотири рази, отже, випуск у цілому поганий». Позіхання не робить матеріал поганим. Волосина, що випала з ніздрі, не робить людину жахливою. Доросла любов — розуміння, що одна й та сама людина може бути прекрасною й дратівливою водночас. Варто ловити момент перемикання із захоплення на відразу й казати собі: «Мені зараз страшно зближуватися, тому я шукаю в ньому вад».</p>
+    <p><strong>Вправа:</strong> написати історію одного розчарування. Згадати людину, яку нещодавно знецінила. Що саме відштовхнуло (наприклад, невдало пожартував і одразу став «порожнім нікчемою»)? Що я відчула за секунду до цього (можливо, ніжність, страх не сподобатися, вразливість)? Дописати: «Я захищаюся від прив'язаності, знаходячи недоліки в людях» і поміркувати, наскільки це про мене. Знецінення захищає его, але залишає серце самотнім.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- 8. Чи може трудоголізм бути прихованою депресією -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title"><span class="rule-num">8.</span> Чи може трудоголізм бути прихованою депресією</h2>
+    <p>Так, і це один з найпоширеніших способів маскування: зовнішній успіх слугує кришкою над киплячим котлом болю. Працює «втеча в діяльність»: робота, досягнення, нескінченні проєкти дають дофамінові сплески, які тимчасово перекривають нестачу серотоніну (задоволення, спокою). Трудоголізм у цьому сенсі не любов до праці, а нездатність зупинитися: як зупиняєшся, відчуваєш порожнечу, провину чи безглуздість. Працюєш не щоб щось створити, а щоб чогось не відчувати. Самооцінка нестабільна й потребує щоденних доказів корисності.</p>
+    <p><strong>Мікровправа:</strong> розрізняти «бути» і «робити» (цінність особистості ≠ список виконаних завдань). Вводити періоди непродуктивності як лікувальну процедуру: заплановане «байдикування». Уявити, що на місяць немає можливості працювати й досягати цілей (гроші є, думати про них не треба), і продовжити речення: «Якщо я нічого не досягаю, я почуваюся…»; «Без моїх успіхів люди ставитимуться до мене як…»; «У вільний час я боюся зіткнутися з думкою про…». Це піднімає на поверхню глибинні переконання (наприклад «я нікчемний»). «Якщо біжиш марафон, щоб не чути своїх думок, усе одно прибіжиш до себе, тільки втомленішим».</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- 9. Чому я панічно боюся, що мене кинуть чи відкинуть -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title"><span class="rule-num">9.</span> Чому я панічно боюся, що мене кинуть чи відкинуть</h2>
+    <p>Страх здебільшого коріниться в порушенні постійності об'єкта: відсутності внутрішньої впевненості, що зв'язок зберігається, навіть коли ми не разом чи посварилися. У маленької дитини немає відчуття часу: мама пішла, значить, зникла назавжди. У нормі дитина вирощує всередині образ турботливого дорослого. При депресивній організації цей образ крихкий: відчуваєш себе цілісною тільки тоді, коли отримуєш підтвердження любові ззовні. Щойно партнер віддалився чи замовк, внутрішня опора руйнується й провалюєшся в дитячий стан покинутості й жаху («я не виживу сама»).</p>
+    <p>Тож треба вирощувати внутрішнього батька/матір: ставати для себе тим, хто тебе ніколи не кине, і вчитися втішати себе без негайного підтвердження від партнера («у тебе є я, ми разом»). Швидка допомога при паніці — діалог із собою:</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Голос страху:</strong> «Він не дзвонить. Він мене кинув. Я помру сама».</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Голос дорослого:</strong> «Стоп, це лише пауза. Навіть якщо стосунки закінчаться, у мене є я, я доросла, впораюся, я себе не кину».</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">Три факти, що підтверджують, що я можу про себе подбати (оточення, робота, житло, хобі, творчість, навички).</div></div>
+    </div>
+    <p><strong>Другий приклад:</strong> усміхнулася, у відповідь «цеглою обличчя», вже думає про колишню. Голос дорослого: «Це якісь внутрішні процеси іншої людини, причин може бути багато, майбутнього я не знаю, ніхто нічого в стосунках не гарантує, але у мене є я». Це переключення з емоційного мозку на раціональний і зміцнення автономності. Інша людина, як би сильно її не любила, — супутник, а не апарат штучного дихання. Ти можеш дихати сама.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- 10. Чому я обираю партнерів, які критикують чи ігнорують -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title"><span class="rule-num">10.</span> Чому я обираю партнерів, які критикують чи ігнорують</h2>
+    <p>Це компульсивне (нав'язливе) повторення: несвідоме прагнення переграти травматичний сценарій дитинства з надією на щасливий фінал. Психіка тягнеться не до приємного, а до знайомого. Якщо в дитинстві любов треба було заслуговувати, а батько/мати були холодні чи критикували, то тепла й доступна любов здається нудною чи підозрілою («не вірю, немає метеликів у животі», а метелики часто просто тривога й небезпека). Обираєш партнера, схожого на того самого батька, щоб нарешті зробити диво й змусити холодну людину себе полюбити: «якщо я доб'юся любові від того, хто не хоче її давати, доведу, що я такий хороший, що навіть він мене полюбить». Метелики в животі й шалена тривога часто одне й те саме відчуття впізнавання травми, а не любові. Треба усвідомити цей патерн і тренуватися витримувати «нудьгу» в здорових стосунках.</p>
+    <p><strong>Вправа «досьє на колишніх»:</strong> виписати три значущі стосунки чи дружби, де було важко. Для кожного: яка риса мене приваблювала, як мене ображали/ігнорували/критикували/зраджували, на кого з дитинства це схоже. Побачивши схему, перестаєш називати це долею: неусвідомлене проявляється ззовні як доля, а тепер видно вибір. Не для посипання голови попелом: «якщо колись я це обрав, можу обрати інше». Не можна переписати минуле, виправляючи іншого в теперішньому.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- 11. Як перестати рятувати інших і почати жити своїм життям -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title"><span class="rule-num">11.</span> Як перестати рятувати інших і почати жити своїм життям</h2>
+    <p>Рятівництво — шукати проблеми в інших і вирішувати їх, щоб відчувати себе потрібним. Часто це прихована потреба в любові й контролі та спосіб прожити власну потребу в турботі. Дві причини: це дає відчуття сили й потрібності («без мене він пропаде, значить, я важливий»), і ти проєктуєш на іншого власну безпорадну дитячу частину (піклуючись про «бідну подругу», безпечно піклуєшся про себе, бо визнати, що допомога потрібна мені, нестерпно соромно, а допомагати іншим почесно). Проєкція — це використання іншого як білого полотна, куди виплескуєш нестерпне.</p>
+    <p>Повертати її собі: щоразу, коли хочеться когось врятувати без прохання, зробити паузу й запитати: «Чого зараз потребую я сама?» Рятівництво часто маскує власну тривогу. <strong>Вправа:</strong> згадати останню ситуацію, де виручала на шкоду собі, і записати: що я зробила для нього/неї; чого не зробила для себе; яку подяку очікувала; що відчула, коли подяки не було чи її було мало. Це допомагає побачити невигідну угоду й прихований контракт, про який друга сторона не знає. Неможливо врятувати іншу людину, можна втратити себе, намагаючись. Людина може врятуватися сама, а ти не всемогутня й не можеш заборонити іншим страждати. Цикл: допомагаю іншим (ігноруючи себе) → вони «невдячні» → злюся → сил менше → мені потрібно більше допомоги → соромно просити → знову допомагаю іншим. Це ведмежі послуги.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- 12. Чому здається, що, якщо покажу себе справжнім, усі відвернуться -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title"><span class="rule-num">12.</span> Чому здається, що, якщо покажу себе справжнім, усі відвернуться</h2>
+    <p>Це наслідок формування хибного «я»: адаптивної маски, створеної, щоб відповідати очікуванням оточення й приховати «ганебну» справжню суть. Якщо дитину хвалили лише коли вона була зручною, слухняною чи успішною, а відкидали чи ігнорували, коли вона плакала, злилася чи чогось «не того» хотіла, вона робить висновок: «справжній я огидний, мене можна любити лише за функції». Формується глибокий токсичний сором. Здається, що всередині є щось (бажання, слабкість, агресія), що викличе в інших відразу, й живеш у постійній напрузі розвідника в тилу ворога.</p>
+    <p><strong>Практика:</strong> мікровідкриття вразливості, показувати маленькі шматочки своєї неідеальності й дивитися на реакцію (зазвичай катастрофи немає). Склади список із п'яти якостей чи фактів про себе, які ретельно ховаєш від широкого кола (я заздрісний, іноді не хочу бачити близьких, не впевнений у собі, хвилююся перед публічними виступами, іноді «розганяю порожняк»). Далі розширити до 15 пунктів, за які соромно собі зізнатися (заздрість, жадібність, лінь), і до кожного дописати: «Це теж я. Це людська якість». Уяви, що близька людина зізналася в такому: ти б її прогнав? Ні. Сором боїться світла, тож дай йому світло, хоча б на папері й для себе (не для публічного «я такий чесний»). Жартом: «хто каже, що не хоче сподобатися, тим більше хоче», а «мені ніхто не потрібен» каже той, хто шукає людину, якій це сказати. Близькість — коли тебе знають трохи справжнього й не тікають. Любов до маски — це не любов до тебе.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- 13. Неоплакане горе: що це і як воно керує життям через роки -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title"><span class="rule-num">13.</span> Неоплакане горе: що це і як воно керує життям через роки</h2>
+    <p>Неоплакане горе — емоційна капсула часу: втрата, яку психіка відмовилася визнати й пережити, бо тоді було надто боляче. У нормі, горюючи, ми поступово визнаємо, що людини чи ситуації вже немає, світ стає порожнім, а моє «Я» лишається цілим. А при неоплаканому горі я не відпускаю об'єкт: ніби проковтую його як камінь, щоб не розлучатися. Усередині утворюється склеп, і величезна енергія йде не на життя, а на охорону цього склепу, щоб не відчувати біль старої втрати. Проявляється хронічною втомою, апатією, нездатністю радіти новому (місце зайняте старим).</p>
+    <p>Горе не має терміну давності. Треба повернутися й доплакати, визнати значущість втрати, яку, можливо, знецінили («подумаєш, розлучення, переїзд у дитинстві»). <strong>Вправа «інвентаризація втрат»:</strong> розбити життя на етапи (дитинство, юність, доросле життя) і виписати втрати, про які заборонила собі плакати: смерть улюбленця, розрив дружби, втрата надії на ідеальну сім'ю, переїзд, смерть близької людини. Вибрати одну, менш емоційно заряджену, і розпочати. Єдиного покрокового алгоритму немає, але головні слова: «Мені досі шкода, що це сталося. Це було так важливо для мене». Завдання — перестати вважати важливі події неважливими, і це звільняє енергію, що йшла на обслуговування склепу. Практично: присвячувати по 20 хвилин на день кожній втраті: згадати, засумувати, поплакати, навіть «допомагати собі», як іноді мотивуєш себе піти в туалет перед довгою поїздкою. Те, що не прожито, доводиться носити в собі, а прожитий біль звільняє місце для нового щастя.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- 14. Здорова печаль чи депресивний стан -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title"><span class="rule-num">14.</span> Здорова печаль чи депресивний стан</h2>
+    <p>Здорова печаль — текуча емоція, що з'єднує зі світом. Депресія (у смисловому полі уроку) — застигле, статичне ураження, що відрізає від світу. Печаль накочує хвилею, досягає піку й відступає, приносячи полегшення (після сліз спокій, можна втішитися обіймами, чаєм чи сном). Самооцінка при цьому не страждає («світ сумний, а я нормальний, достатньо хороший»). Депресивний стан статичний, «мертва точка»: людина не відчуває живого болю, а відчуває відсутність почуттів, важкість, плиту на грудях, самооцінка падає. Депресія, за його метафорою, — це не «багато смутку», а захист від смутку через самознищення.</p>
+    <p>Здорова печаль: після неї «дощ пройшов, небо розсіялося». <strong>Прийом метафоризації:</strong> заплющити очі й описати внутрішній стан погодою: дощ (швидше за все печаль, він тимчасовий) чи вічна мерзлота, туман, болото (застигла депресія). Не примушувати себе силою. Слід боятися не сліз, а їх відсутності: здатність сумувати — ознака психічного здоров'я.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- 15. «Поворот проти себе» -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title"><span class="rule-num">15.</span> «Поворот проти себе»</h2>
+    <p>Захисний маневр, коли агресія, призначена зовнішньому кривднику, перенаправляється на власне «Я» чи тіло. <strong>Образ:</strong> у руках гарячий камінь (гнів), який хочеться кинути в того, хто завдав болю, але внутрішня цензура забороняє («соромно, небезпечно») і тримати його неможливо, тож кидаєш собі на ногу. Проявляється психосоматикою (головні болі), «випадковими» нещасними випадками, шкідливою поведінкою (алкоголь, переїдання). Психіка атакує своє тіло, бо воно не дасть здачі, на відміну від інших людей. Важливо навчитися помічати момент розвороту стрілки: коли хочеться себе покарати (виснажлива дієта, тренування «до виносу», недосипання, «бочка на себе: дурень, тупа ідіотка»), запитати: на кого ця злість насправді? Може бути реальна, уявна чи давно забута.</p>
+    <p><strong>Вправа:</strong> згадати недавню самокритику чи шкоду собі. Намалювати схематичну людину й стрілку від неї до себе, підписати стрілку своєю самокритикою («я тупий»). Потім перекреслити цю стрілку й намалювати нову від людини назовні, підписавши адресата злості (ім'я чи ситуація з дитинства чи недавнього минулого) і дописати: «Я повертаю цей вантаж за адресою». Можна висловитися на папері («папір витримає»). Так ти фізично змінюєш вектор агресії й допомагаєш перебудувати нейронні зв'язки із саморуйнування на самозахист. Твоє тіло — твій дім, а не поле бою. Не воюй із собою за чужі гріхи, залиш їхні гріхи їм.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- 16. Як змусити замовкнути внутрішнього критика -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title"><span class="rule-num">16.</span> Як змусити замовкнути внутрішнього критика</h2>
+    <p>Силою — неможливо: чим більше намагаєшся, тим він голосніше кричить. З ним треба вступати в суперечку й позбавляти авторитету. Це не голос істини, а внутрішній агресор, сплетений із батьківських заборон, страхів і суспільних очікувань. Його мета не зробити тебе кращим, а так налякати, щоб ти не висувалася й не ризикувала («ти в безпеці, бо навіть не встаєш із дивана, а значить, не впадеш»). Він живиться твоєю вірою в його правоту, тож перестати з ним зливатися: «Я не мій внутрішній критик». Ставитися до нього як до буркотливого радіо, яке не вимкнути, але можна перестати слухати, зробити тихіше й звернути увагу на голос внутрішнього підтримуючого батька/матері.</p>
+    <p><strong>Техніка:</strong> записати звинувачення критика («ти нічого не досягнеш, ти бездар, уже пізно, усе безглуздо, ти тупий») і сформулювати три факти (не емоції), що це спростовують. Жартом: «я одягнув цю сорочку, застебнув на гудзики, сиджу впевнено в кріслі (скільки рефлексів задіяно, щоб сидіти й не падати), записую цей урок — отже, “я тупий” не підходить». Це когнітивна переоцінка: вмикаєш логіку дорослого проти ірраціонального страху. Критик — нейронна звичка, спам у голові, і ти маєш право відправити його в спам («дякую за турботу, зроблю по-іншому. Як я можу себе підтримати?»).</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- 17. Як проживати втрату й смуток, не розвалюючись -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title"><span class="rule-num">17.</span> Як проживати втрату й смуток, не розвалюючись</h2>
+    <p>Секрет — дозування й наявність контейнера (простір або людина, здатні вмістити твої почуття). Руйнується людина не від болю, а від самотності в цьому болю й спроби пережити все одразу. Психіка працює ритмічно: занурення, виринання, занурення, виринання (синусоїда). Депресивні люди часто бояться почати плакати, думаючи, що не зупиняться, але це ілюзія: будь-яка емоція скінченна, якщо їй не заважати текти. Потрібні ритуали горювання, що перетворюють хаос почуттів на структурований процес: виділити 20 хвилин, окремий час і місце для смутку («є час плакати й час жити»).</p>
+    <p><strong>Ще вправа:</strong> письмо тому, чого не було. Часто людина горює не за тим, що було, а за тим, чого не сталося: за любов'ю, якої не було, за ненародженими дітьми, за нездійсненою кар'єрою, за відсутніми «кадрами мегауспіху» з соцмереж. Подякувати цьому образу-мрії за те, що давав надію, і попрощатися: «Моя люба мрія, я тебе відпускаю, щоб жити своє справжнє життя. Я визнаю, що цього не буде ніколи». Завдання — забирати енергію з фантазій і вкладати її в реальність.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- 18. Як знайти баланс: перестати звинувачувати себе й перестати тікати від почуттів -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title"><span class="rule-num">18.</span> Як знайти баланс: перестати звинувачувати себе й перестати тікати від почуттів</h2>
+    <p>Головне — перестати вимагати від себе й світу ідеальності та прийняти позицію цілісності: є і хороше, і погане, одне не виключає інше. <strong>Приклад:</strong> немовля бачить світ чорно-білим (мама або хороша, коли годує, або погана, коли її немає). Дорослішання — розуміння, що мама одна й та сама, вона і хороша, і погана в різні моменти, може любити й злитися водночас. Зцілення — прийняття своєї звичайності: можна злитися й бути хорошою людиною, «кринжувати» і лишатися хорошою, помилятися й бути гідним любові. Баланс — здатність витримувати недосконалість життя, не йдучи у відчай і депресію або в ейфорію й манію. <strong>Метафора:</strong> світ несправедливий (чудові люди рано помирають, а рецидивісти добре сплять), і це не привід не запалювати світло: «тьма буде, але є світло, давайте погріємося».</p>
+    <p><strong>Практика самосострадання:</strong> ставитися до себе так, як ставився б до кращого друга чи улюбленої дитини в біді (прийшла з двійкою, ти не відвернешся, а обіймеш). Щоранку нагадувати: «Сьогодні я дозволяю собі бути недосконалою. Я можу втомитися, можу чогось не знати, можу відчувати смуток, і мені не треба терміново від нього тікати. Я вже достатньо хороша без додаткових умов». На заперечення «що, лягти й нічого не робити?»: ні, багато чого можна робити й із цього стану (а не з відчуття «я дно, змушую себе»). Прочитати вголос і адаптувати під себе: цей шлях спершу як мурашина стежка, що з часом замінить магістраль самокритики. Вихід із депресивно-маніакальних гойдалок не в тому, щоб завмерти посередині, а в тому, щоб навчитися плавно гойдатися, насолоджуючись рухом життя, а не боячись його.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- З чим легко сплутати -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">З чим легко сплутати</h2>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Депресивний тип і мазохістичний:</strong> обидва страждають, скаржаться, у позиції жертви. Але депресивний почувається поганим і винним («я заслужив»), а мазохіст через страждання почувається морально вищим чи тримає прив'язаність («дивись, як я стараюся, ти мені винен»). У мазохіста є прихована гордість за страждання, у депресивного лише сором і провина.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Маніакальний і істеричний (театральний):</strong> обидва емоційні, яскраві, комунікабельні. Але істерик шукає уваги й тепла (тривога часто зав'язана на тілі), а маніакал шукає відволікання й драйву, його активність — втеча від туги. Істерик теплий і спокусливий, маніакал заводний, але поверхневий і вислизаючий.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Маніакальний і психопатичний:</strong> обоє імпульсивні, ризикують, ігнорують наслідки. Але психопат не відчуває прив'язаності й використовує людей, а маніакал здатен на прив'язаність, лише заперечує її значущість, щоб не відчувати біль можливої втрати.</div></div>
+    </div>
+    <p>Комбінації:</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Депресивно-мазохістичний:</strong> «класична жертва» (людина вважає, що народжена страждати, провина змішана з потребою страждати заради інших, вигоряє).</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Обсесивно-депресивний:</strong> «перфекціоніст у жалобі» (ставить нездійсненні стандарти, не досягає — провалюється в самознищення й провину, а вина раціоналізується: «я порушив правила, графік»).</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Маніакально-нарцисичний:</strong> грандіозність на максимальній швидкості, людина біжить не просто від болю, а до величі (успішні бізнесмени, що будують імперії, сплять по 4 години й ніколи не задоволені, бо зупинка загрожує обваленням самооцінки й зустріччю з порожнечею).</div></div>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Партнери -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Партнери</h2>
+    <p>Психіка шукає не ідеального партнера, а того, хто ідеально впишеться у внутрішній театр.</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Типовий партнер депресивного типу — нарцис або параноїк.</strong> Депресивному звично почуватися поганим і винним: нарцис охоче погодиться («ти не дотягуєш, але я так великодушний»), а параноїк буде звинувачувати, депресивний прийматиме провину на себе. Сценарій служіння й спокути: ідеалізує нарциса, живе його життям, отримуючи підтвердження своєї нікчемності, але зберігаючи ілюзію причетності до великого.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Типовий партнер маніакального типу — депресивний.</strong> Працює проективна ідентифікація (використання «травної системи» іншого, щоб він переварював те, що я сам не витримую): маніакальний не переносить свою депресивну частину, знаходить депресивного партнера, проєктує її в нього й каже «який ти нудний, важкий, сумний, треба тебе розтормошити», намагаючись зцілитися, змінюючи іншого. «Клоун і П'єро»: один вічно веселить і біжить, другий вічно ниє й гальмує, потрібні один одному, щоб скласти цілісну особистість.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Маніакальний і шизоїдний:</strong> маніакальний заповнює собою весь простір, говорить і діє за двох, а шизоїдний партнер стає вдячним (чи мовчазним) глядачем «моновистави» — безпечною публікою, що не поглинає.</div></div>
+    </div>
+    <p><strong>Питання для самодослідження в стосунках:</strong> яке почуття я делегую партнерові, щоб не відчувати його самому? Якщо ти маніакальний, можливо, партнер сумує замість тебе. Якщо депресивний, можливо, партнер виражає гнів і вимогливість замість тебе.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Словник термінів -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Словник термінів</h2>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Інтроєкт</strong> — чужа установка чи голос (зазвичай батьківський), проковтнута цілком без критичного осмислення й сприйнята як власна. <strong>Приклад із зошитом:</strong> батько кричить «пишеш як курка лапою»; щоб зменшити ймовірність, що на тебе нагримають, сам на себе кричиш завчасно, і потім робиш це все життя.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Проєкція</strong> — несвідомий перенос власних небажаних почуттів чи якостей на іншого (я злюся, але придушую, і мені здається, що всі навколо злі на мене).</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Маніакальний захист</strong> — психологічна стратегія уникнення душевного болю (втрата, провина, смуток) через гіперактивність, ейфорію, знецінення, заперечення проблем.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Постійність об'єкта</strong> — здатність зберігати емоційний зв'язок із коханою людиною, навіть коли її немає поруч чи ви посварилися. Дефіцит викликає паніку відкидання.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Амбівалентність</strong> — одночасне співіснування протилежних почуттів до однієї людини (любов і ненависть). Здатність її витримувати — ознака зрілої психіки.</div></div>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Висновки -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Висновки</h2>
+    <p>Шлях від депресивно-маніакальних гойдалок до стійкості — це не шлях до вічного позитиву («вау, ми на позитиві» — це якраз маніакальний тип), а шлях до цілісності: можна сумувати, не відчуваючи, що життя скінчилося; радіти, не боячись розплати; бути недосконалим, не відчуваючи себе дефектним. «Ти більший за свою травму і за свій захист, ти той, хто може спостерігати за обома й вибирати життя».</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Рівні організації (метафора дому) -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Рівні організації (метафора дому)</h2>
+    <p>Тип особистості — дизайн дому (бувають коктейлі), а рівень організації — міцність фундаменту: скеля (невротичний), пісок (прикордонний), болото (психотичний).</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Невротичний (здоровий):</strong> людина розуміє реальність, має цілісне «Я», здатна любити й працювати, її особливості — суперсила. Здоровий депресивний: емпатичний, надійний друг, глибокий співрозмовник, береться за відповідальність (іноді зайву), сумлінний, етичний. Здоровий маніакальний: енерджайзер, лідер, душа компанії, надихає, не застряє в проблемах, перетворює кризу на можливості, жартом лікує, багато працює, але вміє зупинитися, коли тіло каже «час відпочити». <strong>Приклади:</strong> Тоні Старк (маніакальний на невротичному рівні, суперпродуктивний), Северус Снейп (депресивний на здоровому рівні: вірність і глибина). Ставлення до себе цілісне («у мене є недоліки, але я загалом хороша людина»), самооцінка стабільна, стосунки зрілі. Із стресом справляється через творчість, роботу, альтруїзм, самоіронію, усвідомлене проживання почуттів.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Прикордонний:</strong> «тріснута плита чи пісок». Труднощі з контролем емоцій і стабільністю самооцінки, стрес викликає відкат у дитячі реакції. Депресивний: страждання стають способом життя, відчуття «я нікчема» накочує хвилями відчаю, прив'язаність липка («я помру без тебе»), образа ковтається, потім проривається пасивною агресією чи психосоматикою, критика сприймається як катастрофа. Маніакальний: активність лихоманкова, людина не може зупинитися, ризикована поведінка, випадкові зв'язки, шопоголізм, трудоголізм на знос, стосунки поверхневі (чарує й уникає, щойно починається близькість, боячись поглинання). Ставлення до себе: полярні гойдалки («то я ніщо, то грандіозний»), різкі стрибки від любові до ненависті до себе. Взаємодія зі іншими: залежна й маніпулятивна («врятуй мене чи розваж мене»), страх відкидання й страх поглинання, ідеалізація змінюється знеціненням. Основний спосіб боротьби зі стресом — «відігравання» (відіграти несвідомі імпульси чи фантазії через дії, замість того щоб усвідомити й проговорити: замість «мені образливо й боляче» людина напивається, зраджує партнеру й опиняється вранці п'яною в калюжі).</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Психотичний:</strong> хаос і відрив від реальності, межа між «Я» і світом стерта. Психотично-депресивний: тотальне переконання у своїй гріховності (здається, що винен у всіх світових катастрофах, що вже мертвий усередині, внутрішні органи згнили). Психотично-маніакальний: повний відрив у грандіозність (вважає себе богом, рятівником людства, вірить, що вміє літати, сну немає, мова безладна, скачка ідей), енергія руйнує тіло й соціальні зв'язки, а людина цього не помічає. <strong>Ілюстрація:</strong> Артур Флек, Джокер з однойменного фільму. Інші люди сприймаються як функції, об'єкти марення чи вороги, контакт із реальним іншим неможливий.</div></div>
+    </div>
+    <div class="final-quote">
+      <div class="final-text">Ти більший за свою травму і за свій захист, <strong>ти той, хто може спостерігати за обома й вибирати життя</strong>.</div>
+    </div>
+  </div>
+
+</div>
+<script>
+const canvas=document.getElementById('stars'),ctx=canvas.getContext('2d');
+let W,H,stars=[],mx=0,my=0;
+function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight}
+resize();window.addEventListener('resize',()=>{resize();build()});
+function rand(a,b){return a+Math.random()*(b-a)}
+function build(){stars=[];const N=Math.floor(W*H/1800);for(let i=0;i<N;i++)stars.push({x:rand(0,W),y:rand(0,H),r:rand(.2,1.6),ts:rand(.004,.018),to:rand(0,Math.PI*2),b:rand(.3,1),col:Math.random()<.15?'#b9b7d6':Math.random()<.1?'#d7c9a4':'#b4bdd8',px:rand(.01,.06)})}
+build();
+document.addEventListener('mousemove',e=>{mx=(e.clientX/W-.5)*2;my=(e.clientY/H-.5)*2});
+let t=0;
+function draw(){ctx.clearRect(0,0,W,H);t+=.016;stars.forEach(s=>{const tw=.5+.5*Math.sin(t*s.ts*60+s.to),a=s.b*(.3+.7*tw),px=s.x+mx*s.px*W*.02,py=s.y+my*s.px*H*.02;ctx.beginPath();ctx.arc(px,py,s.r,0,Math.PI*2);ctx.fillStyle=s.col;ctx.globalAlpha=a;ctx.fill();ctx.globalAlpha=1});requestAnimationFrame(draw)}draw();
+function shootStar(){const el=document.createElement('div');el.className='shoot';const sx=rand(W*.1,W*.9),sy=rand(H*.05,H*.4),ang=rand(15,45),dist=rand(200,400),dur=rand(600,1000);el.style.cssText='left:'+sx+'px;top:'+sy+'px;';document.body.appendChild(el);const rad=ang*Math.PI/180;el.animate([{transform:'translate(0,0)',opacity:1},{transform:'translate('+dist*Math.cos(rad)+'px,'+dist*Math.sin(rad)+'px)',opacity:0}],{duration:dur,easing:'ease-in',fill:'forwards'}).onfinish=()=>el.remove()}
+function sched(){shootStar();setTimeout(sched,rand(4000,12000))}setTimeout(sched,3000);
+</script>
+<script>/*sl-readv2*/(function(){try{if(!localStorage.getItem("sl-migrated-v2")){var rm=[];for(var i=0;i<localStorage.length;i++){var sk=localStorage.key(i);if(sk&&sk.indexOf("sl-read-")===0)rm.push(sk);}rm.forEach(function(sk){localStorage.removeItem(sk)});localStorage.setItem("sl-migrated-v2","1");}document.querySelectorAll("a.nav-card").forEach(function(c){var h=c.getAttribute("href");if(h&&localStorage.getItem("sl-read-"+h))c.classList.add("read");});var k=location.pathname.split("/").pop();if(k&&k!=="index.html"&&k!==""){var content=document.querySelector(".content");if(content){var key="sl-read-"+k;var btn=document.createElement("button");btn.className="read-toggle";var update=function(){var isRead=!!localStorage.getItem(key);btn.textContent=isRead?"✓ Прочитано":"Позначити прочитаним";btn.classList.toggle("active",isRead);};btn.onclick=function(){if(localStorage.getItem(key))localStorage.removeItem(key);else localStorage.setItem(key,Date.now());update();};update();content.appendChild(btn);}}}catch(e){}})();</script>
+<script src="nav-drawer.js" defer></script>
+</body>
+</html>

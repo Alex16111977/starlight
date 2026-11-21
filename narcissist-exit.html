@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<script src="theme.js" data-native="light"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Starlight — Вихід зі стосунків із нарцисом</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Montserrat:wght@100;200;300;400&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{width:100%;min-height:100%;background:#edecf3;font-family:'Montserrat',sans-serif;color:rgba(52,58,94,.85);scroll-behavior:smooth}
+body{min-height:100vh;position:relative;overflow-x:hidden}
+canvas{position:fixed;inset:0;z-index:0}
+.nebula{position:fixed;inset:0;z-index:1;pointer-events:none}
+.nebula::before{content:'';position:absolute;width:70vw;height:70vw;top:50%;left:50%;transform:translate(-50%,-50%);background:radial-gradient(ellipse,rgba(120,160,200,.20) 0%,rgba(80,120,180,.12) 35%,transparent 70%);border-radius:50%;animation:breath 8s ease-in-out infinite alternate}
+.nebula::after{content:'';position:absolute;width:40vw;height:60vw;top:30%;left:60%;transform:translate(-50%,-50%);background:radial-gradient(ellipse,rgba(212,175,110,.16) 0%,transparent 60%);border-radius:50%;animation:breath 11s ease-in-out infinite alternate-reverse}
+@keyframes breath{from{transform:translate(-50%,-50%) scale(1)}to{transform:translate(-50%,-50%) scale(1.15)}}
+
+.content{position:relative;z-index:10;max-width:860px;margin:0 auto;padding:60px 32px 100px}
+.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:72px;opacity:0;animation:riseIn 1s .2s ease forwards}
+.back{font-size:11px;font-weight:400;letter-spacing:0.16em;color:rgba(52,58,94,.75);text-transform:uppercase;text-decoration:none;transition:color .4s;padding-bottom:4px;border-bottom:1px solid transparent}
+.back:hover{color:rgba(52,58,94,.9);border-bottom-color:rgba(52,58,94,.3)}
+.page-logo{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:24px;letter-spacing:.15em;color:transparent;background:linear-gradient(135deg,#8ab0ff,#c8d8ff,#fff,#d4af6e);-webkit-background-clip:text;background-clip:text}
+
+.page-title{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(42px,8vw,72px);letter-spacing:.1em;color:transparent;background:linear-gradient(135deg,#8ab0ff 0%,#c8d8ff 30%,#fff 50%,#d4af6e 70%,#c8d8ff 100%);-webkit-background-clip:text;background-clip:text;text-align:center;margin-bottom:16px;opacity:0;animation:riseIn 1.2s .4s ease forwards}
+.page-subtitle{text-align:center;font-size:12px;font-weight:400;letter-spacing:0.16em;color:rgba(52,58,94,.75);text-transform:uppercase;margin-bottom:64px;opacity:0;animation:riseIn 1s .7s ease forwards}
+
+.divider{display:flex;align-items:center;gap:16px;justify-content:center;margin:48px 0}
+.div-dot{width:3px;height:3px;border-radius:50%;background:rgba(52,58,94,.3)}
+.div-dot.big{width:5px;height:5px;background:rgba(52,58,94,.6);box-shadow:0 0 8px rgba(52,58,94,.3)}
+.div-line{width:60px;height:1px;background:linear-gradient(to right,transparent,rgba(52,58,94,.2),transparent)}
+
+.section{opacity:0;animation:riseIn 1s ease forwards;margin-bottom:56px}
+.section-title{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(24px,4vw,32px);letter-spacing:.08em;color:rgba(36,40,68,1);margin-bottom:24px;position:relative;padding-left:20px}
+.section-title::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:6px;height:6px;border-radius:50%;background:#8ab0ff;box-shadow:0 0 12px #8ab0ff}
+.section p{font-size:15px;font-weight:300;line-height:1.85;color:rgba(36,40,68,.9);margin-bottom:16px}
+.section p a{color:#3f4a9e;text-decoration:none;border-bottom:1px solid rgba(138,176,255,.35)}
+.section p a:hover{color:#3f4a9e}
+
+.hero-quote{text-align:center;padding:40px 20px;margin-bottom:24px;position:relative}
+.hero-quote::before,.hero-quote::after{content:'';position:absolute;left:50%;transform:translateX(-50%);width:80px;height:1px;background:linear-gradient(to right,transparent,rgba(212,175,110,.4),transparent)}
+.hero-quote::before{top:0}.hero-quote::after{bottom:0}
+.hero-text{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(22px,3.6vw,32px);line-height:1.4;color:transparent;background:linear-gradient(135deg,#8ab0ff,#c8d8ff,#fff,#d4af6e);-webkit-background-clip:text;background-clip:text;margin-bottom:18px}
+
+.phrases{display:grid;grid-template-columns:1fr;gap:16px;margin-top:20px}
+.phrase{background:rgba(52,58,94,.06);border:1px solid rgba(52,58,94,.14);border-radius:16px;padding:28px;transition:all .4s;position:relative;overflow:hidden;display:flex;gap:22px;align-items:flex-start}
+.phrase::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent);opacity:0;transition:opacity .4s}
+.phrase:hover{background:rgba(52,58,94,.10);border-color:rgba(52,58,94,.25);transform:translateY(-4px)}
+.phrase:hover::before{opacity:1}
+.phrase-icon{font-size:28px;flex-shrink:0;width:36px;text-align:center}
+.phrase-body{flex:1;min-width:0}
+.phrase-said{font-family:'Cormorant Garamond',serif;font-weight:400;font-style:italic;font-size:17px;line-height:1.5;color:rgba(36,40,68,.92);margin-bottom:12px}
+.reply-label{font-size:12px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:#3c6352;margin-bottom:6px}
+.reply-text{font-size:14px;font-weight:300;line-height:1.75;color:rgba(36,40,68,.9)}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;margin-top:20px}
+.card{background:rgba(52,58,94,.06);border:1px solid rgba(52,58,94,.14);border-radius:16px;padding:28px 24px;transition:all .4s;position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent);opacity:0;transition:opacity .4s}
+.card:hover{background:rgba(52,58,94,.10);border-color:rgba(52,58,94,.25);transform:translateY(-4px)}
+.card:hover::before{opacity:1}
+.card-icon{font-size:28px;margin-bottom:14px;display:block}
+.card-title{font-family:'Cormorant Garamond',serif;font-weight:400;font-size:18px;letter-spacing:.05em;color:rgba(36,40,68,.95);margin-bottom:10px}
+.card-text{font-size:14px;font-weight:300;line-height:1.75;color:rgba(36,40,68,.9)}
+
+.highlight{background:linear-gradient(135deg,rgba(138,176,255,.10),rgba(212,175,110,.07));border:1px solid rgba(138,176,255,.20);border-radius:20px;padding:36px 32px;margin-top:20px;position:relative;overflow:hidden}
+.highlight::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent)}
+.highlight p{font-size:15px;font-weight:300;line-height:1.85;color:rgba(36,40,68,.92);margin:0}
+.highlight em{font-style:normal;color:#7a5410}
+
+.warn{background:linear-gradient(135deg,rgba(178,60,46,.10),rgba(200,120,40,.05));border:1px solid rgba(178,60,46,.26);border-radius:20px;padding:32px 30px;margin-top:20px;position:relative;overflow:hidden}
+.warn::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(178,60,46,.4),transparent)}
+.warn p{font-size:15px;font-weight:300;line-height:1.85;color:rgba(96,44,32,.92);margin:0 0 12px}
+.warn p:last-child{margin-bottom:0}
+.warn em{font-style:normal;color:#9c2f22}
+
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
+.col{border-radius:16px;padding:24px;border:1px solid rgba(52,58,94,.14)}
+.col.bad{background:rgba(180,80,120,.06);border-color:rgba(180,80,120,.18)}
+.col.good{background:rgba(138,176,255,.06);border-color:rgba(138,176,255,.18)}
+.col-label{font-size:11px;font-weight:400;letter-spacing:0.16em;text-transform:uppercase;margin-bottom:14px}
+.col.bad .col-label{color:#242844}
+.col.good .col-label{color:#505b71}
+.col-text{font-family:'Montserrat',sans-serif;font-weight:400;font-style:normal;font-size:15px;line-height:1.75;color:rgba(36,40,68,.9)}
+.col-note{font-size:12px;font-weight:200;line-height:1.8;color:rgba(52,58,94,.85);margin-top:10px}
+@media (max-width:600px){.compare{grid-template-columns:1fr}}
+
+.question-card{background:linear-gradient(135deg,rgba(138,176,255,.08),rgba(212,175,110,.05));border:1px solid rgba(52,58,94,.15);border-radius:20px;padding:44px 36px;margin-top:24px;text-align:center;position:relative;overflow:hidden}
+.question-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(212,175,110,.5),transparent)}
+.question-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.3),transparent)}
+.question-label{font-size:11px;font-weight:400;letter-spacing:0.16em;text-transform:uppercase;color:rgba(52,58,94,.85);margin-bottom:18px}
+.question-main{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(22px,3.4vw,30px);color:transparent;background:linear-gradient(135deg,#8ab0ff,#c8d8ff,#fff,#d4af6e);-webkit-background-clip:text;background-clip:text;line-height:1.3}
+
+.final-quote{text-align:center;padding:50px 20px;margin-top:20px;position:relative}
+.final-quote::before,.final-quote::after{content:'';position:absolute;left:50%;transform:translateX(-50%);width:120px;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent)}
+.final-quote::before{top:0}.final-quote::after{bottom:0}
+.final-text{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(18px,2.6vw,24px);line-height:1.6;color:rgba(52,58,94,.88);max-width:620px;margin:0 auto}
+.final-text strong{font-weight:400;color:#7a5410}
+
+@keyframes riseIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.shoot{position:fixed;width:2px;height:2px;background:white;border-radius:50%;z-index:5;pointer-events:none}
+.shoot::after{content:'';position:absolute;top:50%;right:2px;transform:translateY(-50%);width:120px;height:1px;background:linear-gradient(to left,white,transparent)}
+.nav-card.read::after{content:'✓';position:absolute;top:12px;right:12px;width:22px;height:22px;border-radius:50%;background:rgba(212,175,110,.9);color:#080b1a;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;z-index:6;box-shadow:0 0 10px rgba(212,175,110,.5)}
+.read-toggle{display:block;margin:48px auto 0;padding:14px 32px;background:rgba(52,58,94,.06);border:1px solid rgba(52,58,94,.25);border-radius:100px;color:rgba(52,58,94,.8);font-family:'Montserrat',sans-serif;font-size:12px;font-weight:400;letter-spacing:0.14em;text-transform:uppercase;cursor:pointer;transition:all .3s;position:relative;z-index:10}.read-toggle:hover{background:rgba(212,175,110,.1);border-color:rgba(212,175,110,.4);color:rgba(36,40,68,.95)}.read-toggle.active{background:rgba(212,175,110,.18);border-color:rgba(212,175,110,.6);color:#7a5410}
+
+/* sl-light-v1 — світла тема (dark→light) */
+html{color:rgba(52,58,94,.9)!important}
+.page-title,.hero-text,.question-main,.page-logo{background:linear-gradient(135deg,#5261c2,#7a5fbe,#313868,#a9772e,#5f63bd)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
+.section-title{color:#242844!important}
+.section-title::before,.div-dot.big{background:#5261c2!important;box-shadow:0 0 12px rgba(82,97,194,.4)!important}
+.section p a{color:#5a3f9e!important;border-bottom-color:rgba(122,95,190,.45)!important}
+.section p a:hover{color:#3f4a9e!important}
+.highlight em,.final-text strong{color:#7a5410!important}
+.warn em{font-style:normal;color:#9c2f22!important}
+.warn p{color:rgba(96,44,32,.92)!important}
+.card,.phrase{background:rgba(52,58,94,.05)!important;border-color:rgba(52,58,94,.14)!important}
+.card:hover,.phrase:hover{background:rgba(52,58,94,.09)!important;border-color:rgba(52,58,94,.25)!important}
+.card-title{color:#242844!important}.card-text{color:rgba(36,40,68,.9)!important}
+.phrase-icon{color:#7a5410!important}
+.phrase-said{color:#242844!important}
+.reply-text{color:rgba(36,40,68,.92)!important}
+.reply-label{color:#146239!important}
+.highlight{background:linear-gradient(135deg,rgba(82,97,194,.08),rgba(148,103,23,.07))!important;border-color:rgba(52,58,94,.16)!important}
+.highlight p{color:rgba(36,40,68,.9)!important}
+.warn{background:linear-gradient(135deg,rgba(178,60,46,.10),rgba(200,120,40,.05))!important;border-color:rgba(178,60,46,.26)!important}
+.question-card{background:linear-gradient(135deg,rgba(82,97,194,.08),rgba(148,103,23,.06))!important;border-color:rgba(52,58,94,.15)!important}
+.col-label{color:#242844!important}
+.col.bad .col-label{color:#9c2f22!important}
+.col.good .col-label{color:#146239!important}
+.col.good{background:rgba(31,122,77,.07)!important;border-color:rgba(31,122,77,.22)!important}
+.col.bad{background:rgba(178,60,46,.06)!important;border-color:rgba(178,60,46,.20)!important}
+.col-text{color:rgba(36,40,68,.9)!important}
+.col-note{color:rgba(52,58,94,.8)!important}
+.final-text{color:rgba(52,58,94,.9)!important}
+.nebula::before{background:radial-gradient(ellipse,rgba(150,140,220,.16) 0%,rgba(120,150,230,.09) 35%,transparent 70%)!important}
+.nebula::after{background:radial-gradient(ellipse,rgba(220,150,180,.10) 0%,transparent 60%)!important}
+.shoot{background:#7a5fbe!important}
+.shoot::after{background:linear-gradient(to left,#7a5fbe,transparent)!important}
+.read-toggle{color:#4a4f78!important;border-color:rgba(52,58,94,.25)!important}
+.read-toggle:hover{background:rgba(148,103,23,.10)!important;border-color:rgba(148,103,23,.4)!important;color:#2c2c2c!important}
+.read-toggle.active{background:rgba(148,103,23,.16)!important;border-color:rgba(148,103,23,.55)!important;color:#7a5410!important}
+.soft{background:linear-gradient(135deg,rgba(110,200,160,.08),rgba(138,176,255,.05));border:1px solid rgba(110,200,160,.22);border-radius:20px;padding:32px 30px;margin-top:20px;position:relative;overflow:hidden}
+.soft p{font-size:15px;font-weight:300;line-height:1.85;color:#146239;margin:0}
+.soft em{font-style:normal;color:#146239}
+.quote-block{padding:28px 28px;border-left:2px solid rgba(148,103,23,.45);margin:24px 0;background:rgba(212,175,110,.08);border-radius:0 16px 16px 0}
+.quote-block p{font-family:'Cormorant Garamond',serif;font-weight:400;font-style:italic;font-size:18px;line-height:1.6;color:rgba(36,40,68,.94);margin-bottom:10px}
+.qa{font-size:11px;font-weight:400;letter-spacing:0.14em;text-transform:uppercase;color:#7a5410}
+.key-tag{display:inline-block;font-size:9.5px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:#7a5410;background:rgba(212,175,110,.14);border:1px solid rgba(212,175,110,.4);border-radius:100px;padding:3px 10px;margin-left:10px;vertical-align:middle}
+.rule-num{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:15px;color:rgba(52,58,94,.5);margin-right:8px}
+.safin-note{font-size:12.5px;font-weight:300;font-style:italic;color:rgba(52,58,94,.68);margin-top:8px}
+.hero-author{font-size:11px;font-weight:400;letter-spacing:0.18em;text-transform:uppercase;color:rgba(52,58,94,.85);margin-top:18px}
+.reply{margin-top:14px;padding-top:14px;border-top:1px solid rgba(31,122,77,.32)}
+.reply-label{font-family:'Montserrat',sans-serif;font-size:12px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:#146239;margin-bottom:10px}
+.reply-text{font-family:'Montserrat',sans-serif;font-style:normal;font-size:15px;font-weight:400;line-height:1.75;color:rgba(36,40,68,.92)}
+.num-list{display:grid;gap:10px;margin-top:20px}
+.num-row{display:flex;gap:14px;align-items:flex-start;background:rgba(52,58,94,.05);border:1px solid rgba(52,58,94,.13);border-radius:14px;padding:16px 18px}
+.num-badge{flex-shrink:0;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:13px;color:#7a5410;background:rgba(212,175,110,.16);border:1px solid rgba(212,175,110,.45)}
+.num-text{font-size:14.5px;font-weight:300;line-height:1.75;color:rgba(36,40,68,.9)}
+.page-subtitle{text-wrap:balance}
+</style></head>
+<body>
+<canvas id="stars"></canvas>
+<div class="nebula"></div>
+
+<div class="content">
+  <div class="header">
+    <a class="back" href="index.html">Home</a>
+    <span class="page-logo">Starlight</span>
+  </div>
+
+  <h1 class="page-title">Вихід зі стосунків із нарцисом</h1>
+  <p class="page-subtitle">Газлайтинг, травматичний зв'язок, правило «жодних контактів» і відновлення себе</p>
+
+  <!-- Hero -->
+  <div class="section" style="animation-delay:.9s">
+    <div class="hero-quote">
+      <div class="hero-text">Ти залежиш не від людини, а від надії на повернення гарної фази.</div>
+      <div class="hero-author">Альберт Сафін</div>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Вступ -->
+  <div class="section" style="animation-delay:.9s">
+    <p>Нарциса він називає в чоловічому роді, але одразу каже, що стать не має значення.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Вступ -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Вступ</h2>
+    <p>Стосунки з нарцисом він описує як стосунки «заради», а не «між». Людина там потрібна як джерело ресурсу: уваги, захоплення, обслуговування. <strong>Метафора з квіткою, яку поливають солоною водою:</strong> вона відчуває, що її «годують», а насправді в'яне. Перша вправа — «щоденник реальності». Треба записувати факти: що було сказано, що зроблено, як ти себе почуваєш. Потім він знадобиться, щоб не сумніватися у власній пам'яті.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- 1. Це система видобутку ресурсу -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title"><span class="rule-num">1.</span> Це система видобутку ресурсу</h2>
+    <p>Нарцису потрібен «паливний елемент» у вигляді твоїх емоцій, часу, схвалення.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- 2. Цикл ідеалізація, знецінення, відкидання -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title"><span class="rule-num">2.</span> Цикл ідеалізація, знецінення, відкидання</h2>
+    <p>Головна шкода не в тому, що він завжди поганий. Шкодить контраст: після тепла холод, після холоду знову тепло. Є й «пилососіння» (hoovering), коли після розриву він повертає тебе солодкими словами. <strong>Вправа:</strong> коло з трьома секторами, щоб розкласти поведінку за фазами. Головний висновок: ти для нього вторинна, ти лише тригер для процесу, який він запускає сам.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- 3. Чому я в це потрапила -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title"><span class="rule-num">3.</span> Чому я в це потрапила</h2>
+    <p>Він називає емпатію, дитячі сценарії, синдром рятівника і слабкі межі. Аудит сценарію складається з питань: кого я рятувала в дитинстві, за що мене любили, що буває, коли я кажу «ні».</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- 4. Ознаки, зовнішні й внутрішні -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title"><span class="rule-num">4.</span> Ознаки, зовнішні й внутрішні</h2>
+    <p><strong>Вправа «внутрішній компас»:</strong> щодня оцінювати свій стан від 1 до 10. Різниця між здоровим і токсичним конфліктом: у здоровому сторони чують одна одну й шукають рішення, у токсичному мета в тому, щоб перемогти й знецінити.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- 5. Намір, здатність змінюватися, вплив на особистість -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title"><span class="rule-num">5.</span> Намір, здатність змінюватися, вплив на особистість</h2>
+    <p>Ключове питання: ким я стаю поруч із цією людиною. Є чекліст після конфлікту. Є й питання «а чи не нарцис я сама?».</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- 6. Газлайтинг -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title"><span class="rule-num">6.</span> Газлайтинг</h2>
+    <p>Це тактика, яка змушує сумніватися у своїй адекватності через заперечення фактів («цього не було») і знецінення почуттів («ти надто гостро реагуєш»). Сафін наводить приклад Оксани. Чоловік Антон переставляв її ключі, ухмилявся й казав, що в неї поганіє пам'ять. За кілька місяців вона почала боятися за свою пам'ять і стала в усьому покладатися на нього.</p>
+    <p>Його поради такі:</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Позбутися надій помститися, змінити, зцілити або довести.</strong> Мета не в тому, щоб виграти суперечку про реальність, а в тому, щоб вийти з неї. Нарциса «поставити на місце» не можна. Якщо здається, що вийшло, то тобі дали це відчути, щоб потім вдарити сильніше. Це як гра з досвідченим картярем: єдиний спосіб виграти полягає в тому, щоб не сідати за стіл.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Метафора:</strong> газлайтер схожий на господаря кімнати з кривими дзеркалами. Він переконує, що дзеркала правильні, а проблема в твоєму зорі. Вихід один, вийти з кімнати.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Фрази, які треба вивчити напам'ять:</strong> «Я довіряю своєму сприйняттю», «Я не буду обговорювати, що реально, а що ні», «Схоже, у нас два погляди на одну реальність», «Я чую твою точку зору, але в мене інша», «Я припиняю цю розмову». Їх треба повторювати, поки не почнеш у них вірити. Є вправа з п'ятьма пальцями на руці: порахуй їх і відчуй, що факт є фактом.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Питання для себе:</strong> коли я починаю в собі сумніватися? Чи вибачалася я, хоча знала, що права, аби зупинити конфлікт? Хто з оточення підтверджує мої побоювання? Чи випадкові ці «провали пам'яті», чи вони завжди трапляються в спірних ситуаціях і завжди доводять правоту партнера?</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">Сама думка «виявляється, хтось може ліпити мені реальність і мати з цього вигоду» вже важлива.</div></div>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- 7. Чому так важко піти, навіть коли все розумієш -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title"><span class="rule-num">7.</span> Чому так важко піти, навіть коли все розумієш</h2>
+    <p>Причина не в коханні, а в травматичному зв'язку. Це сильна прив'язаність, яка виникає, коли жорстоке ставлення чергується з позитивним підкріпленням, як у стокгольмському синдромі. Біохімія така: у фазі знецінення кортизол, у фазі потепління дофамін. Виходить залежність, схожа на наркотичну. Ти залежиш не від людини, а від надії на повернення гарної фази. <strong>Приклад:</strong> після тижня мовчання й приниження чоловік приносить квіти, і Ірина відчуває величезне полегшення. Біль забувається на свідомому рівні, а тіло його пам'ятає. Ці рідкі моменти дають сили терпіти наступні тижні.</p>
+    <p><strong>Вправа «аналіз залежності»:</strong> записати десять найболючіших моментів і п'ять найщасливіших. Потім чесно порівняти їхню тривалість, чистоту й інтенсивність. Він додає образ: роками вставляти собі цвяхи під нігті, щоб на мить відчути насолоду, коли один витягнуть. <strong>Питання до себе:</strong> яку ціну я плачу за ці миті щастя? Що б я сказала близькій людині, якби вона описала мені такі самі стосунки?</p>
+    <p>Коли людина каже «але я ж його кохаю», відповідь така. Ніхто не вимагає вимкнути почуття, вимагається дати їм правильну назву. Любов — це глибока повага й близькість. Тяга, залежність і страх втрати — це травматичний зв'язок. Систематично руйнівну людину любити не можна, а те, що ти прив'язана саме до неї, а не до надії, є самообманом.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- 8. Як ухвалити остаточне рішення піти, коли надія ще жива -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title"><span class="rule-num">8.</span> Як ухвалити остаточне рішення піти, коли надія ще жива</h2>
+    <p>Це не емоційний порив, а вольовий акт, що спирається на прийняття реальності. Треба дивитися на патерн цілком, а не на рідкісні гарні дні. Надія тут не світлий орієнтир, а паливо для токсичного механізму. Питання змінюється з «чи люблю я його» на «чи люблю я себе достатньо, щоб це припинити». Оплакувати треба не реальну людину, а ілюзію й надію на те, ким він міг би бути.</p>
+    <p><strong>Приклад:</strong> Вероніка п'ять років чекала, що партнер перестане її знецінювати. Одного дня вона уявила себе через п'ять років такою самою втомленою, тривожною й такою, що чекає дива. Цей образ налякав її й дав більше сили, ніж будь-яка сварка. <strong>Метафора корабля, що тоне:</strong> можна довго вичерпувати воду й вірити, що течу вдасться заткнути, але рішення про порятунок приймається тоді, коли визнаєш, що корабель тоне, і пересідаєш у шлюпку, хоч пливти самій страшно.</p>
+    <p><strong>Вправа:</strong> два листи з майбутнього, через п'ять років. Один від версії тебе, яка залишилась. Другий від версії, яка пішла й пройшла відновлення. Прочитати їх поспіль і вибрати. Ще є «погляд на життя як на фільм»: що б я порадила героїні цього фільму? Інші питання: яку ціну я щодня плачу за надію? Що найстрашніше й що найкраще може статися, якщо я піду? На заперечення «а раптом він зараз справді готовий змінитися?» він відповідає запитанням: скільки разів ці проблиски призводили до стійких змін, а скільки були лише полегшенням перед новим колом знецінення?</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- 9. Правило «жодних контактів» -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title"><span class="rule-num">9.</span> Правило «жодних контактів»</h2>
+    <p>Це не покарання партнера, а хірургічна міра для власного зцілення. Воно означає повний розрив усіх каналів: блокування телефону й соцмереж, жодних випадкових зустрічей, жодного спілкування через спільних знайомих. Будь-який контакт — це доза для залежного, що скидає прогрес і запускає ломку заново. Це акт милосердя до себе, бо єдина людина, яку тут реально можна врятувати, — ти сама. <strong>Приклад:</strong> Максим постійно перевіряв соцмережі колишньої, і кожен її щасливий пост змушував його сумніватися. Коли він заблокував її всюди й попросив спільних знайомих не розповідати про неї, з'явилася ясність у голові. <strong>Образ:</strong> це стерильна пов'язка на глибокій рані, а кожен контакт зриває її й роз'єднує рану до крові.</p>
+    <p>Треба бути готовою до нестерпного бажання порушити правило. Тому заздалегідь складають план самопідтримки: подзвонити близькій людині, ввімкнути спеціальний плейліст, піти на п'ятнадцятихвилинну прогулянку, перечитати список причин розриву, прийняти душ, зробити присідання, піти на тренування, умитися прохолодною водою. Мозок підкидає чудові виправдання («помщуся», «поставлю на місце», «доведу, що він неправий»), але все це зрив пов'язки. Вибачення й каяття теж можуть бути просто способом закинути аркан знову. <strong>Питання до себе:</strong> що для мене найскладніше? Як нарцис у фазі «підживлення» може пробувати порушити мої межі? Хто з оточення стане групою підтримки?</p>
+    <p>Якщо повного розриву неможливо досягти (спільна робота, проєкт, діти), працює модифікований варіант, «сірий камінь». Спілкування мінімальне, беземоційне, ділове: «так», «ні», «угу», «не знаю». Уявляєш себе каменем у полі. Спробуй зачепити його гачком: камінь не помітить, а гачок затупиться.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- 10. «Я пішла, а мені стало лише гірше» -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title"><span class="rule-num">10.</span> «Я пішла, а мені стало лише гірше»</h2>
+    <p>Це нормально й очікувано. Настає період, схожий на абстиненцію: нервова система, звична до емоційних гойдалок, у шоці від тиші. Що накриває:</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Інтенсивна туга</strong>, але не за реальною людиною, а за ілюзією й дофаміновими сплесками фази ідеалізації.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Провина.</strong> Це голос внутрішнього критика, якого вирощував і тренував партнер, хоча передумови для нього були й раніше.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Нав'язливі думки</strong>, коли знову й знову програєш діалоги й шукаєш свою помилку. Це спроба мозку повернути відчуття контролю.</div></div>
+    </div>
+    <p>Біль не означає, що ти помилилась, це ознака того, що «отрута виходить із системи». <strong>Приклад:</strong> через місяць після того, як Жанна пішла від чоловіка, який постійно її критикував, вона відчувала не полегшення, а жахливу тривогу й самотність. Їй здавалося, що без нього вона ніхто, і вона ловила себе на думці «може, даремно пішла».</p>
+    <p><strong>Вправа «контейнер для думок»:</strong> виділити собі п'ятнадцять хвилин на день, коли офіційно дозволяєш собі думати й страждати про ці стосунки, і записувати все на папері. Коли таймер дзвонить, закрити зошит і сказати: «На сьогодні все, наступний сеанс завтра». Це обмежує розумову «жуйку», і день за днем легшатиме.</p>
+    <p><strong>Питання для рефлексії:</strong> чиїм голосом звучать звинувачення й сором, моїм, партнера чи чиїмось іще? Що хорошого станеться, якщо я повернуся? Якби моя туга була фізичним об'єктом, як би вона виглядала, де в тілі була, як звучала, як пахла? Під час ломки здається, що біль вічний, а пам'ять підсовує тільки хороші моменти. Тоді треба відкрити щоденник реальності й порівняти: теперішній біль тимчасовий, а той, із якого ти вийшла, був системним і нескінченним.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- 11. Як знову зрозуміти, хто я і чого хочу, якщо все життя було підлаштоване під іншу людину -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title"><span class="rule-num">11.</span> Як знову зрозуміти, хто я і чого хочу, якщо все життя було підлаштоване під іншу людину</h2>
+    <p>Він називає це археологічними розкопками власного «я», похованого під чужими очікуваннями. Починати треба з малого:</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Повернення до тіла.</strong> Запитувати себе: мені тепло чи холодно, я хочу їсти чи пити, що я можу зробити, щоб піклуватися про тіло, мені зараз комфортно? Людина після нарцисичного захоплення може навіть не помічати, чи голодна.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Мікровибори.</strong> Принаймні тричі на день приймати незначні рішення тільки за принципом «хочу»: якою дорогою піти, який чай заварити, яку музику ввімкнути. Це тренування атрофованого «м'яза бажань».</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Ревізія минулого.</strong> Що я любила до цих стосунків, які були хобі, мрії, з ким спілкувалася? Акуратно й послідовно повертати щось із цього.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Список із десяти простих справ</strong>, що теоретично можуть приносити задоволення (послухати птахів, посидіти на балконі, випити каву біля вікна, помалювати). Щодня робити одну й відзначати відгук усередині. Робити це не заради результату, а як дослідження.</div></div>
+    </div>
+    <p><strong>Додаткові питання:</strong> які мої захоплення найбільше дратували партнера й чому? Чим би я наповнила один зовсім вільний день без обов'язків і осуду? Яку мою рису мене вчили вважати вадою, але вона може бути силою? Він підкреслює, що справжнє «я» нікуди не зникло, його просто заглушили. Завдання не створити себе наново, а створити тишу, в якій знову почуєш власний голос.</p>
+    <p>Якщо нічого не хочеться й усе здається порожнім, то це прямий наслідок емоційного виснаження. Не треба змушувати себе радіти. Починати слід із відчуттів, а не з бажань: «що я зараз відчуваю в тілі?».</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- 12. Як знову навчитися довіряти людям і собі -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title"><span class="rule-num">12.</span> Як знову навчитися довіряти людям і собі</h2>
+    <p>Довіра відновлюється зсередини назовні, спершу собі, потім іншим. Довіра до себе росте з послідовності: даєш собі маленькі виконувані обіцянки й дотримуєшся їх («сьогодні ляжу до дванадцятої», «у суботу зроблю зарядку»). Кожне дотримане слово зміцнює внутрішнього батька чи матір і систему безпеки.</p>
+    <p>Довіра до інших відновлюється повільно й усвідомлено. Це не відкритість до всіх підряд, а здатність правильно розподіляти ризики. Починати треба з малого: поділитися незначною інформацією з новим знайомим і подивитися, як він із нею обійдеться. Довіра будується не на словах, а на сотнях маленьких повторюваних дій надійності. <strong>Приклад:</strong> Павло після болісних стосунків підозрював усіх, але попросив колегу приглянути за його «столами» на десять хвилин, і той це зробив. Здорова довіра — не віра в те, що ніхто ніколи не скривдить, а спокійна впевненість, що ти впораєшся й захистиш себе.</p>
+    <p>Якщо думка така: «більше нікому не довірятиму, краще бути самій», це потужний захисний механізм, який охороняє рану. Ставити мету «знову довіряти» не треба. Мета в тому, щоб так добре чути й захищати себе, щоб рішення довіряти чи ні перестало бути питанням життя і смерті.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- 13. Як не наступити на ті самі граблі: червоні прапорці на початку знайомства -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title"><span class="rule-num">13.</span> Як не наступити на ті самі граблі: червоні прапорці на початку знайомства</h2>
+    <p>Замість пошуку ідеального партнера варто розвивати навичку розпізнавання ранніх ознак маніпуляцій:</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Занадто швидко й занадто сильно (лавбомбінг):</strong> надмірні компліменти, дорогі подарунки, освідчення в перші дні, розмови про спільне майбутнє на другому побаченні. Це створює не близькість, а залежність.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Скарги на всіх колишніх:</strong> усі вони були божевільними, істеричними, меркантильними. Це маркер небажання брати відповідальність, і скоро ти опинишся в цьому списку.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Тестування меж:</strong> маленькі порушення, як-от запізнення, непрохані поради, легке знецінення твоїх смаків і почуттів у формі жарту. Так нарцис перевіряє, наскільки ти прогинаєшся.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Створення «особливого світу вдвох»:</strong> «ніхто не розуміє тебе, як я», «ми проти всього світу». Це не романтика, а початок ізоляції.</div></div>
+    </div>
+    <p>Головний захист — увага до своїх відчуттів, а не інтелект. Якщо на початку знайомства занадто часто ніяково, тривожно, відчуваєш себе зобов'язаною, довіряй цьому. Те саме стосується стану «на сьомому небі», бо гарні слова нічого не коштують. Він радить правило паузи на 48 годин (або тиждень на серйозні рішення): якщо пропонують щось стрімке, наприклад поїздку на другому побаченні чи знайомство з батьками на першому, відповідати не одразу. Така пауза не покарання для іншого, а буферна зона, щоб охолонути від ейфорії. Ейфорія вразлива. Він називає її прокляттям, бо людина в ній готова віддати все, а рішення з неї закінчуються сльозами, в'язницею, лікарнею чи моргом. На запитання «а я тепер не стану параноїком?» він відповідає: параноїк шукає докази поганого, а пильна людина просто не ігнорує факти, коли вони з'являються.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- 14. Яку роль у цій системі граю я: портрет партнера нарциса -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title"><span class="rule-num">14.</span> Яку роль у цій системі граю я: портрет партнера нарциса</h2>
+    <p>Нарцисизм він описує як гучну заяву «я є все», а на протилежному полюсі стоїть «ехо-особистість» із тихим питанням «а чи є я взагалі?». Така людина боїться бути незручною, визначає свою цінність і навіть бажання через потреби й схвалення значущого іншого, має глибоку емпатію, спрямовану на служіння. Вона несвідомо вірить, що для любові треба бути корисною й невидимою одночасно. Нарцисові потрібне дзеркало, щоб бачити себе, а ехо-особистості потрібна інша людина, щоб відчувати, що вона існує. Це трагічний симбіоз, що створює найміцніший зв'язок.</p>
+    <p><strong>Приклад:</strong> Деніс із дитинства був зручною дитиною, вгадував настрій мами. У стосунках із владною партнеркою він майстерно передбачав її бажання й радів, коли вона задоволена. Але коли вона їхала, відчував дзвінку порожнечу й не знав, чим себе зайняти.</p>
+    <p><strong>Вправа:</strong> закінчити фразу «Я хочу…» п'ятдесят разів поспіль, навіть найдрібніші бажання (какао, почухати ніс, позіхнути, полежати). Це тренування м'яза власних бажань, а не відбитих. <strong>Питання:</strong> що для мене означає бути реальною й живою? Коли я ухвалюю рішення, я виходжу з бажання чи з аналізу, як це вплине на інших? Що було б, якби я на один день перестала підлаштовуватися під чийсь настрій? Що значить дозволити собі не лише право на помилку, а й право бути незручною?</p>
+    <p>На заперечення «турбота про інших — це добре» він відповідає, що є різниця між турботою з наповненості й турботою з дефіциту, в надії заслужити любов. Мова не про те, щоб перестати піклуватися про інших, а про те, щоб увімкнути в це коло ще одну людину, себе.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- 15. Літаючі мавпи -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title"><span class="rule-num">15.</span> Літаючі мавпи</h2>
+    <p>Це люди з твого оточення або оточення нарциса, яких він використовує для брудної роботи. Він подає себе перед ними жертвою, а тебе агресором чи неадекватною, і вони починають транслювати його точку зору: соромлять, радять «бути мудрішою», кажуть, що ти не цінуєш того, що маєш, передають його слова чи навіть стежать. Вони не лиходії, а інструменти, зачаровані тим самим публічним фасадом, яким колись була зачарована й ти. Нарцис веде боротьбу не лише з тобою, а й за громадську думку, а твоя ізоляція стає його стратегічною перемогою.</p>
+    <p><strong>Приклад:</strong> Аліна розповіла мамі про психологічний тиск чоловіка. Мати відповіла: «Що ти вигадуєш, він такий чарівний, ти, мабуть, його просто пиляєш». Вона ненавмисно стала транслятором ідей зятя, і донька ще більше засумнівалася в собі. <strong>Образ:</strong> літаюча мавпа — це маріонетка, нарцис — лялькар. Ти сперечаєшся з лялькою, а всі нитки ведуть до того, хто стоїть за лаштунками.</p>
+    <p>Захист — «інформаційна дієта». Оточення ділиться на три кола: внутрішнє (одна-двоє людей, які вірять і підтримують без осуду), нейтральне (з ними можна поговорити про погоду, але не про особисте) і група ризику (ті, хто явно чи таємно на боці нарциса). Інформацію дозувати для кожного кола. Якщо це мама чи найкраща подруга, обривати стосунки не треба. Йдеться про здорові межі всередині них. <strong>Приклад формулювання:</strong> «Я дуже тебе ціную, але не готова обговорювати це питання ні зараз, ні пізніше. Сподіваюся на розуміння». За потреби повторити.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Тіло й здоров'я -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Тіло й здоров'я</h2>
+    <p>Тривале перебування в нарцисичних стосунках веде до хронічного стресу, коли нервова система постійно в режимі «бий, біжи або завмри». Це надлишок кортизолу й адреналину: хронічна втома, туман у голові, проблеми з концентрацією, травленням, імунітетом, м'язові затиски. <strong>Образ:</strong> їхати на машині, не знявши з ручного гальма. Газ натискаєш щосили, а машина ледве рухається, зношуються і двигун, і колодки, і здоров'я, і нервова система. <strong>Вправа:</strong> знайти п'ять хвилин тиші, сісти чи лягти зручно, заплющити очі й подумки пройтися тілом від маківки до пальців, відзначаючи, де напруга, холод, тепло, біль, заніміння. Нічого не змінювати, просто помічати. Мета — відновлювати зв'язок розуму й тіла та створювати простір безпеки.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Чи треба прощати нарциса -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Чи треба прощати нарциса</h2>
+    <p>Він розрізняє два види прощення. Соціально-релігійне передбачає примирення, зняття відповідальності з кривдника й відновлення стосунків. З нарцисом це було б «впустити злодія до хати» в надії, що не вкраде чайних ложок. Терапевтичне прощення — внутрішній акт для себе, рішення перестати витрачати життєву енергію на ненависть, образу й бажання помсти. Ти не кажеш «те, що ти зробив, нормально». Ти кажеш: «Те, що ти зробив, жахливо й боляче, я не вдаю, що цього не було, але більше не дозволю цьому визначати моє майбутнє». Це вольове рішення забрати в нього владу над своїми емоціями. Прощення не вимагає, щоб людина була поруч.</p>
+    <p><strong>Приклад:</strong> Марина багато років після розлучення була одержима справедливістю, прокручувала діалоги, бажала колишньому чоловікові зла, а це лише виснажувало її. Спокій прийшов, коли вона дійшла висновку: «Він завдав мені болю й за це не відповів, але я більше не буду в'язнем у власній голові». <strong>Метафора боргу:</strong> ти можеш усе життя бігати за боржником, а можеш вирішити списати борг. Не тому, що боржник правий, а тому, що більше не хочеш витрачати час і сили на переслідування. Закриваєш бухгалтерську книгу й вкладаєш енергію в нові проєкти.</p>
+    <p><strong>Вправа «ритуал звільнення»:</strong> написати колишньому лист, який ніколи не відправиш, висловити весь біль, гнів і розчарування, не стримуючись. Наприкінці написати: «Я визнаю всю шкоду, яку ти мені завдав. Сьогодні я забираю свою енергію з цієї історії й повертаю її собі. Я відпускаю тебе й свій біль. Я обираю себе». Потім можна спалити чи порвати лист. Повторення вправи знижує інтенсивність почуттів. На заперечення «якщо я прощу, значить він переміг» він відповідає: поки ненавидиш, залишаєшся з ним у міцному емоційному зв'язку, а перемога — це байдужість, вихід із його гри.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Посттравматичне зростання -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Посттравматичне зростання</h2>
+    <p>Жодна травма не бажана, але вона вже сталася. Її подолання може привести до посттравматичного зростання. Це не означає, що треба бути вдячною за пережите, бо краще б цього не було. Але тепер можна побачити в собі якості й глибину, про які ти не здогадувалася. Можливі «суперсили»: розпізнавати маніпуляції здалеку, казати «ні» без провини, не шукати схвалення ззовні, будувати наступні стосунки на повазі й чесності, цінувати спокій, безпеку й чесність вище за зовнішній блиск, мати чутливий радар на брехню, глибоке співчуття до чужого болю, вміння підтримати себе. <strong>Приклад:</strong> Станіслав після стосунків із нарцисичною жінкою переглянув кар'єру й побачив, що його робота в продажах (чарувати клієнтів) трималась на тих самих патернах догоджання. Він пішов і став столяром, де результат залежить від його майстерності.</p>
+    <p>На заперечення «я не хочу ніякого зростання, я хочу повернути свої роки» відповідь така: це справедливе, гірке почуття, і ці роки справді не повернути. Їх важливо відгорювати, виписати почуття на папері. А коли горе буде прожите, дивитися, що тепер можна збудувати на розчищеному місці, не тому що «має», а тому що готова.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Нарциси-чоловіки й нарциси-жінки -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Нарциси-чоловіки й нарциси-жінки</h2>
+    <p>Стать впливає не на наявність нарцисизму, а на його «маску». Чоловічий нарцисизм частіше грандіозний: кар'єра, гроші, статус, влада, агресія, відкрите домінування, гнів, демонстрація інтелекту, знецінення чужих думок, фізична форма й витривалість як предмет гордості. Жіночий частіше прихований і вразливий: образ ідеальної матері, найдбайливішої подруги, «найдуховнішої» людини, на яку чекають вдячність і захоплення. Ще це бездоганні фото в соцмережах, маска жертви, скарги на здоров'я й несправедливість (ресурс — співчуття й допомога), використання зовнішності, статусу партнера, популярності, пасивна агресія: образи, мовчання, інтриги, зіштовхування людей. Але механізми руйнування особистості (цикл ідеалізація, знецінення, відкидання, відсутність емпатії, газлайтинг, проєкції) однакові незалежно від статі.</p>
+    <p>Що для тебе означає турбота про себе? Що ти обираєш плавно припинити? Що почати?</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Діти -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Діти</h2>
+    <p>Діти в такій системі страждають: психіка, що розвивається, засвоює спотворену реальність як норму. Нарцисичний батько чи мати не бачить у дитині окрему особистість і використовує її для своїх потреб. Типові ролі: «золота дитина» (ідеалізований спадкоємець, цінний лише за досягнення, а її справжні почуття ігноруються), «цап-відбувайло» (на нього проєктуються всі негативні риси, він у всьому винен), «невидима дитина» (її потреби майже повністю ігноруються). Завдання другого з батьків — не доводити дитині, що мама чи тато погані, а показувати, що її власні почуття реальні й легітимні. <strong>Приклад:</strong> батько-нарцис знецінює малюнки сина («це не професія, займись ділом»), а мати наодинці каже: «Те, як ти бачиш світ і переносиш його на папір, — унікальний дар. Тато цього не розуміє, бо цінує інше, але твоя цінність від цього не зменшується».</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Як піти, якщо я фінансово залежна або мені просто страшно -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Як піти, якщо я фінансово залежна або мені просто страшно</h2>
+    <p>Піти — це не емоційний порив, а підготовлена операція, що починається таємно й задовго до самого відходу. Головний ресурс — інформація й планування.</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Фінансова підготовка:</strong> відкладати навіть дрібні суми, відкрити рахунок, про який партнер не знає, шукати додатковий заробіток. Фінансове насильство — обтяжливий фактор і важіль нарцисичного захоплення.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">Документи тримати в надійному місці.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">Мати одну-дві людини, які розуміють ситуацію зсередини й можуть бути екстреним контактом.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Проконсультуватися з юристом.</strong> Консультація часто безкоштовна, дає реальну картину й погляд збоку, особливо коли тебе так закошмарили, що думки про життя поза цими стосунками навіть не виникає.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Фіксувати насильство:</strong> вести щоденник інцидентів із датами й деталями, бо потім у фазі потепління їх легко забути й навіть звинуватити себе.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>«Тривожна валізка»:</strong> копії документів, мінімум речей, готівка, телефони для екстрених випадків, адреса найближчого кризового центру, банківська картка, до якої він/вона не має доступу.</div></div>
+    </div>
+    <p>Він визнає, що це схоже на шпигунський фільм, але таке відчуття — наслідок життя під постійним контролем, коли здається, що партнер читає твої думки. Мова про маленькі непомітні кроки, мета яких підтвердити собі: «У мене є маленький, але особистий простір». У нарцисичному захопленні особистий простір втрачається.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Цинізм і гіпербдільність після травми -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Цинізм і гіпербдільність після травми</h2>
+    <p>Це не патологія, а захисна броня. Психіка, яка пережила зраду, каже: «Я більше ніколи не допущу такого болю». Її треба поважати, а не боротися з нею. Зцілення — це не повернення до колишньої наївності, а перехід до мудрої проникливості. Вона включає:</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Прожити гнів.</strong> Злитися можна, це здорова реакція на порушення меж. Спрямувати його не на самознищення, а на зміцнення позиції, зробити його «робочою злістю»: «я більше не дозволю так зі мною поводитися».</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Відділяти минуле від теперішнього:</strong> помічати, коли реагуєш на нову людину, а коли на привида минулого. <strong>Питання:</strong> ця людина справді зробила щось небезпечне чи мені просто нагадало колишнього?</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">Розвивати внутрішнього спостерігача, який дивиться збоку, як на виставу, щоб не занурюватися з головою.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Аналізувати поведінку за фактами:</strong> чи відповідають слова ділам. Перше враження й емоції можуть зрадити.</div></div>
+    </div>
+    <p>Мета не в тому, щоб відкривати серце всім підряд, а в тому, щоб збудувати дім із надійними дверима й міцними замками й самій вирішувати, кого, коли й як впустити, незалежно від того, що скажуть інші. На шляху можуть зустрітися люди, які теж схильні маніпулювати («все було не так, як ти вважаєш»), але вони не можуть топтатися по саду твого життя, якщо не пустити їх на поріг. <strong>Приклад:</strong> після розлучення Ігореві здавалося, що всі жінки маніпуляторки. Коли нова колега зробила йому комплімент у черзі в їдальні, він напружився, але сказав собі: «Це просто комплімент, факт. Я його приймаю, це не значить, що мене хочуть з'їсти. Дивитимусь, що буде далі».</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Звідки беруться нарциси -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Звідки беруться нарциси</h2>
+    <p>Розуміння причин допомагає зняти з себе хибну провину й побачити партнера не як злодія, а як людину з глибокою внутрішньою травмою. Але це не привід знову пускати злодія до хати. Нарцисизм — не вибір, а складний захисний механізм, що склався в ранньому дитинстві. В основі лежить нестерпне відчуття сорому й нікчемності. Щоб не торкатися цієї внутрішньої «чорної діри», психіка дитини вибудовує грандіозне, але фальшиве «я», ідеальний образ для світу. Є два основні сценарії:</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Дитина як функція («золота дитина»).</strong> Її обожнюють не за те, яка вона є, а за те, як вона відображає велич батьків. Любов умовна («ми любимо тебе, бо ти кращий учень, найгарніший, найталановитіший»). Дитина засвоює, що її справжньої не існує, а цінність лише в ідеальності й захопленні, тож залежить від зовнішнього схвалення, як від повітря.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Дитина як об'єкт насильства:</strong> жорстокість, критика, зневага, постійні порівняння. Щоб вижити, психіка створює захисну оболонку: «це не я нікчемний, це ви всі, а я особливий і колись усім це доведу». Грандіозність тут — компенсаторна броня, що ховає біль відкинутої дитини.</div></div>
+    </div>
+    <p>Розуміння причин ніколи не виправдовує насильство, і ти не маєш влади позбавити цю людину болю. Його формула: твоє завдання не в тому, щоб стати медиком нарциса, а в тому, щоб перестати бути його пацієнтом (і їжею для нього). Співчуття до травмованої дитини всередині нарциса не повинне ставати приводом терпіти жорстокість дорослого. Висновок, із яким він радить закінчувати: з тобою все гаразд, «не так» із нарцисом. Його проблема виникла задовго до зустрічі з тобою, а ти лише привід, щоб запускався процес ідеалізації, знецінення й відкидання. Його нездатність до емпатії, жорстокість і маніпуляції — не твій провал, а його трагічний ригідний захист від власного нестерпного болю. Ніяка любов не здатна «полагодити» те, що потребує інших інструментів. Нарцис зазвичай звертається по допомогу лише для того, щоб сказати «я намагався з цим впоратися» і міцніше затягнути ремінь на шиї жертви (метафора ласо, коли керують іншим, як лялькар лялькою). Твоя турбота про себе тепер твоя відповідальність: «людина приречена обирати, і відсутність вибору теж вибір». Що ти обираєш тепер?</p>
+    <div class="final-quote">
+      <div class="final-text"><strong>З тобою все гаразд</strong>, «не так» із нарцисом.</div>
+    </div>
+  </div>
+
+</div>
+<script>
+const canvas=document.getElementById('stars'),ctx=canvas.getContext('2d');
+let W,H,stars=[],mx=0,my=0;
+function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight}
+resize();window.addEventListener('resize',()=>{resize();build()});
+function rand(a,b){return a+Math.random()*(b-a)}
+function build(){stars=[];const N=Math.floor(W*H/1800);for(let i=0;i<N;i++)stars.push({x:rand(0,W),y:rand(0,H),r:rand(.2,1.6),ts:rand(.004,.018),to:rand(0,Math.PI*2),b:rand(.3,1),col:Math.random()<.15?'#b9b7d6':Math.random()<.1?'#d7c9a4':'#b4bdd8',px:rand(.01,.06)})}
+build();
+document.addEventListener('mousemove',e=>{mx=(e.clientX/W-.5)*2;my=(e.clientY/H-.5)*2});
+let t=0;
+function draw(){ctx.clearRect(0,0,W,H);t+=.016;stars.forEach(s=>{const tw=.5+.5*Math.sin(t*s.ts*60+s.to),a=s.b*(.3+.7*tw),px=s.x+mx*s.px*W*.02,py=s.y+my*s.px*H*.02;ctx.beginPath();ctx.arc(px,py,s.r,0,Math.PI*2);ctx.fillStyle=s.col;ctx.globalAlpha=a;ctx.fill();ctx.globalAlpha=1});requestAnimationFrame(draw)}draw();
+function shootStar(){const el=document.createElement('div');el.className='shoot';const sx=rand(W*.1,W*.9),sy=rand(H*.05,H*.4),ang=rand(15,45),dist=rand(200,400),dur=rand(600,1000);el.style.cssText='left:'+sx+'px;top:'+sy+'px;';document.body.appendChild(el);const rad=ang*Math.PI/180;el.animate([{transform:'translate(0,0)',opacity:1},{transform:'translate('+dist*Math.cos(rad)+'px,'+dist*Math.sin(rad)+'px)',opacity:0}],{duration:dur,easing:'ease-in',fill:'forwards'}).onfinish=()=>el.remove()}
+function sched(){shootStar();setTimeout(sched,rand(4000,12000))}setTimeout(sched,3000);
+</script>
+<script>/*sl-readv2*/(function(){try{if(!localStorage.getItem("sl-migrated-v2")){var rm=[];for(var i=0;i<localStorage.length;i++){var sk=localStorage.key(i);if(sk&&sk.indexOf("sl-read-")===0)rm.push(sk);}rm.forEach(function(sk){localStorage.removeItem(sk)});localStorage.setItem("sl-migrated-v2","1");}document.querySelectorAll("a.nav-card").forEach(function(c){var h=c.getAttribute("href");if(h&&localStorage.getItem("sl-read-"+h))c.classList.add("read");});var k=location.pathname.split("/").pop();if(k&&k!=="index.html"&&k!==""){var content=document.querySelector(".content");if(content){var key="sl-read-"+k;var btn=document.createElement("button");btn.className="read-toggle";var update=function(){var isRead=!!localStorage.getItem(key);btn.textContent=isRead?"✓ Прочитано":"Позначити прочитаним";btn.classList.toggle("active",isRead);};btn.onclick=function(){if(localStorage.getItem(key))localStorage.removeItem(key);else localStorage.setItem(key,Date.now());update();};update();content.appendChild(btn);}}}catch(e){}})();</script>
+<script src="nav-drawer.js" defer></script>
+</body>
+</html>

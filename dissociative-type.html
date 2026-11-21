@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<script src="theme.js" data-native="light"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Starlight — Дисоціативний тип особистості</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Montserrat:wght@100;200;300;400&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{width:100%;min-height:100%;background:#edecf3;font-family:'Montserrat',sans-serif;color:rgba(52,58,94,.85);scroll-behavior:smooth}
+body{min-height:100vh;position:relative;overflow-x:hidden}
+canvas{position:fixed;inset:0;z-index:0}
+.nebula{position:fixed;inset:0;z-index:1;pointer-events:none}
+.nebula::before{content:'';position:absolute;width:70vw;height:70vw;top:50%;left:50%;transform:translate(-50%,-50%);background:radial-gradient(ellipse,rgba(120,160,200,.20) 0%,rgba(80,120,180,.12) 35%,transparent 70%);border-radius:50%;animation:breath 8s ease-in-out infinite alternate}
+.nebula::after{content:'';position:absolute;width:40vw;height:60vw;top:30%;left:60%;transform:translate(-50%,-50%);background:radial-gradient(ellipse,rgba(212,175,110,.16) 0%,transparent 60%);border-radius:50%;animation:breath 11s ease-in-out infinite alternate-reverse}
+@keyframes breath{from{transform:translate(-50%,-50%) scale(1)}to{transform:translate(-50%,-50%) scale(1.15)}}
+
+.content{position:relative;z-index:10;max-width:860px;margin:0 auto;padding:60px 32px 100px}
+.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:72px;opacity:0;animation:riseIn 1s .2s ease forwards}
+.back{font-size:11px;font-weight:400;letter-spacing:0.16em;color:rgba(52,58,94,.75);text-transform:uppercase;text-decoration:none;transition:color .4s;padding-bottom:4px;border-bottom:1px solid transparent}
+.back:hover{color:rgba(52,58,94,.9);border-bottom-color:rgba(52,58,94,.3)}
+.page-logo{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:24px;letter-spacing:.15em;color:transparent;background:linear-gradient(135deg,#8ab0ff,#c8d8ff,#fff,#d4af6e);-webkit-background-clip:text;background-clip:text}
+
+.page-title{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(42px,8vw,72px);letter-spacing:.1em;color:transparent;background:linear-gradient(135deg,#8ab0ff 0%,#c8d8ff 30%,#fff 50%,#d4af6e 70%,#c8d8ff 100%);-webkit-background-clip:text;background-clip:text;text-align:center;margin-bottom:16px;opacity:0;animation:riseIn 1.2s .4s ease forwards}
+.page-subtitle{text-align:center;font-size:12px;font-weight:400;letter-spacing:0.16em;color:rgba(52,58,94,.75);text-transform:uppercase;margin-bottom:64px;opacity:0;animation:riseIn 1s .7s ease forwards}
+
+.divider{display:flex;align-items:center;gap:16px;justify-content:center;margin:48px 0}
+.div-dot{width:3px;height:3px;border-radius:50%;background:rgba(52,58,94,.3)}
+.div-dot.big{width:5px;height:5px;background:rgba(52,58,94,.6);box-shadow:0 0 8px rgba(52,58,94,.3)}
+.div-line{width:60px;height:1px;background:linear-gradient(to right,transparent,rgba(52,58,94,.2),transparent)}
+
+.section{opacity:0;animation:riseIn 1s ease forwards;margin-bottom:56px}
+.section-title{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(24px,4vw,32px);letter-spacing:.08em;color:rgba(36,40,68,1);margin-bottom:24px;position:relative;padding-left:20px}
+.section-title::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:6px;height:6px;border-radius:50%;background:#8ab0ff;box-shadow:0 0 12px #8ab0ff}
+.section p{font-size:15px;font-weight:300;line-height:1.85;color:rgba(36,40,68,.9);margin-bottom:16px}
+.section p a{color:#3f4a9e;text-decoration:none;border-bottom:1px solid rgba(138,176,255,.35)}
+.section p a:hover{color:#3f4a9e}
+
+.hero-quote{text-align:center;padding:40px 20px;margin-bottom:24px;position:relative}
+.hero-quote::before,.hero-quote::after{content:'';position:absolute;left:50%;transform:translateX(-50%);width:80px;height:1px;background:linear-gradient(to right,transparent,rgba(212,175,110,.4),transparent)}
+.hero-quote::before{top:0}.hero-quote::after{bottom:0}
+.hero-text{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(22px,3.6vw,32px);line-height:1.4;color:transparent;background:linear-gradient(135deg,#8ab0ff,#c8d8ff,#fff,#d4af6e);-webkit-background-clip:text;background-clip:text;margin-bottom:18px}
+
+.phrases{display:grid;grid-template-columns:1fr;gap:16px;margin-top:20px}
+.phrase{background:rgba(52,58,94,.06);border:1px solid rgba(52,58,94,.14);border-radius:16px;padding:28px;transition:all .4s;position:relative;overflow:hidden;display:flex;gap:22px;align-items:flex-start}
+.phrase::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent);opacity:0;transition:opacity .4s}
+.phrase:hover{background:rgba(52,58,94,.10);border-color:rgba(52,58,94,.25);transform:translateY(-4px)}
+.phrase:hover::before{opacity:1}
+.phrase-icon{font-size:28px;flex-shrink:0;width:36px;text-align:center}
+.phrase-body{flex:1;min-width:0}
+.phrase-said{font-family:'Cormorant Garamond',serif;font-weight:400;font-style:italic;font-size:17px;line-height:1.5;color:rgba(36,40,68,.92);margin-bottom:12px}
+.reply-label{font-size:12px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:#3c6352;margin-bottom:6px}
+.reply-text{font-size:14px;font-weight:300;line-height:1.75;color:rgba(36,40,68,.9)}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;margin-top:20px}
+.card{background:rgba(52,58,94,.06);border:1px solid rgba(52,58,94,.14);border-radius:16px;padding:28px 24px;transition:all .4s;position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent);opacity:0;transition:opacity .4s}
+.card:hover{background:rgba(52,58,94,.10);border-color:rgba(52,58,94,.25);transform:translateY(-4px)}
+.card:hover::before{opacity:1}
+.card-icon{font-size:28px;margin-bottom:14px;display:block}
+.card-title{font-family:'Cormorant Garamond',serif;font-weight:400;font-size:18px;letter-spacing:.05em;color:rgba(36,40,68,.95);margin-bottom:10px}
+.card-text{font-size:14px;font-weight:300;line-height:1.75;color:rgba(36,40,68,.9)}
+
+.highlight{background:linear-gradient(135deg,rgba(138,176,255,.10),rgba(212,175,110,.07));border:1px solid rgba(138,176,255,.20);border-radius:20px;padding:36px 32px;margin-top:20px;position:relative;overflow:hidden}
+.highlight::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent)}
+.highlight p{font-size:15px;font-weight:300;line-height:1.85;color:rgba(36,40,68,.92);margin:0}
+.highlight em{font-style:normal;color:#7a5410}
+
+.warn{background:linear-gradient(135deg,rgba(178,60,46,.10),rgba(200,120,40,.05));border:1px solid rgba(178,60,46,.26);border-radius:20px;padding:32px 30px;margin-top:20px;position:relative;overflow:hidden}
+.warn::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(178,60,46,.4),transparent)}
+.warn p{font-size:15px;font-weight:300;line-height:1.85;color:rgba(96,44,32,.92);margin:0 0 12px}
+.warn p:last-child{margin-bottom:0}
+.warn em{font-style:normal;color:#9c2f22}
+
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
+.col{border-radius:16px;padding:24px;border:1px solid rgba(52,58,94,.14)}
+.col.bad{background:rgba(180,80,120,.06);border-color:rgba(180,80,120,.18)}
+.col.good{background:rgba(138,176,255,.06);border-color:rgba(138,176,255,.18)}
+.col-label{font-size:11px;font-weight:400;letter-spacing:0.16em;text-transform:uppercase;margin-bottom:14px}
+.col.bad .col-label{color:#242844}
+.col.good .col-label{color:#505b71}
+.col-text{font-family:'Montserrat',sans-serif;font-weight:400;font-style:normal;font-size:15px;line-height:1.75;color:rgba(36,40,68,.9)}
+.col-note{font-size:12px;font-weight:200;line-height:1.8;color:rgba(52,58,94,.85);margin-top:10px}
+@media (max-width:600px){.compare{grid-template-columns:1fr}}
+
+.question-card{background:linear-gradient(135deg,rgba(138,176,255,.08),rgba(212,175,110,.05));border:1px solid rgba(52,58,94,.15);border-radius:20px;padding:44px 36px;margin-top:24px;text-align:center;position:relative;overflow:hidden}
+.question-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(212,175,110,.5),transparent)}
+.question-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.3),transparent)}
+.question-label{font-size:11px;font-weight:400;letter-spacing:0.16em;text-transform:uppercase;color:rgba(52,58,94,.85);margin-bottom:18px}
+.question-main{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(22px,3.4vw,30px);color:transparent;background:linear-gradient(135deg,#8ab0ff,#c8d8ff,#fff,#d4af6e);-webkit-background-clip:text;background-clip:text;line-height:1.3}
+
+.final-quote{text-align:center;padding:50px 20px;margin-top:20px;position:relative}
+.final-quote::before,.final-quote::after{content:'';position:absolute;left:50%;transform:translateX(-50%);width:120px;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent)}
+.final-quote::before{top:0}.final-quote::after{bottom:0}
+.final-text{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(18px,2.6vw,24px);line-height:1.6;color:rgba(52,58,94,.88);max-width:620px;margin:0 auto}
+.final-text strong{font-weight:400;color:#7a5410}
+
+@keyframes riseIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.shoot{position:fixed;width:2px;height:2px;background:white;border-radius:50%;z-index:5;pointer-events:none}
+.shoot::after{content:'';position:absolute;top:50%;right:2px;transform:translateY(-50%);width:120px;height:1px;background:linear-gradient(to left,white,transparent)}
+.nav-card.read::after{content:'✓';position:absolute;top:12px;right:12px;width:22px;height:22px;border-radius:50%;background:rgba(212,175,110,.9);color:#080b1a;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;z-index:6;box-shadow:0 0 10px rgba(212,175,110,.5)}
+.read-toggle{display:block;margin:48px auto 0;padding:14px 32px;background:rgba(52,58,94,.06);border:1px solid rgba(52,58,94,.25);border-radius:100px;color:rgba(52,58,94,.8);font-family:'Montserrat',sans-serif;font-size:12px;font-weight:400;letter-spacing:0.14em;text-transform:uppercase;cursor:pointer;transition:all .3s;position:relative;z-index:10}.read-toggle:hover{background:rgba(212,175,110,.1);border-color:rgba(212,175,110,.4);color:rgba(36,40,68,.95)}.read-toggle.active{background:rgba(212,175,110,.18);border-color:rgba(212,175,110,.6);color:#7a5410}
+
+/* sl-light-v1 — світла тема (dark→light) */
+html{color:rgba(52,58,94,.9)!important}
+.page-title,.hero-text,.question-main,.page-logo{background:linear-gradient(135deg,#5261c2,#7a5fbe,#313868,#a9772e,#5f63bd)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
+.section-title{color:#242844!important}
+.section-title::before,.div-dot.big{background:#5261c2!important;box-shadow:0 0 12px rgba(82,97,194,.4)!important}
+.section p a{color:#5a3f9e!important;border-bottom-color:rgba(122,95,190,.45)!important}
+.section p a:hover{color:#3f4a9e!important}
+.highlight em,.final-text strong{color:#7a5410!important}
+.warn em{font-style:normal;color:#9c2f22!important}
+.warn p{color:rgba(96,44,32,.92)!important}
+.card,.phrase{background:rgba(52,58,94,.05)!important;border-color:rgba(52,58,94,.14)!important}
+.card:hover,.phrase:hover{background:rgba(52,58,94,.09)!important;border-color:rgba(52,58,94,.25)!important}
+.card-title{color:#242844!important}.card-text{color:rgba(36,40,68,.9)!important}
+.phrase-icon{color:#7a5410!important}
+.phrase-said{color:#242844!important}
+.reply-text{color:rgba(36,40,68,.92)!important}
+.reply-label{color:#146239!important}
+.highlight{background:linear-gradient(135deg,rgba(82,97,194,.08),rgba(148,103,23,.07))!important;border-color:rgba(52,58,94,.16)!important}
+.highlight p{color:rgba(36,40,68,.9)!important}
+.warn{background:linear-gradient(135deg,rgba(178,60,46,.10),rgba(200,120,40,.05))!important;border-color:rgba(178,60,46,.26)!important}
+.question-card{background:linear-gradient(135deg,rgba(82,97,194,.08),rgba(148,103,23,.06))!important;border-color:rgba(52,58,94,.15)!important}
+.col-label{color:#242844!important}
+.col.bad .col-label{color:#9c2f22!important}
+.col.good .col-label{color:#146239!important}
+.col.good{background:rgba(31,122,77,.07)!important;border-color:rgba(31,122,77,.22)!important}
+.col.bad{background:rgba(178,60,46,.06)!important;border-color:rgba(178,60,46,.20)!important}
+.col-text{color:rgba(36,40,68,.9)!important}
+.col-note{color:rgba(52,58,94,.8)!important}
+.final-text{color:rgba(52,58,94,.9)!important}
+.nebula::before{background:radial-gradient(ellipse,rgba(150,140,220,.16) 0%,rgba(120,150,230,.09) 35%,transparent 70%)!important}
+.nebula::after{background:radial-gradient(ellipse,rgba(220,150,180,.10) 0%,transparent 60%)!important}
+.shoot{background:#7a5fbe!important}
+.shoot::after{background:linear-gradient(to left,#7a5fbe,transparent)!important}
+.read-toggle{color:#4a4f78!important;border-color:rgba(52,58,94,.25)!important}
+.read-toggle:hover{background:rgba(148,103,23,.10)!important;border-color:rgba(148,103,23,.4)!important;color:#2c2c2c!important}
+.read-toggle.active{background:rgba(148,103,23,.16)!important;border-color:rgba(148,103,23,.55)!important;color:#7a5410!important}
+.soft{background:linear-gradient(135deg,rgba(110,200,160,.08),rgba(138,176,255,.05));border:1px solid rgba(110,200,160,.22);border-radius:20px;padding:32px 30px;margin-top:20px;position:relative;overflow:hidden}
+.soft p{font-size:15px;font-weight:300;line-height:1.85;color:#146239;margin:0}
+.soft em{font-style:normal;color:#146239}
+.quote-block{padding:28px 28px;border-left:2px solid rgba(148,103,23,.45);margin:24px 0;background:rgba(212,175,110,.08);border-radius:0 16px 16px 0}
+.quote-block p{font-family:'Cormorant Garamond',serif;font-weight:400;font-style:italic;font-size:18px;line-height:1.6;color:rgba(36,40,68,.94);margin-bottom:10px}
+.qa{font-size:11px;font-weight:400;letter-spacing:0.14em;text-transform:uppercase;color:#7a5410}
+.key-tag{display:inline-block;font-size:9.5px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:#7a5410;background:rgba(212,175,110,.14);border:1px solid rgba(212,175,110,.4);border-radius:100px;padding:3px 10px;margin-left:10px;vertical-align:middle}
+.rule-num{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:15px;color:rgba(52,58,94,.5);margin-right:8px}
+.safin-note{font-size:12.5px;font-weight:300;font-style:italic;color:rgba(52,58,94,.68);margin-top:8px}
+.hero-author{font-size:11px;font-weight:400;letter-spacing:0.18em;text-transform:uppercase;color:rgba(52,58,94,.85);margin-top:18px}
+.reply{margin-top:14px;padding-top:14px;border-top:1px solid rgba(31,122,77,.32)}
+.reply-label{font-family:'Montserrat',sans-serif;font-size:12px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:#146239;margin-bottom:10px}
+.reply-text{font-family:'Montserrat',sans-serif;font-style:normal;font-size:15px;font-weight:400;line-height:1.75;color:rgba(36,40,68,.92)}
+.num-list{display:grid;gap:10px;margin-top:20px}
+.num-row{display:flex;gap:14px;align-items:flex-start;background:rgba(52,58,94,.05);border:1px solid rgba(52,58,94,.13);border-radius:14px;padding:16px 18px}
+.num-badge{flex-shrink:0;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:13px;color:#7a5410;background:rgba(212,175,110,.16);border:1px solid rgba(212,175,110,.45)}
+.num-text{font-size:14.5px;font-weight:300;line-height:1.75;color:rgba(36,40,68,.9)}
+.page-subtitle{text-wrap:balance}
+</style></head>
+<body>
+<canvas id="stars"></canvas>
+<div class="nebula"></div>
+
+<div class="content">
+  <div class="header">
+    <a class="back" href="index.html">Home</a>
+    <span class="page-logo">Starlight</span>
+  </div>
+
+  <h1 class="page-title">Дисоціативний тип особистості</h1>
+  <p class="page-subtitle">Емоційна анестезія, втеча у фантазії, заземлення й карта безпеки</p>
+
+  <!-- Hero -->
+  <div class="section" style="animation-delay:.9s">
+    <div class="hero-quote">
+      <div class="hero-text">Це історія про виживання, а не про поломку.</div>
+      <div class="hero-author">Альберт Сафін</div>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Вступ і діагностичний блок -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Вступ і діагностичний блок</h2>
+    <p>Десять тверджень, які треба оцінити від 1 до 10:</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">Я часто ніби дивлюся на своє життя збоку, як глядач у кінотеатрі.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">Я дію на автопілоті: дістаюся місця чи роблю роботу й не пам'ятаю, як саме.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">У стресі я не панікую, а стаю крижаним, спокійним і нічого не відчуваю, поки інші емоціюють.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">Я помічаю провали в пам'яті: не можу згадати важливі розмови чи недавні події.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">Мені здається, що всередині живуть різні персонажі чи версії мене, дуже різні за характером і бажаннями.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">Мені складно відчувати межі власного тіла, іноді я не відчуваю болю, голоду чи втоми.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">Дивлячись у дзеркало, я іноді на мить не впізнаю відображення.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">Я маю багату уяву й так глибоко йду у фантазійні світи, що реальність відходить на другий план.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">Оточення іноді каже, що я поводжуся, ніби я інша людина, і в мене різко змінюються голос і манера мовлення.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">Час тече дивно: години пролітають як хвилини, а дні зливаються в пляму.</div></div>
+    </div>
+    <p>Суть типу: це історія про виживання, а не про поломку. Це творче пристосування психіки до умов, де «бий чи біжи» були неможливі, і лишалося тільки «зникнути» (у лапках). Головна здатність: часто автоматично відключати свідомість від реальності, емоцій і тілесних відчуттів, коли напруга стає надмірною. Практична цінність знань: перестати лякатися власної «відсутності в моменті», навчитися помічати момент «відльоту» й дбайливо повертати собі цілісність і контакт із життям. Він розглядає саме високофункціональний, невротичний рівень (пацієнт стаціонару навряд чи опиниться на цьому уроці).</p>
+    <p>Людина — складний «коктейль» типів, які активуються залежно від контексту (з одними людьми одне, з іншими інше). Дисоціативний компонент є в кожного як спосіб справлятися зі стресом, наприклад на публічному виступі, коли уявляєш, що на сцену виходить персонаж, а не ти, і ніби дивишся збоку.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- 1. Чому здається, що світ навколо несправжній, ніби уві сні -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title"><span class="rule-num">1.</span> Чому здається, що світ навколо несправжній, ніби уві сні</h2>
+    <p>Це дереалізація. Природна реакція мозку на стрес чи тривогу: створити безпечну дистанцію між тобою і реальністю, яка сприймається як загрозлива чи надто інтенсивна. <strong>Метафора електромережі:</strong> коли напруга стрибає (конфлікт, втома, тригер із минулого, запах чи музика), спрацьовує запобіжник, і психіка знижує яскравість, гучність і чіткість вхідних сигналів. Світ стає пласким, як картонна декорація, звуки приглушені, час уповільнюється чи спотворюється. Організм вимикає «зайві» функції обробки інформації, щоб зекономити енергію для виживання. Ти не божеволієш, психіка просто «наділа сонцезахисні окуляри, щоб не осліпнути від реальності».</p>
+    <p><strong>Що робити:</strong> не боротися силою думки (це лише посилює тривогу). Ласкаво кажи собі (мозку): «Друже, ми в безпеці, можна поступово вмикатися, я поруч». Зробити глибокий вдих і видих. Увімкнути сенсорну стимуляцію: торкнутися шорсткої стіни, холодної води, тканини джинсів; описати вголос п'ять предметів, які бачиш, їх колір і форму (це повертає когнітивний контроль і зв'язує зір із рухом, заземлює). Знайти три найстійкіші предмети (в нього важка велика чашка з чаєм, важка клавіатура, мікрофон на підставці, свій «важкий» зад на стільці, будинок у фундаменті): «ці предмети тверді й важкі, вони стоять по-справжньому, я тут, це місце безпечне».</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- 2. Дивлюся в дзеркало й не відчуваю, що це я -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title"><span class="rule-num">2.</span> Дивлюся в дзеркало й не відчуваю, що це я</h2>
+    <p>Це деперсоналізація: відчуття відчуження від власного тіла чи образу «я», що виникає, коли «бути всередині себе» стає надто боляче чи страшно. Дисоціативний тип формується там, де фізична чи емоційна присутність у ситуації була нестерпною, і психіка навчилася «геніальному трюку»: розділяти спостерігача (того, хто дивиться) і учасника (з ким це відбувається). У дзеркалі вмикається спостерігач: бачиш обличчя й тіло, але емоційний зв'язок із ними розірваний. Це як керувати аватаром у грі: знаєш, що це твій персонаж, але не відчуваєш його ударів і болю.</p>
+    <p><strong>Як відновлювати зв'язок:</strong> простукування й легкі поплескування долонями по руках, ногах, плечах. Дзеркалом користуватися дозовано і дивитися не в очі (хоча можна трохи), а на деталі: форму брів, колір сорочки. Присвоювати собі фізичні характеристики без емоційного тиску: «моя сорочка, мої окуляри, мої брови, мої пальці, мої родимки, моя рука тепла, моя щока шорстка». <strong>Особистий приклад:</strong> після підтягувань він ніби «входить у тіло», бо це вправа, що вимагає присутності й контролю в кожному повторі, а до залу тіло може прийти «само», на автопілоті.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- 3. Чому я нічого не відчуваю, коли треба було б плакати чи боятися (емоційна анестезія) -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title"><span class="rule-num">3.</span> Чому я нічого не відчуваю, коли треба було б плакати чи боятися (емоційна анестезія)</h2>
+    <p>Це не байдужість і не жорстокість, а шокова реакція, що стала хронічною звичкою. У кожного є «вікно толерантності» (діапазон емоцій, які можна витримати), у дисоціативного типу воно часто звужене. Коли емоція (навіть радість) підходить до верхньої межі, психіка смикає «стоп-кран», вимикається лімбічна система (метафора), керування переходить до давнього «рептильного» мозку в режимі «завмри» чи «прикинься мертвим». Тоді не відчуваєш ні болю, ні страху, ні смутку, але й любові, тепла, натхнення. Стаєш функціональним роботом, що все робить правильно, але порожній усередині.</p>
+    <p>Вичавлювати почуття силою не треба і не варто себе винуватити за те, що ні на похороні, ні на весіллі нічого не відчуваєш: почуття заморожені «в підвалі до кращих часів». Розморожувати починають через фізичні відчуття, а не емоції. <strong>Питання:</strong> «що зараз відчуває моя грудна клітка (стиснення, порожнечу, тепло), мій живіт?». <strong>Вправа:</strong> продовжити речення «Просто зараз усередині тіла я відчуваю…» (хоча б два відчуття: важкість у плечах, легкий голод, холод у стопах, спокійне дихання). Тренування розрізняти тонкі сигнали тіла — перший крок до повернення чутливості.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- 4. Куди зникають спогади і чому не пам'ятаю шматки дитинства -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title"><span class="rule-num">4.</span> Куди зникають спогади і чому не пам'ятаю шматки дитинства</h2>
+    <p>Це дисоціативна амнезія. Пам'ять не стерта, як файл, а заблокована чи заархівована без доступу. Пам'ять буває двох видів: розповідна (я пішов до школи, і сталося ось що) і тілесно-емоційна (відчуття, запахи, реакції). Коли події надто важкі для дитячої психіки, мозок блокує передачу інформації в гіпокамп, де формується зв'язна історія, і спогад лишається фрагментованим: окремо картинка, окремо страх, окремо біль, у ізольованих нейронних мережах. Ти нинішній не маєш ключів від тієї кімнати, і це було зроблено, щоб ти міг рости й не бути розчавленим. Тому насильно «згадувати все» не треба (жарт про «Згадати все»: оригінал краще за ремейк). Пробіли в пам'яті — шрами, що доводять, що ти вижив. Якщо спогади повертатимуться, це станеться саме, коли буде достатньо ресурсів і безпеки. Зараз важливіше те, як ти будуєш життя тепер.</p>
+    <p><strong>Вправа для безперервності «я»:</strong> записати одну (навіть незначну) подію вчорашнього дня й відповісти, що цей вчинок говорить про те, яка я людина тепер (приклад: «вчора був на тренуванні з персональним тренером, зробив базові вправи без лютих ваг, отже, дбаю про здоров'я»; про чашку-подарунок: «отже, я вдячна й уважна людина»).</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- 5. Чому я іноді поводжуся як зовсім інша людина і потім дивуюся своїм вчинкам -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title"><span class="rule-num">5.</span> Чому я іноді поводжуся як зовсім інша людина і потім дивуюся своїм вчинкам</h2>
+    <p>Це структурна дисоціація особистості (у межах норми, метафорично). Щоб вижити в непередбачуваному середовищі, психіка створює «спеціалізації». Одна частина (боєць) навчилася бути агресивною й жорсткою, щоб давати відсіч. Друга (догідлива) навчилася бути милою й тихою, щоб не дратувати небезпечних людей. Третя (раціональний) навчилася вимикати почуття й працювати. Проблема в слабкому зв'язку між частинами. Коли спрацьовує тригер, кермо перехоплює та частина, що вміє діяти, і раціональний може з жахом спостерігати, як боєць кричить на начальника, але зупинити не може. Це не лицемірство, а автоматичне перемикання режимів виживання. Замість «що на мене найшло» треба проявити цікавість: схоже, зараз за кермо сів той, хто вміє захищатися. Від чого ми захищаємося?</p>
+    <p><strong>Приклади:</strong> Фредді Мерк'юрі, що на стадіоні неймовірно впевнений, а в інтерв'ю мнеться й соромиться (один і той самий чоловік, різні «маски», і це не лицемірство); сам Сафін може «розумничати» на записі, а в караоке жартувати кринжово й хвилюватися. Ще образ: у шкільних зошитах різні почерки день від дня (нахил, акуратність, розмашистість), але це один непереривний цілісний чоловік. Кожна «іпостась» має позитивний намір урятувати. <strong>Вправа:</strong> згадати ситуацію, де вів себе нетипово, дати цьому стану ім'я («наляканий хлопчик», «генерал», «снігова королева», можна з гумором) і дописати, яку функцію захисту виконувала ця частина. <strong>Приклад:</strong> людина дуже невпевнена й жалкує про втрачене, і вмикається «грандіозна субособистість» («знали б ви, хто перед вами»), а насправді це вразливий хлопчик, що намагається переконати себе, що все ще попереду, щоб було не так гірко озиратися.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- 6. Туман у голові, що заважає думати й концентруватися -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title"><span class="rule-num">6.</span> Туман у голові, що заважає думати й концентруватися</h2>
+    <p>Префронтальна кора («розумна» частина мозку) частково знеструмлена. Для дисоціативного типу будь-яке завдання, що вимагає напруги чи вольового зусилля, підсвідомо читається як стрес (наприклад, дедлайн), а звична відповідь на стрес — перехід в енергозберігаючий режим: «думати зараз небезпечно, треба ховатися». Кровопостачання лобових часток знижується (гіпоактивація), і туман — буквально фізіологічна нездатність вибудовувати складні логічні ланцюжки, бо вся енергія пішла на пасивну оборону. Розігнати його зусиллям волі не можна: це як тиснути на газ, коли машина на нейтралці (чи на ручному гальмі). Потрібно зменшити тривогу й кількість вхідної інформації: прибрати телефон, вимкнути музику, зробити завдання мікроскопічним (не «написати книгу», а «відкрити першу сторінку»), користуватися зовнішньою пам'яттю (списки, стікери).</p>
+    <p><strong>Практика «вивантаження мозку»:</strong> виписати стовпчиком усе, що турбує й що треба зробити, не аналізуючи й не сортуючи, і сказати собі: «тепер це на папері, мені не треба тримати це в голові». У нього близько 24 завдань у електронному списку, так що в оперативній пам'яті не «28 Мб, а 1 Кб».</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- 7. Не відчуваю тіла, б'юся об кути, можу терпіти сильний біль, навіть не помічаючи -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title"><span class="rule-num">7.</span> Не відчуваю тіла, б'юся об кути, можу терпіти сильний біль, навіть не помічаючи</h2>
+    <p>Це соматична дисоціація. Свідомість навчилася ігнорувати сигнали від нервових закінчень, бо колись тілесні відчуття були джерелом страждання, а не радості. Тіло — контейнер для емоцій, і якщо емоції нестерпні, психіка намагається «покинути контейнер» (як при пожежі мешканці вибігають із будинку, а тіло лишається порожнім і без господаря, втрачає грацію й координацію, звідси удари об кути й погане відчуття габаритів). Високий больовий поріг — не суперсила, а наслідок блокування сигналу від тіла до мозку (у природі це допомагає пораненій тварині втекти від хижака, не відчуваючи рани). У житті це допомагає ігнорувати дискомфорт і продовжувати функціонувати.</p>
+    <p>Повертатися в тіло треба поступово, не поринаючи в глибокі відчуття (це може викликати тривогу). Починати з відчуття положення тіла в просторі: щільний одяг, браслети, обтяжена ковдра, контрастний душ без різких перепадів (трохи теплої, трохи прохолодної), масажна щітка, ходьба босоніж по траві, масаж (у нього раз на тиждень лікувальний масаж). Це дає сильний, але безпечний сенсорний сигнал і допомагає «заселитися назад у тіло». <strong>Вправа:</strong> сильно стиснути кулаки, потім різко розслабити й сформулювати відчуття («коли напружую руки, відчуваю жар, тремор; коли розслабляю, поколювання, легкість»), повторити з ногами. Нагадування собі: «У тебе є тіло, друже».</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- 8. Чи завжди це пов'язано з тяжкою травмою -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title"><span class="rule-num">8.</span> Чи завжди це пов'язано з тяжкою травмою</h2>
+    <p>Майже завжди, але «травму» треба розуміти широко. Шокова травма — одна жахлива подія, що розщеплює психіку. Накопичувальна — дитинство в холодній, непередбачуваній атмосфері, постійна критика чи ігнорування. Якщо дитині нікуди йти по втіху (чи той, хто має втішати, сам лякає), вона не може втекти фізично й тікає всередину себе. Дисоціативний стиль може сформуватися й від того, що роками «не бачили» й не відображали твоїх почуттів, і довелося навчитися не відчувати їх самому. Тому не знецінювати свій досвід фразами «в інших було гірше, мене ж хоча б не били». Якщо психіка обрала дисоціацію, навантаження було надмірним. Визнання реальності свого болю — перший крок до зцілення. Копати минуле не обов'язково, якщо не готовий. Важливо визнати: «моя здатність відключатися допомогла мені пережити (важкі часи, самотність, крики вдома). Дякую моїй психіці, що вона мене вберегла». Дисоціація спасла, це адаптація, а не провина.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- 9. Успішний професіонал на роботі, але абсолютно безпорадна дитина вдома -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title"><span class="rule-num">9.</span> Успішний професіонал на роботі, але абсолютно безпорадна дитина вдома</h2>
+    <p>Класичний варіант («розкладання по шухлядах»). Ти не прикидаєшся ні там, ні там: різні сфери життя обслуговують різні частини особистості. Робота дає чітку структуру, правила, роль, дистанцію, і вмикається доросла функціональна частина (розумна, компетентна, часто емоційно суха). Дім і близькі стосунки вимагають інтимності, відкритості, спонтанності, а це тригер: структура зникає, і виходить емоційна частина, що застрягла в дитячому досвіді безпорадності. Тому на нараді ти директор, а перед партнером можеш заклякнути від простого питання.</p>
+    <p><strong>Що робити:</strong> будувати містки між контекстами: принести трохи дорослого додому й дозволити дитині бути на роботі (через творчість чи гумор), створити ритуал переходу (15–20 хвилин між роботою й домом, часто буфером є дорога). <strong>Вправа:</strong> аркуш на дві колонки: ліворуч «моя робоча частина» (яка вона: сильна, зібрана), праворуч «моя домашня частина» (ранима, втомлена). Унизу записати одну пораду, яку робоча частина може дати домашній для підтримки (наприклад: «ти можеш скласти план навіть для відпочинку, друже»).</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- 10. Як пояснити партнеру, що мій «відхід у себе» в сварці — це захист, а не байдужість -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title"><span class="rule-num">10.</span> Як пояснити партнеру, що мій «відхід у себе» в сварці — це захист, а не байдужість</h2>
+    <p>Кам'яне обличчя чи мовчання в конфлікті — не бойкот, а реакція відключення, капітуляції. Коли накал емоцій перевищує межу терпимості, нервова система сприймає партнера не як коханого, а як загрозу, і спрацьовує біологічний вимикач: ти фізично не можеш говорити, співпереживати чи тримати зоровий контакт, ніби «вилетіла». Партнер злиться ще більше, намагаючись достукатися, і це тільки посилює відхід. Порочне коло: тілом тут, «там» ти вже пішла.</p>
+    <p>Обговорювати це треба не під час сварки, а у спокої. Пояснити механіку: «коли голоси підвищуються, у мене вибиває пробки, я не хочу тебе ігнорувати, я тимчасово не можу функціонувати». Домовитися про стоп-слово чи стоп-жест (показати руками «стоп»): це сигнал, що потрібні 15 хвилин, щоб прийти до тями й повернути здатність до діалогу. Можна написати коротку записку партнеру (навіть якщо не відправиш, важливо сформулювати): «Коли я замовкаю й дивлюся в одну точку, це означає, що я перевантажена. Не думай, що мені все одно. Дай, будь ласка, 15 хвилин тиші, я повернуся до обговорення, коли зможу знову відчувати».</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- 11. Чому легше жити у вигаданих світах і фантазіях, ніж у реальності -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title"><span class="rule-num">11.</span> Чому легше жити у вигаданих світах і фантазіях, ніж у реальності</h2>
+    <p>Це дезадаптивна мрійливість, залежність від власної уяви, де отримуєш те, чого бракує в реальності: владу, любов, визнання, безпеку. У реальності можеш почуватися самотнім, слабким чи нудним, а у внутрішньому світі ти герой, рятівник, улюбленець чи великий творець. Мозок отримує реальні дози дофаміну й ендорфінів від уявних подій. Це дисоціативна втеча: створюєш ідеальну матрицю, бо реальний світ здається сірим і ворожим. Проблема: чим більше «там», тим менше сил вкладаєш «тут».</p>
+    <p>Забороняти собі фантазувати не треба, це ресурс і втіха. Задача — зробити з цього міст. <strong>Питання:</strong> «що саме я отримую від цієї фантазії?». Якщо там тебе люблять, можливо, бракує тепла; якщо там ти перемагаєш ворогів, бракує відчуття контролю. Вносити мікроелементи фантазії в реальність: написати оповідання, піти на курси акторської майстерності. <strong>Вправа:</strong> описати один сюжет, який часто прокручуєш, і відповісти, яку потребу він задовольняє (захист, захоплення, спокій), та яку одну реальну дію можна зробити сьогодні для цієї потреби (наприклад, купити собі улюблений чай і «накрити поляну» замість уявляти королівський бенкет).</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- 12. Внутрішні діалоги й суперечки, що звучать голосніше за мої думки -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title"><span class="rule-num">12.</span> Внутрішні діалоги й суперечки, що звучать голосніше за мої думки</h2>
+    <p>Це не про галюцинації при психозі, а про метафору комунікації між дисоційованими частинами: усередині йде постійна «нарада». Критик: «ти дурень, ганчірка, не смій позіхати, переписуй спочатку». Наляканий хлопчик плаче: «ну що я можу вдіяти, я ж стараюся, чого ти кричиш». Захисник: «та пішли вони всі». Через дисоціацію думки відчуваються як чужі, «вкладені в голову» через нестачу інтеграції психіки. Це сукупність інтроєктів (вимога бути ідеальним і вчитися на п'ять) і частини, що хоче творчості й спонтанності, і дорослий, що слухає обох.</p>
+    <p><strong>Що робити:</strong> стати модератором цієї дискусії. Не заглушувати голоси, а ставитися до них як до членів ради директорів, де кожен (навіть найнеприємніший) хоче врятувати фірму, просто пропонує дурні методи. Запитати: «Я чую, що ти тривожишся. Про що ти хочеш мене попередити? Як ти хочеш мені допомогти? Я послухаю, зроблю висновки, ти почутий». Знижувати ворожість до самого себе.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- 13. Соромлюся того, що я «розібрана» і непостійна -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title"><span class="rule-num">13.</span> Соромлюся того, що я «розібрана» і непостійна</h2>
+    <p>Токсичний сором — це клей, що тримає захисну систему. Здається, що фрагментарність — дефект характеру, лінь чи прикидання. Люди з дисоціативним стилем часто росли в середовищі, де їх внутрішній світ ігнорували: сказав «мені боляче», у відповідь «не вигадуй», і навчився не довіряти відчуттям. Дисоціація невидима ззовні: у людини зі зламаною ногою є гіпс, і її шкодують, а в людини з розбитим сприйняттям немає зовнішніх ознак, вона виглядає нормально, і розрив між хаосом усередині й виглядом назовні породжує відчуття «я шахрай». Ти соромишся того, що не контролюєш перемикання, сприймаючи це як слабкість, хоча це автоматична нейробіологічна реакція.</p>
+    <p>Важливо розділяти себе й свої реакції: «ти не твоя дисоціація». Сором живиться таємницею. Визнання хоча б собі («у мене є особливість перемикатися, це така моя нейробіологія») знижує його градус. Соромитися свого захисту — це як соромитися імунітету за те, що піднялася температура під час вірусу. <strong>Вправа:</strong> написати собі лист від уявного доброго й мудрого внутрішнього наставника: «Я бачу, як тобі важко збирати себе по частинах. Ця твоя розібраність — не твоя вина, а наслідок того, що тобі, дитині, нікуди було подітися (наприклад, від нескінченних криків п'яних батьків) і треба було кудись сховатися. Я з тобою». Це практика самоспівчуття, що допомагає відокремити особистість від симптомів.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- 14. Як зрозуміти, що я починаю «відлітати», ще до повного відключення -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title"><span class="rule-num">14.</span> Як зрозуміти, що я починаю «відлітати», ще до повного відключення</h2>
+    <p>У дисоціації завжди є провісники, соматичні маркери. Відключення не відбувається миттєво: є сіра зона перед провалом, коли тіло готується до оборони (симпатичне збудження досягає піку, потім різко вмикається гальмування). Особисті сигнали можуть бути такі: дзвін у вухах чи відчуття, що звуки стали «ватними», тунельний зір (периферія темніє чи розмивається), відчуття, що ти зменшилась і «скукожилась», поверхневе дихання чи затримка дихання (він жартує, що позіхає, щоб нагадувати про дихання), бажання згорнутися калачиком чи сховати руки, м'яття в ногах.</p>
+    <p><strong>Завдання:</strong> скласти карту своїх провісників. Якщо зловити момент, коли вуха тільки почали дзвеніти, ще можна лишитися й не провалитися: різко змінити позу, встати, випити прохолодної води, голосно потупати ногами. Дати тілу сильний сигнал: «ми тут, ми діємо». Це система раннього оповіщення. <strong>Вправа:</strong> згадати останній раз дереалізації й у безпеці та комфортному темпі сформулювати, що відбувалося за 5 хвилин до цього: що з зором, слухом, що робили руки й ноги.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- 15. Чому звичайні техніки розслаблення (медитація, дихання) іноді шкодять -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title"><span class="rule-num">15.</span> Чому звичайні техніки розслаблення (медитація, дихання) іноді шкодять</h2>
+    <p><strong>Парадокс:</strong> тиша й нерухомість можуть бути тригерами дисоціації. Класичне «закрий очі й спостерігай за диханням» часто протипоказане людям із дисоціативним типом, особливо спочатку. Коли заплющуєш очі й прибираєш зовнішні стимули, лишаєшся сам-на-сам із внутрішнім світом, де придушена травма, хаос, лякаючі образи, дзвінка порожнеча. Без зовнішніх «якорів» (зір, слух) психіка втрачає орієнтацію і може генерувати тривогу чи провалюватися в ще глибший транс. Розслаблення може відчуватися як втрата контролю чи вразливість («якщо розслаблюся, на мене нападуть»).</p>
+    <p>Тому використовувати прийоми орієнтації назовні, а не занурення всередину. Якщо відчуваєш тривогу, не заплющувати очі: тримати їх розфокусованими чи дивитися в підлогу, «ніби оглядаєш поле навколо» (приклад: Кілліан Мерфі в інтерв'ю виглядає цілком присутнім, хоча, за жартом Сафіна, уявою десь далеко). Практикувати активну усвідомленість замість пасивної: усвідомлена ходьба (відчувати стопи), малювання каракуль, перебирання чоток. Мета — бути «тут і зараз» через дії, а не пасивне споглядання.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- 16. Як заземлюватися й повертатися в тіло, коли накриває страх чи порожнеча -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title"><span class="rule-num">16.</span> Як заземлюватися й повертатися в тіло, коли накриває страх чи порожнеча</h2>
+    <p>Заземлення — навичка довільного перемикання уваги з внутрішніх катастроф на зовнішню реальність. Це якір, що тримає корабель у шторм. Під час нападу дисоціації активність мозку зміщується в глибинні структури, а кора, що розуміє логіку й час, вимикається, втрачається відчуття часу й місця. Заземлення вмикає сенсорні зони, що змушує кору «прокинутися» й обробити вхідний сигнал. Не можна думати про минуле, коли жуєш лимон чи тримаєш лід.</p>
+    <p><strong>Базова вправа 5-4-3-2-1:</strong> назвати п'ять речей, які бачиш (колір, форма); чотири, які можеш потрогати (текстура); три звуки, які чуєш (навіть найтихіші чи ті, що можеш виробити сам); два запахи (понюхати); один смак. Проговорювати вголос: звук власного голосу — потужний антидот проти дисоціації. <strong>Жарт про себе:</strong> «я записую цей урок не тому, що я тут і зараз, а тому я тут і зараз, що записую його: чую свій голос, значить, я є». Крайність ні до чого: деякі так бояться «злетіти», що говорять без зупину.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- 17. Чи треба позбуватися своїх «внутрішніх частин» -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title"><span class="rule-num">17.</span> Чи треба позбуватися своїх «внутрішніх частин»</h2>
+    <p>Позбуватися не потрібно й неможливо. Шлях до зцілення лежить через інтеграцію й співпрацю. Не можна «вбити частину себе», це означає вбити себе цілком. Частини (критик, дитина, захисник, начальник) — осколки дзеркала, що розбилося, щоб відобразити надто складну реальність. Кожна несе вантаж функції чи спогаду. Якщо вигнати частину (наприклад ту, що злиться), посилюєш внутрішню боротьбу: вона піде в підпілля й саботуватиме життя звідти. Мета — не стати монолітним бетоном, а стати злагодженим оркестром чи командою. Змінити метафору боротьби на метафору співпраці, війни на дипломатію, опору на взаємодію. Замість «заткнись, падло» сказати тривозі: «Бачу, що ти панікуєш. Дякую, що намагаєшся мене попередити, але зараз я, як доросла, тримаю ситуацію під контролем, можеш відпочити». Інтеграція — це коли всі частини сідають за один стіл переговорів і розуміють, що працюють на одну людину, на тебе.</p>
+    <p><strong>Вправа:</strong> вибрати одну свою рису чи частину, яка не подобається (лінь, страх, агресія), і написати їй коротку записку: «Привіт, моя ліносте / мій страху. Я знаю, що ти існуєш. Я поки не дуже розумію, навіщо ти це робиш, але готова дізнатися тебе краще, а не боротися з тобою».</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- 18. Чи зможу я колись відчувати себе цілісною, єдиною, живою -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title"><span class="rule-num">18.</span> Чи зможу я колись відчувати себе цілісною, єдиною, живою</h2>
+    <p>Дисоціативний стиль — не вирок, а складна стартова конфігурація. Психіка пластична, мозок уміє прокладати нові нейронні зв'язки до останнього подиху. Зцілення — будівництво мостів між ізольованими островами «я». Спочатку вчишся помічати перемикання, потім керувати ними, потім вести діалог між частинами. З часом перегородки між частинами стають тоншими: починаєш пам'ятати, що відчувала вчора, відчувати емоції, тілесні відчуття й думки одночасно, і життя стає об'ємним. Багато талановитих, творчих, глибоких людей мають дисоціативний радикал. Здатність бачити світ із різних кутів може стати суперсилою, коли навчишся керувати «пультом». Важливо запастися терпінням: це марафон, а не спринт. Святкувати малі перемоги: «сьогодні я відчула злість і не відключилась», «пам'ятаю, як протікав мій день: ранок, день, вечір, що, куди, коли (безперервність)». «Ти вже вижила в нестерпному, тож жити в нормальному світі точно навчишся».</p>
+    <p><strong>Вправа:</strong> уявити, що минуло 5 років і ти навчилася жити в гармонії зі своєю природою, і продовжити: «Коли я почуваюся цілісною, я можу… (будувати глибокі стосунки, вільно творити, відчувати радість тілом)». Дисоціація — геніальний, творчий спосіб, яким дитяча душа захистила себе від болю. Тепер, дорослою, можна подякувати цьому захисту й м'яко вчити його нових способів взаємодії зі світом.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- З чим легко сплутати -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">З чим легко сплутати</h2>
+    <p>Дисоціативний стиль — «великий імітатор»: суть у відсутності (пам'яті, емоцій, присутності), тому його легко сплутати з іншими типами, де теж є дефіцити.</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Зі шизоїдним типом:</strong> обидва можуть виглядати відстороненими, холодними, «не від світу цього». Шизоїд іде в себе, бо йому спокійніше одному (часто не потребує інтенсивної близькості), а дисоціативна людина часто жадає близькості, але вона її лякає й перевантажує. Шизоїд відсторонюється, щоб зберегти автономію, дисоціативний «вилітає», щоб урятуватися від жаху чи болю.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>З СДУГ:</strong> схожість у забудькуватості, труднощах із концентрацією, «літанні в хмарах», незавершених справах. Різниця: при СДУГ проблеми з увагою — нейробіологічна константа, а при дисоціації туман виникає як реакція на тригер (стрес, конфлікт, нагадування про травму). Якщо у спокої ти зібрана, а на крик начальника «тупішаєш» і відлітаєш, це дисоціація, а не СДУГ, і ліки від СДУГ не допоможуть від туману, викликаного страхом.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>З істеричним типом:</strong> схожість у високій навіюваності, емоційності, багатій уяві. Але істеричний тип використовує емоції, щоб привернути увагу, а дисоціативний перемикається між станами мимоволі й часто приховує свій стан, соромлячись його.</div></div>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Комбінації з іншими типами -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Комбінації з іншими типами</h2>
+    <p>У чистому вигляді типи трапляються рідко. Дисоціація — механізм, що накладається на іншу структуру особистості й створює складні візерунки:</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Дисоціативно-мазохістичний:</strong> людина терпить погане ставлення, біль, позбавлення, просто відключаючи чутливість. Це ідеальні терплячі працівники чи партнери, що роками живуть у нестерпних умовах, навчившись їх не помічати («як ти це витримала?»).</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Дисоціативно-істеричний:</strong> творчі, артистичні натури, що легко вживаються в ролі й мають гіпнотичну чарівність, вміють стати ким завгодно, щоб сподобатися (дисоціація проявляється як глибоке занурення у фантазії).</div></div>
+    </div>
+    <p>Якщо в собі бачиш риси інших типів, це нормально. Дисоціація часто виступає як анестезія, що дозволяє іншим рисам характеру функціонувати без болю.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Ключові слова -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Ключові слова</h2>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Дисоціація</strong> — захисний механізм психіки, що розриває зв'язки між думками, пам'яттю, почуттями й відчуттям себе, щоб пережити нестерпний стрес; запобіжник, що вимикає електрику при перевантаженні.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Дереалізація</strong> (світ здається несправжнім, ніби кіно) і деперсоналізація (я сам собі не справжній, наче робот чи манекен) — «близнюки» дисоціації.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Тригер</strong> — спусковий гачок (звук, запах, ситуація, інтонація), що миттєво переносить зі безпечного «зараз» у травматичне «тоді» й запускає захисну реакцію.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Вікно толерантності</strong> — зона емоційного комфорту: нижче вікна апатія й ступор, вище паніка й хаос. Завдання — поступово розширювати вікно.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Заземлення</strong> — прийоми примусового повернення уваги у фізичну реальність через п'ять почуттів (бачу, відчуваю, чую, нюхаю, смакую).</div></div>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Карта безпеки -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Карта безпеки</h2>
+    <p>Дисоціативний тип часто забуває, що йому допомагає, особливо коли допомога найпотрібніша (стресова амнезія: «щоразу як уперше наступаю на граблі»). Тому взяти чистий аркуш (краще щільний картон чи окрему сторінку наприкінці щоденника), заповнити вручну й носити з собою чи сфотографувати:</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Мої ранні сигнали «відльоту»</strong> (дзвін у вухах, перестаю відчувати ноги тощо).</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Мої безпечні якорі</strong> (що можна потрогати, побачити, понюхати; зоровий образ, тактильний предмет, запах, смак, який можна «покатати по піднебінню»).</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Мої безпечні люди:</strong> кому можу написати, навіть якщо не можу говорити (ім'я і текст, наприклад «Привіт, надішли смішну картинку» чи «надішли смайлик»; на мене реагують — отже, я є).</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Моя фраза-нагадування:</strong> «Зараз така-то дата, такого-то місяця й року. Мені стільки-то років. Я доросла людина, я в безпеці».</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Що я зроблю після того, як напад мине</strong> (турбота про себе: чай, музика, плед, тихий годинник).</div></div>
+    </div>
+    <p>Здатність до дисоціації — свідчення сили духу, а не слабкості. Колись психіка знайшла неймовірно креативний спосіб зберегти тобі життя. Тепер подякувати їй за службу й сказати «дякую». «Ти є, ти реальна, і маєш право бути цілісною».</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Три рівні (дизайн дому й фундамент) -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Три рівні (дизайн дому й фундамент)</h2>
+    <p>Тип — горизонтальний «дизайн будинку», а вертикально — міцність фундаменту (здоровий невротичний, з тріщинами прикордонний, зибучі піски психотичний). Дисоціація може працювати як на людину, так і проти неї, залежно від міцності психіки.</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Невротичний рівень (високофункціональна норма):</strong> зв'язок із реальністю надійний, дисоціація тут суперсила, а не проблема. Це здатність до глибокої концентрації й стану потоку: письменник, що йде в книжку й не чує ремонту; медик, що під час операції вимикає емоції й страх, стаючи чистою функцією, а після операції знову стає теплим і живим; тривала кропітка праця, коли не помічаєш, як минув час. Це «керована дисоціація»: ти обираєш, коли відключитися, щоб відпочити чи попрацювати, і легко (або навчаючись легко) повертаєшся. Також вміння дивитися на конфлікти «з балкона», філософськи, крізь лінзу тисячоліть, не втягуючись у дрязги, багата уява, стресостійкість у кризі (стаєш «крижаним» ефективним лідером). Ставлення до себе цілісне: «я буваю різною, але це все я, свої дивацтва приймаю як творчу особливість». Взаємодія дипломатична, вмію тримати межі, можу бути трохи відстороненою, але здатна на глибоку прив'язаність і емпатію. Зі стресом справляюся через творчість, спорт, роботу, роблю усвідомлену паузу «побути на самоті, набратися сил».</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Прикордонний рівень (яскрава акцентуація, «життя на вулкані»):</strong> фундамент має тріщини, дисоціація перестає бути керованим інструментом і стає автоматичною реакцією, що «трапляється з тобою». Це гойдалки, провали в пам'яті; не ти обираєш піти в себе, а будь-яка сварка вибиває. Межі «я» розмиваються: сьогодні відчуваєш себе всемогутньою, завтра нікчемою, ідеалізуєш партнера («ти найкращий»), а за годину знецінюєш («ти монстр»), і можеш щиро не пам'ятати своїх теплих почуттів. Стосунки хаотичні (то відчайдушно чіпляєшся, то холодно відкидаєш). Часто трапляється самоушкодження (щоб крізь «вату анестезії» хоч щось відчути, переконатися, що жива). Усередині пустота, яку терміново треба чимось заповнити: їжею, людьми, речовинами, екстримом. Ставлення до себе: «не знаю, хто я справжня», внутрішня порожнеча, сором за свою розібраність; взаємодія: «стій, не йди, іди, я тебе боюся», маніпуляції, страх поглинання чи покинутості; поведінка імпульсивна: різкі розриви стосунків, алкоголь, переїдання, спалахи люті, ступор.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Психотичний рівень:</strong> тяжка дезорганізація, «замурований у вежі» або фундамент, що пливе. Зв'язок із реальністю втрачено, захист став тотальним і перетворився на в'язницю. Людина йде у внутрішній світ так глибоко, що зовнішній перестає існувати чи сприймається як ворожа ілюзія. Фантазії стають нерозрізненими з реальністю, людина вірить, що живе в іншому вимірі й спілкується з вигаданими істотами. Фрагментація настільки сильна, що різні частини «я» сприймаються як чужі голоси чи зовнішні сили, що керують тілом. Ставлення до себе: «я розколота», відчуття, що тіло й думки не належать людині; в людях бачить монстрів чи янголів, а не реальних людей; маячні захисти, створення нової реальності, де стресу не існує.</div></div>
+    </div>
+    <div class="final-quote">
+      <div class="final-text">Ти є, ти реальна, і <strong>маєш право бути цілісною</strong>.</div>
+    </div>
+  </div>
+
+</div>
+<script>
+const canvas=document.getElementById('stars'),ctx=canvas.getContext('2d');
+let W,H,stars=[],mx=0,my=0;
+function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight}
+resize();window.addEventListener('resize',()=>{resize();build()});
+function rand(a,b){return a+Math.random()*(b-a)}
+function build(){stars=[];const N=Math.floor(W*H/1800);for(let i=0;i<N;i++)stars.push({x:rand(0,W),y:rand(0,H),r:rand(.2,1.6),ts:rand(.004,.018),to:rand(0,Math.PI*2),b:rand(.3,1),col:Math.random()<.15?'#b9b7d6':Math.random()<.1?'#d7c9a4':'#b4bdd8',px:rand(.01,.06)})}
+build();
+document.addEventListener('mousemove',e=>{mx=(e.clientX/W-.5)*2;my=(e.clientY/H-.5)*2});
+let t=0;
+function draw(){ctx.clearRect(0,0,W,H);t+=.016;stars.forEach(s=>{const tw=.5+.5*Math.sin(t*s.ts*60+s.to),a=s.b*(.3+.7*tw),px=s.x+mx*s.px*W*.02,py=s.y+my*s.px*H*.02;ctx.beginPath();ctx.arc(px,py,s.r,0,Math.PI*2);ctx.fillStyle=s.col;ctx.globalAlpha=a;ctx.fill();ctx.globalAlpha=1});requestAnimationFrame(draw)}draw();
+function shootStar(){const el=document.createElement('div');el.className='shoot';const sx=rand(W*.1,W*.9),sy=rand(H*.05,H*.4),ang=rand(15,45),dist=rand(200,400),dur=rand(600,1000);el.style.cssText='left:'+sx+'px;top:'+sy+'px;';document.body.appendChild(el);const rad=ang*Math.PI/180;el.animate([{transform:'translate(0,0)',opacity:1},{transform:'translate('+dist*Math.cos(rad)+'px,'+dist*Math.sin(rad)+'px)',opacity:0}],{duration:dur,easing:'ease-in',fill:'forwards'}).onfinish=()=>el.remove()}
+function sched(){shootStar();setTimeout(sched,rand(4000,12000))}setTimeout(sched,3000);
+</script>
+<script>/*sl-readv2*/(function(){try{if(!localStorage.getItem("sl-migrated-v2")){var rm=[];for(var i=0;i<localStorage.length;i++){var sk=localStorage.key(i);if(sk&&sk.indexOf("sl-read-")===0)rm.push(sk);}rm.forEach(function(sk){localStorage.removeItem(sk)});localStorage.setItem("sl-migrated-v2","1");}document.querySelectorAll("a.nav-card").forEach(function(c){var h=c.getAttribute("href");if(h&&localStorage.getItem("sl-read-"+h))c.classList.add("read");});var k=location.pathname.split("/").pop();if(k&&k!=="index.html"&&k!==""){var content=document.querySelector(".content");if(content){var key="sl-read-"+k;var btn=document.createElement("button");btn.className="read-toggle";var update=function(){var isRead=!!localStorage.getItem(key);btn.textContent=isRead?"✓ Прочитано":"Позначити прочитаним";btn.classList.toggle("active",isRead);};btn.onclick=function(){if(localStorage.getItem(key))localStorage.removeItem(key);else localStorage.setItem(key,Date.now());update();};update();content.appendChild(btn);}}}catch(e){}})();</script>
+<script src="nav-drawer.js" defer></script>
+</body>
+</html>
