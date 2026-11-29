@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<script src="theme.js" data-native="light"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Starlight — Залежність від кохання</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Montserrat:wght@100;200;300;400&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{width:100%;min-height:100%;background:#edecf3;font-family:'Montserrat',sans-serif;color:rgba(52,58,94,.85);scroll-behavior:smooth}
+body{min-height:100vh;position:relative;overflow-x:hidden}
+canvas{position:fixed;inset:0;z-index:0}
+.nebula{position:fixed;inset:0;z-index:1;pointer-events:none}
+.nebula::before{content:'';position:absolute;width:70vw;height:70vw;top:50%;left:50%;transform:translate(-50%,-50%);background:radial-gradient(ellipse,rgba(120,160,200,.20) 0%,rgba(80,120,180,.12) 35%,transparent 70%);border-radius:50%;animation:breath 8s ease-in-out infinite alternate}
+.nebula::after{content:'';position:absolute;width:40vw;height:60vw;top:30%;left:60%;transform:translate(-50%,-50%);background:radial-gradient(ellipse,rgba(212,175,110,.16) 0%,transparent 60%);border-radius:50%;animation:breath 11s ease-in-out infinite alternate-reverse}
+@keyframes breath{from{transform:translate(-50%,-50%) scale(1)}to{transform:translate(-50%,-50%) scale(1.15)}}
+
+.content{position:relative;z-index:10;max-width:860px;margin:0 auto;padding:60px 32px 100px}
+.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:72px;opacity:0;animation:riseIn 1s .2s ease forwards}
+.back{font-size:11px;font-weight:400;letter-spacing:0.16em;color:rgba(52,58,94,.75);text-transform:uppercase;text-decoration:none;transition:color .4s;padding-bottom:4px;border-bottom:1px solid transparent}
+.back:hover{color:rgba(52,58,94,.9);border-bottom-color:rgba(52,58,94,.3)}
+.page-logo{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:24px;letter-spacing:.15em;color:transparent;background:linear-gradient(135deg,#8ab0ff,#c8d8ff,#fff,#d4af6e);-webkit-background-clip:text;background-clip:text}
+
+.page-title{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(42px,8vw,72px);letter-spacing:.1em;color:transparent;background:linear-gradient(135deg,#8ab0ff 0%,#c8d8ff 30%,#fff 50%,#d4af6e 70%,#c8d8ff 100%);-webkit-background-clip:text;background-clip:text;text-align:center;margin-bottom:16px;opacity:0;animation:riseIn 1.2s .4s ease forwards}
+.page-subtitle{text-align:center;font-size:12px;font-weight:400;letter-spacing:0.16em;color:rgba(52,58,94,.75);text-transform:uppercase;margin-bottom:64px;opacity:0;animation:riseIn 1s .7s ease forwards}
+
+.divider{display:flex;align-items:center;gap:16px;justify-content:center;margin:48px 0}
+.div-dot{width:3px;height:3px;border-radius:50%;background:rgba(52,58,94,.3)}
+.div-dot.big{width:5px;height:5px;background:rgba(52,58,94,.6);box-shadow:0 0 8px rgba(52,58,94,.3)}
+.div-line{width:60px;height:1px;background:linear-gradient(to right,transparent,rgba(52,58,94,.2),transparent)}
+
+.section{opacity:0;animation:riseIn 1s ease forwards;margin-bottom:56px}
+.section-title{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(24px,4vw,32px);letter-spacing:.08em;color:rgba(36,40,68,1);margin-bottom:24px;position:relative;padding-left:20px}
+.section-title::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:6px;height:6px;border-radius:50%;background:#8ab0ff;box-shadow:0 0 12px #8ab0ff}
+.section p{font-size:15px;font-weight:300;line-height:1.85;color:rgba(36,40,68,.9);margin-bottom:16px}
+.section p a{color:#3f4a9e;text-decoration:none;border-bottom:1px solid rgba(138,176,255,.35)}
+.section p a:hover{color:#3f4a9e}
+
+.hero-quote{text-align:center;padding:40px 20px;margin-bottom:24px;position:relative}
+.hero-quote::before,.hero-quote::after{content:'';position:absolute;left:50%;transform:translateX(-50%);width:80px;height:1px;background:linear-gradient(to right,transparent,rgba(212,175,110,.4),transparent)}
+.hero-quote::before{top:0}.hero-quote::after{bottom:0}
+.hero-text{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(22px,3.6vw,32px);line-height:1.4;color:transparent;background:linear-gradient(135deg,#8ab0ff,#c8d8ff,#fff,#d4af6e);-webkit-background-clip:text;background-clip:text;margin-bottom:18px}
+
+.phrases{display:grid;grid-template-columns:1fr;gap:16px;margin-top:20px}
+.phrase{background:rgba(52,58,94,.06);border:1px solid rgba(52,58,94,.14);border-radius:16px;padding:28px;transition:all .4s;position:relative;overflow:hidden;display:flex;gap:22px;align-items:flex-start}
+.phrase::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent);opacity:0;transition:opacity .4s}
+.phrase:hover{background:rgba(52,58,94,.10);border-color:rgba(52,58,94,.25);transform:translateY(-4px)}
+.phrase:hover::before{opacity:1}
+.phrase-icon{font-size:28px;flex-shrink:0;width:36px;text-align:center}
+.phrase-body{flex:1;min-width:0}
+.phrase-said{font-family:'Cormorant Garamond',serif;font-weight:400;font-style:italic;font-size:17px;line-height:1.5;color:rgba(36,40,68,.92);margin-bottom:12px}
+.reply-label{font-size:12px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:#3c6352;margin-bottom:6px}
+.reply-text{font-size:14px;font-weight:300;line-height:1.75;color:rgba(36,40,68,.9)}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;margin-top:20px}
+.card{background:rgba(52,58,94,.06);border:1px solid rgba(52,58,94,.14);border-radius:16px;padding:28px 24px;transition:all .4s;position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent);opacity:0;transition:opacity .4s}
+.card:hover{background:rgba(52,58,94,.10);border-color:rgba(52,58,94,.25);transform:translateY(-4px)}
+.card:hover::before{opacity:1}
+.card-icon{font-size:28px;margin-bottom:14px;display:block}
+.card-title{font-family:'Cormorant Garamond',serif;font-weight:400;font-size:18px;letter-spacing:.05em;color:rgba(36,40,68,.95);margin-bottom:10px}
+.card-text{font-size:14px;font-weight:300;line-height:1.75;color:rgba(36,40,68,.9)}
+
+.highlight{background:linear-gradient(135deg,rgba(138,176,255,.10),rgba(212,175,110,.07));border:1px solid rgba(138,176,255,.20);border-radius:20px;padding:36px 32px;margin-top:20px;position:relative;overflow:hidden}
+.highlight::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent)}
+.highlight p{font-size:15px;font-weight:300;line-height:1.85;color:rgba(36,40,68,.92);margin:0}
+.highlight em{font-style:normal;color:#7a5410}
+
+.warn{background:linear-gradient(135deg,rgba(178,60,46,.10),rgba(200,120,40,.05));border:1px solid rgba(178,60,46,.26);border-radius:20px;padding:32px 30px;margin-top:20px;position:relative;overflow:hidden}
+.warn::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(178,60,46,.4),transparent)}
+.warn p{font-size:15px;font-weight:300;line-height:1.85;color:rgba(96,44,32,.92);margin:0 0 12px}
+.warn p:last-child{margin-bottom:0}
+.warn em{font-style:normal;color:#9c2f22}
+
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
+.col{border-radius:16px;padding:24px;border:1px solid rgba(52,58,94,.14)}
+.col.bad{background:rgba(180,80,120,.06);border-color:rgba(180,80,120,.18)}
+.col.good{background:rgba(138,176,255,.06);border-color:rgba(138,176,255,.18)}
+.col-label{font-size:11px;font-weight:400;letter-spacing:0.16em;text-transform:uppercase;margin-bottom:14px}
+.col.bad .col-label{color:#242844}
+.col.good .col-label{color:#505b71}
+.col-text{font-family:'Montserrat',sans-serif;font-weight:400;font-style:normal;font-size:15px;line-height:1.75;color:rgba(36,40,68,.9)}
+.col-note{font-size:12px;font-weight:200;line-height:1.8;color:rgba(52,58,94,.85);margin-top:10px}
+@media (max-width:600px){.compare{grid-template-columns:1fr}}
+
+.question-card{background:linear-gradient(135deg,rgba(138,176,255,.08),rgba(212,175,110,.05));border:1px solid rgba(52,58,94,.15);border-radius:20px;padding:44px 36px;margin-top:24px;text-align:center;position:relative;overflow:hidden}
+.question-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(212,175,110,.5),transparent)}
+.question-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.3),transparent)}
+.question-label{font-size:11px;font-weight:400;letter-spacing:0.16em;text-transform:uppercase;color:rgba(52,58,94,.85);margin-bottom:18px}
+.question-main{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(22px,3.4vw,30px);color:transparent;background:linear-gradient(135deg,#8ab0ff,#c8d8ff,#fff,#d4af6e);-webkit-background-clip:text;background-clip:text;line-height:1.3}
+
+.final-quote{text-align:center;padding:50px 20px;margin-top:20px;position:relative}
+.final-quote::before,.final-quote::after{content:'';position:absolute;left:50%;transform:translateX(-50%);width:120px;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent)}
+.final-quote::before{top:0}.final-quote::after{bottom:0}
+.final-text{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(18px,2.6vw,24px);line-height:1.6;color:rgba(52,58,94,.88);max-width:620px;margin:0 auto}
+.final-text strong{font-weight:400;color:#7a5410}
+
+@keyframes riseIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.shoot{position:fixed;width:2px;height:2px;background:white;border-radius:50%;z-index:5;pointer-events:none}
+.shoot::after{content:'';position:absolute;top:50%;right:2px;transform:translateY(-50%);width:120px;height:1px;background:linear-gradient(to left,white,transparent)}
+.nav-card.read::after{content:'✓';position:absolute;top:12px;right:12px;width:22px;height:22px;border-radius:50%;background:rgba(212,175,110,.9);color:#080b1a;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;z-index:6;box-shadow:0 0 10px rgba(212,175,110,.5)}
+.read-toggle{display:block;margin:48px auto 0;padding:14px 32px;background:rgba(52,58,94,.06);border:1px solid rgba(52,58,94,.25);border-radius:100px;color:rgba(52,58,94,.8);font-family:'Montserrat',sans-serif;font-size:12px;font-weight:400;letter-spacing:0.14em;text-transform:uppercase;cursor:pointer;transition:all .3s;position:relative;z-index:10}.read-toggle:hover{background:rgba(212,175,110,.1);border-color:rgba(212,175,110,.4);color:rgba(36,40,68,.95)}.read-toggle.active{background:rgba(212,175,110,.18);border-color:rgba(212,175,110,.6);color:#7a5410}
+
+/* sl-light-v1 — світла тема (dark→light) */
+html{color:rgba(52,58,94,.9)!important}
+.page-title,.hero-text,.question-main,.page-logo{background:linear-gradient(135deg,#5261c2,#7a5fbe,#313868,#a9772e,#5f63bd)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
+.section-title{color:#242844!important}
+.section-title::before,.div-dot.big{background:#5261c2!important;box-shadow:0 0 12px rgba(82,97,194,.4)!important}
+.section p a{color:#5a3f9e!important;border-bottom-color:rgba(122,95,190,.45)!important}
+.section p a:hover{color:#3f4a9e!important}
+.highlight em,.final-text strong{color:#7a5410!important}
+.warn em{font-style:normal;color:#9c2f22!important}
+.warn p{color:rgba(96,44,32,.92)!important}
+.card,.phrase{background:rgba(52,58,94,.05)!important;border-color:rgba(52,58,94,.14)!important}
+.card:hover,.phrase:hover{background:rgba(52,58,94,.09)!important;border-color:rgba(52,58,94,.25)!important}
+.card-title{color:#242844!important}.card-text{color:rgba(36,40,68,.9)!important}
+.phrase-icon{color:#7a5410!important}
+.phrase-said{color:#242844!important}
+.reply-text{color:rgba(36,40,68,.92)!important}
+.reply-label{color:#146239!important}
+.highlight{background:linear-gradient(135deg,rgba(82,97,194,.08),rgba(148,103,23,.07))!important;border-color:rgba(52,58,94,.16)!important}
+.highlight p{color:rgba(36,40,68,.9)!important}
+.warn{background:linear-gradient(135deg,rgba(178,60,46,.10),rgba(200,120,40,.05))!important;border-color:rgba(178,60,46,.26)!important}
+.question-card{background:linear-gradient(135deg,rgba(82,97,194,.08),rgba(148,103,23,.06))!important;border-color:rgba(52,58,94,.15)!important}
+.col-label{color:#242844!important}
+.col.bad .col-label{color:#9c2f22!important}
+.col.good .col-label{color:#146239!important}
+.col.good{background:rgba(31,122,77,.07)!important;border-color:rgba(31,122,77,.22)!important}
+.col.bad{background:rgba(178,60,46,.06)!important;border-color:rgba(178,60,46,.20)!important}
+.col-text{color:rgba(36,40,68,.9)!important}
+.col-note{color:rgba(52,58,94,.8)!important}
+.final-text{color:rgba(52,58,94,.9)!important}
+.nebula::before{background:radial-gradient(ellipse,rgba(150,140,220,.16) 0%,rgba(120,150,230,.09) 35%,transparent 70%)!important}
+.nebula::after{background:radial-gradient(ellipse,rgba(220,150,180,.10) 0%,transparent 60%)!important}
+.shoot{background:#7a5fbe!important}
+.shoot::after{background:linear-gradient(to left,#7a5fbe,transparent)!important}
+.read-toggle{color:#4a4f78!important;border-color:rgba(52,58,94,.25)!important}
+.read-toggle:hover{background:rgba(148,103,23,.10)!important;border-color:rgba(148,103,23,.4)!important;color:#2c2c2c!important}
+.read-toggle.active{background:rgba(148,103,23,.16)!important;border-color:rgba(148,103,23,.55)!important;color:#7a5410!important}
+.soft{background:linear-gradient(135deg,rgba(110,200,160,.08),rgba(138,176,255,.05));border:1px solid rgba(110,200,160,.22);border-radius:20px;padding:32px 30px;margin-top:20px;position:relative;overflow:hidden}
+.soft p{font-size:15px;font-weight:300;line-height:1.85;color:#146239;margin:0}
+.soft em{font-style:normal;color:#146239}
+.quote-block{padding:28px 28px;border-left:2px solid rgba(148,103,23,.45);margin:24px 0;background:rgba(212,175,110,.08);border-radius:0 16px 16px 0}
+.quote-block p{font-family:'Cormorant Garamond',serif;font-weight:400;font-style:italic;font-size:18px;line-height:1.6;color:rgba(36,40,68,.94);margin-bottom:10px}
+.qa{font-size:11px;font-weight:400;letter-spacing:0.14em;text-transform:uppercase;color:#7a5410}
+.key-tag{display:inline-block;font-size:9.5px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:#7a5410;background:rgba(212,175,110,.14);border:1px solid rgba(212,175,110,.4);border-radius:100px;padding:3px 10px;margin-left:10px;vertical-align:middle}
+.rule-num{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:15px;color:rgba(52,58,94,.5);margin-right:8px}
+.safin-note{font-size:12.5px;font-weight:300;font-style:italic;color:rgba(52,58,94,.68);margin-top:8px}
+.hero-author{font-size:11px;font-weight:400;letter-spacing:0.18em;text-transform:uppercase;color:rgba(52,58,94,.85);margin-top:18px}
+.reply{margin-top:14px;padding-top:14px;border-top:1px solid rgba(31,122,77,.32)}
+.reply-label{font-family:'Montserrat',sans-serif;font-size:12px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:#146239;margin-bottom:10px}
+.reply-text{font-family:'Montserrat',sans-serif;font-style:normal;font-size:15px;font-weight:400;line-height:1.75;color:rgba(36,40,68,.92)}
+.num-list{display:grid;gap:10px;margin-top:20px}
+.num-row{display:flex;gap:14px;align-items:flex-start;background:rgba(52,58,94,.05);border:1px solid rgba(52,58,94,.13);border-radius:14px;padding:16px 18px}
+.num-badge{flex-shrink:0;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:13px;color:#7a5410;background:rgba(212,175,110,.16);border:1px solid rgba(212,175,110,.45)}
+.num-text{font-size:14.5px;font-weight:300;line-height:1.75;color:rgba(36,40,68,.9)}
+.page-subtitle{text-wrap:balance}
+</style></head>
+<body>
+<canvas id="stars"></canvas>
+<div class="nebula"></div>
+
+<div class="content">
+  <div class="header">
+    <a class="back" href="index.html">Home</a>
+    <span class="page-logo">Starlight</span>
+  </div>
+
+  <h1 class="page-title">Залежність від кохання</h1>
+  <p class="page-subtitle">Тривога, ревнощі, ідеалізація й вимога вічних гарантій: як це влаштовано</p>
+
+  <!-- Hero -->
+  <div class="section" style="animation-delay:.9s">
+    <div class="hero-quote">
+      <div class="hero-text">Одна й та сама дія (усмішка, подарунок) може бути або з бажання, або зі страху, і для залежної це різні світи.</div>
+      <div class="hero-author">Альберт Сафін</div>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Вступ -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Вступ</h2>
+    <p>Ця тема «хороше продається»: залежність від кохання вигідна тим, хто хоче купувати людей дешево, а продавати дорого. Звідки вона береться? У дитинстві потреба в надійній прив'язаності не була задоволена. Батьки могли карати образами або мовчанням, і людина запам'ятала, що відмова це нестерпний біль. Тепер вона робить усе, щоб їй не відмовили. А якщо людина вважає себе безумовно цінною, незалежно від того, подобається вона комусь чи ні, то відмови сприймає як норму. Це неминучий складник життя. «Найголовніше в житті це любов» кажуть і наркомани про свій наркотик.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Модель «подія, мислення, реакція, результат» -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Модель «подія, мислення, реакція, результат»</h2>
+    <p>Це основа всього уроку. Подія, потім мислення, потім реакція (емоція, фізіологія, поведінка), потім результат. Емоції, які ти відчуваєш, зіткнувшись із подією, є наслідком твого мислення. Ось приклади:</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">Уявімо, що хтось у коментарі напише мені: «Дурню, спочатку емоції, потім думки». Мій гнів вийшов би з думки «має бути тільки так, як я вважаю, і всі повинні говорити те, що мені підходить». Так само ти можеш бути роздратований, що я не переходжу до суті, і бачити в цьому доказ: «втрачаю час даремно». Це і є «долженствування»: вимога до світу, що «має бути саме так». Тому, дивлячись на свою реакцію на мене, можна відстежувати, що в тебе всередині.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Я пролив каву на клавіатуру.</strong> Можна катастрофізувати («усе зламано, урок пропав, життя скінчено»), а можна сказати: «Брудна, протру, все одно працює, а ні, то просто сяду й говоритиму в камеру».</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Тиранозавр на вулиці:</strong> страх тут тваринний, безумовні рефлекси, до мислення не стосуються. Тож я говорю про звичайні умови, коли поруч ніхто не б'є молотком по батареї. І так само не про немовлят: у них емоції є, а думок ще нема. Урок для дорослих, дієздатних.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">Відчуття (серцебиття та інше) це фізичний компонент, на який теж корисно звертати увагу.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">Навіть якби 256 глядачів у чаті написали «не записуй цей урок», я все одно записував би. Подія: «глядачам не подобається». Спокійна реакція: «нормально, рухаємося далі». Глядачі різні, і це добре.</div></div>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Що таке залежність від кохання (ЗОЛ) -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Що таке залежність від кохання (ЗОЛ)</h2>
+    <p>Вводжу абревіатуру ЗОЛ. Це некероване бажання й реалізація цього бажання створювати й продовжувати романтичні стосунки, щоб хоча б на час перестати відчувати фізичний чи психологічний біль від відчуття себе нікчемою, коли ти сам. Навіть якщо в тебе 50 мільйонів партнерів, ти в космосі однаково піщинка.</p>
+    <p>Звідки це береться? З незадоволених потреб, але вони є в усіх, і це нормально. Проблема в катастрофізації цього факту. Негативні емоції в житті неминучі, питання лише в інтенсивності, а вона залежить від ставлення й сприйняття.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Ознаки ЗОЛ -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Ознаки ЗОЛ</h2>
+    <p>Тривога, ревнощі й контроль: «а що, як це закінчиться», «ти мене любиш», «на кого ти подивився», «чи не краще за мене хтось». Людина вступає у стосунки з ким завгодно, аби не мучитися наодинці. Утримує навіть стосунки з психологічним чи економічним насиллям, бо біль у них менший, ніж поза ними. (Аб'юзерів-жінок не менше, ніж чоловіків: «мій колишній був кращий за тебе», «мені соромно перед батьками» і так далі.) Людину можна тримати грошима, і багато хто йде на це добровільно («буду літати на джеті, мені купуватимуть прикраси, але ставитимуться до мене як до сміття»). Це вибір, і його можна зробити усвідомлено, зважуючи шкоду й користь.</p>
+    <p>Чи може людина бути кращою або гіршою за іншу? Ні, якості можуть бути різними, але людей порівнювати не можна. Залежність прямо пропорційна: що сильніша ЗОЛ, то більше тривоги, ревнощів і контролю. ЗОЛ може заважати стосункам, підтримувати їх і навіть формувати. На запитання «чи нормально не мати стосунків до 22 років» відповідаю: у всіх є якісь стосунки (з музикою, з уявними людьми), а в когось було 15 партнерів і «жодних стосунків». Усе залежить від того, що ти вкладаєш у слово.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Немає стосунків, значить, я гірший -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Немає стосунків, значить, я гірший</h2>
+    <p>Переконання «якщо в мене немає романтичних стосунків, то життя скінчено і я гірший за інших» хибне, а відсутність стосунків нормальна. Людина, яка вивертається навиворіт заради цього, стає вразливою до аб'юзера. <strong>Метафора рогатки:</strong> відчуття «я нікчема, коли сам» натягує тятиву, і вона запускає пошукову поведінку. Якщо ж я в порядку незалежно від того, є стосунки чи ні, накинути цю петлю складніше. Також «пороти себе канчуком, щоб мотивувати до стосунків» не найкраща затія.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Програма «я хороший, коли догоджаю» -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Програма «я хороший, коли догоджаю»</h2>
+    <p>ЗОЛ іде рука об руку з цією програмою. У дитинстві вона була способом вижити: роби, що просять батьки, і вони хоч трохи рідше знущаються. Потім батьків уже нема поруч, а голоси продовжують звучати зсередини, як вигравіруваний на внутрішній стінці черепа сценарій і маски. <strong>Приклад:</strong> людина пише «привіт, як справи?», у відповідь «нормально» без смайлика, і вже тривога: що я зробив не так, чому не отримав очікуваної порції «погладжування». Це схоже на залежність від наркотику, тільки «ломка» тут не фізична, а психологічна. Сильніший варіант: «я живий тільки тоді, коли догоджаю». Тому дозволити собі сказати «ні» проханням, які не можеш або не хочеш виконувати, нормально. Нормально, що я комусь не підходжу, а хтось не підходить мені.</p>
+    <p>А як собі дозволити, якщо вже все пропахло залежністю? Так само, як ти йдеш у туалет, коли припекло, а до того сидиш у кріслі. Реально можна дозволити собі різне. Глядачка пише, що сьогодні в магазині їй дали решту 70 замість 80 гривень, їй стало ніяково, але вона все ж сказала «а мені мало бути 80», і після цього «наче видихнула». Такі маленькі непослухи корисні як вправа.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Самотність -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Самотність</h2>
+    <p>Самотність важко переноситься, але наявність поруч людини її не скасовує. Поруч може бути «хтось, хто хропе» або «малятко», якій даруєш квіти, а ви лише разом відігруєте заздалегідь вивчені соціальні ролі. Самотність є станом душі і навіть вибором. Можна мати 15 партнерів і почуватися самотнім, а можна, коли виходить новий альбом улюбленої групи, почуватися щасливим. Якщо дозволити собі відчувати самотність, її інтенсивність знижується.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Ідеалізація минулого -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Ідеалізація минулого</h2>
+    <p>Те, що ти думаєш про своє минуле, не має відношення до того, як усе було насправді. Кожен за замовчуванням заперечує недоліки минулого й ідеалізує навіть дрібні моменти. Людина в кожен момент робить найкраще, на що здатна, з тим, що вміє й знає. Тому «упущені можливості» і «та дівчина була чудова, а я її кинув» треба сприймати обережно. І те, що було класно колись, не означає, що це треба повторювати: у 15 років тобі не треба було б повертатися в дитячий садок.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Робити зі страху, а не з бажання -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Робити зі страху, а не з бажання</h2>
+    <p>Людина починає робити не тому, що хоче, а тому, що боїться осуду: «легше дати, ніж пояснювати, чому не хочу». Подарувати квіти, зварити пиріг, піти в парк, куди не хочеться, бо інакше «пиляти мозок» будуть і партнерка, і теща. Це мотивація «від», а не «до». Корисно помічати це як індикатор, піднімати тему вголос і чесно говорити: «У парку гуляти не хочу, тебе бачити хочу, давай зробимо ось що». Така поведінка спочатку виглядає як пасивна агресія (образи), а потім виливається у великі удари. Контролюючи й ревнуючи, людина сама створює умови, щоб від неї втекли, а потім каже: «Я ж казав». Одна й та сама дія (усмішка, подарунок) може бути або з бажання, або зі страху, і для залежної це різні світи. ЗОЛ можна описати трьома словами: нав'язлива, ненаситна й нерозбірлива.</p>
+    <p>Урок має два боки: психогігієна (не лізти головою в пастку) і, якщо ти вже заражений, усвідомлення як вихід зі сценарію. Одних нових переконань для такої глибокої теми замало: «нові ідеї слабші за старі звички».</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Відмова від власних інтересів, потреб, думки -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Відмова від власних інтересів, потреб, думки</h2>
+    <p>Відмова від своїх інтересів (я ж закохана, візьму кредити, працюватиму на п'яти роботах), потреб, заборона собі висловлювати думку, страх виглядати неідеальним, уникання конфліктів. Корисно розпитати себе: які мої інтереси, що мені ще важливо крім кохання. Запитання «сім'я чи робота» це хибна дихотомія: і те, і те важливо, і баланс, і ще багато чого, що ти не назвав. Інтереси як ніжки стільця.</p>
+    <p>Є три стратегії реагування на незадоволену прив'язаність: капітулювати (створювати стосунки, у яких ця рана була завдана, холодна мама веде до холодного партнера), уникати («усі мені не потрібні») або перекомпенсувати (кинути першим, щоб не завдали болю). Уникання стосунків теж може бути проявом ЗОЛ.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Я нікому нічого не винен -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Я нікому нічого не винен</h2>
+    <p>Вимоги й претензії до партнера мають проходити перевірку запитанням «на якій підставі»: ніхто нікому нічого не винен. Можна озвучити своє бажання, але це не означає, що інший зобов'язаний його виконати. І навпаки. Це не робить поганим ні тебе, ні його. Ти живеш із чоловіком чи дружиною 40 років, і гарантій немає: людина з тобою, бо хоче, а не бо мусить. Чим раніше це зрозуміти, тим легше. <strong>Приклад:</strong> людина ображається, що її не привітали з днем народження, бо вона привітала. Але в іншої є вибір, кого вітати.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Жертовність -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Жертовність</h2>
+    <p>«Дивись, як я для тебе стараюся» і очікування того ж у відповідь. Усе, що ти робиш, ти робиш для себе, щоб обслуговувати програму «я хороший, коли допомагаю й рятую». Тебе про це ніхто не просив, а такий рух безглуздий і ще й шкодить іншим. Те саме і зі мною та моїми уроками: пишу, бо є енергія, а не «заради вас». Якщо ж цей урок корисний, це побічний ефект, а не мета. Усвідомлення цього створює «простір для дихання» між мною й іншими.</p>
+    <p>«Я віддала тобі 30 років життя»: це був твій добровільний вибір, якщо ти дорослий і можеш звернутися до поліції, вийти з дому, сказати «так» чи «ні». Ті, хто не відповів взаємністю, для ображених «скотини», і є мільйони ображених хлопчиків і дівчаток, які збираються в «клубі невдах» і обговорюють, скільки вони зробили. <strong>Приклад:</strong> «Я попросилася звільнитися раніше, щоб прийти на побачення вчасно, налаштувала проти себе колектив».</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Нереалістичні очікування й ідеалізація -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Нереалістичні очікування й ідеалізація</h2>
+    <p>Повертаюся до жертовності й показую, до чого це веде. Партнер фізично не здатен відповідати на 100% безґрунтовним очікуванням, тому гнів і невдоволення неминучі: «ти повинен, ти повинна, він має» у нескінченній черзі, а далі контроль, занепокоєння, ревнощі. Тому «точно щось піде не так».</p>
+    <p>Що з «притягненням»? «Я зійшлася з ображеним чоловіком, значить, сама ображена, притягнула». Ні, ти нікого не притягаєш, це статистика (кілька дзвінків, три побачення, одне продовження). Чоловік, який постійно жаліється на «погану колишню дружину», має спочатку попрацювати з психологом, і це також спосіб заздалегідь накинути на тебе петлю «ти ж не будеш такою».</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Любов-бомбінг -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Любов-бомбінг</h2>
+    <p>Сильна ідеалізація на старті є однією з ознак ЗОЛ. Спільні фото, «він той, на кого я чекала все життя», «він захистить мене від усіх проблем», «якби світлофор спалахнув на секунду пізніше, ми б не зустрілися». Це «любов-бомбінг». Ті, хто ведеться на це, не помічають, що їх «дресирують під міф»: спробуй не відповідати міфу. Така шалена ідеалізація рано чи пізно врівноважується лютим знеціненням. Партнер із ЗОЛ у цей момент переживає «наркотичний прихід», а потім ломка. Вимоги можуть бути й неявними: «якщо чоловік кохає, у вазі завжди мають стояти свіжі квіти», «якщо любить, щодня питає, як справи». Це «солом'яне опудало»: замість тебе конструюють образ, а ти повинен йому відповідати. Те саме з боку чоловіка (вимоги до жінки: і готувати, і прибирати, і заробляти, і виглядати ідеально).</p>
+    <p>У людини із ЗОЛ негативні емоції, коли вона сама, є наслідком мислення («я сама, чи роблю це мене нікчемною? чи означає це, що я так буду завжди?»). Дихотомічне мислення «краще одній, ніж з кимось» теж помилка. Усі ми чогось хочемо, мати уподобання нормально, але якщо збуваються не всі 100% вимог, це не означає, що життя скінчилося.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Ідеалізація, яка обов'язково спадає (Korn на безлюдному острові) -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Ідеалізація, яка обов'язково спадає (Korn на безлюдному острові)</h2>
+    <p>Уяви: ти місяць на безлюдному острові без музики й електрики, знаходиш скриню, а там старий касетний плеєр і касета з першим альбомом улюбленого «Korn». Звук поганий, майже нічого не розібрати, але ти в захваті, бо це перший за місяць джерело позитиву. Потім починаєш помічати: чому касета, а не диск, чому не високоякісний звук, чому в динаміках вузький діапазон частот. Людина забуває, що мить тому була на острові. З ідеалізацією так само: чим більше солодкого, тим менша радість від наступного. На той самий стимул реакція притупляється, і ідеалізація плавно переходить у знецінення («ти недостатньо хороший і не той, ким я тебе вигадав»), невдоволення й вимоги ростуть. Дозволити собі щось можна тільки тоді, коли можеш і заборонити. Те саме з хімічними залежностями: після «дози» спорт, заняття, запис уроку здаються прісними. Тому надмірна ейфорія на старті стосунків є цікавою ознакою, на яку варто звернути увагу.</p>
+    <p>Глядачка, яка 13 років у шлюбі, іноді хоче закохатися «як у 18». Нічого людського нікому з нас не чуже: це свідчить, що нервова система працює нормально і здатна переживати закоханість.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Що, якщо вимоги збудуться? -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Що, якщо вимоги збудуться?</h2>
+    <p>Це ключова думка цього розділу. Припустимо, що партнер усе виконує. Тоді він стає нецікавим «безвольним дурником, що задовольняє всі мої прохання». Якщо ж не виконує, він «скотина». Людина із ЗОЛ невдоволена в обох випадках. Не приходить щодня о шостій, то поганий, приходить і виконує, то слабак. Дарує квіти, то слабак, не дарує, то байдужий. Це не про тебе: «жінку не зрозумієш» тут ні до чого, ідеться про людину із залежністю. Багато хто бере це на свій рахунок і думає, що з ними щось не так. Насправді це не про вас. Приклади (зрада, «я її з села вивіз, купив квартиру») показують: вчинки іншої людини від тебе не залежать, це ілюзія всемогутності. Залишатися в цьому чи ні, залежить тільки від тебе. Не залежить від того, чи схожа ти на красуню 90-х.</p>
+    <p><strong>Приклад із квітами:</strong> «ти повинен щодня дарувати мені квіти, тому що тато мамі не дарував і пішов; якщо будеш дарувати, значить, не підеш». Не дарує, то невдоволення, ображаюся. А в паралельній реальності дарує, то теж невдоволення: «слабак, тюфяк, виконує всі мої хотілки». Тобто невдоволення гарантоване і в тому, і в тому випадку, і справа не у вас.</p>
+    <p><strong>Практична порада:</strong> якщо ви хочете турботи, а зустріли дівчину, яка називає вас «брудним покидьком» і натякає, що ви повинні допомогти з її боргами, ви маєте право в такі стосунки не вступати, це вас не робить поганим.</p>
+    <p><strong>Запитання з чату:</strong> «у мене схильність руйнувати стосунки, малюю найгірші сценарії, ненавиджу цю свою рису, не можу її полюбити, бо вона приносить біль, чи не це і є кохання?» Ні, біль і розчарування не є коханням, але про це якраз цей урок.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Любов як трирівнева взаємодія -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Любов як трирівнева взаємодія</h2>
+    <p>Любов має три рівні: тіло (секс), близькість і цінності (є про що говорити й не боятися, що тебе «з'їдять») і побут як виконання домовленостей. Кожна сторона докладає зусиль, робить навіть те, чого не хочеться (рано встати й відвести дитину). На початку саме сексуальний компонент з'єднує дві «молекули», а далі їх тримає решта. «Та сама» не існує як готова істота: це властивість, яку формує спільна взаємодія, і прагнення до «тієї самої» часто є міфом.</p>
+    <p>«Вакцина від ЗОЛ» складається з частин, розкиданих по всьому уроку: кожен конструює її сам. А чому на ЗОЛ не діє розум? «Пристрасть керує розумом»: тіло керує думкою. Дофамін від години тренування змінює оцінку тієї самої ситуації.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Чи притягуємо ми своїми страхами -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Чи притягуємо ми своїми страхами</h2>
+    <p>Жінка боїться зради: чи притягує вона її своїм страхом? Ні, зрадить він чи ні, залежить від нього. Але самоздійснюване пророцтво існує: людина вибудовує стосунки так, щоб потім сказати «я ж казала, чоловікам довіряти не можна».</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Вимога вічних гарантій -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Вимога вічних гарантій</h2>
+    <p>З чим рука об руку йде ЗОЛ? З вимогою вічних гарантій, які ніхто й ніколи дати не може. Слова «буду любити вічно, навіки, незважаючи ні на що» це лише компоненти шлюбного танцю (або просто балаканина). Бувають і двозначні: людина говорить це так, ніби звертається до «мами». Чим менше вчепляєшся за гарантії, тим здоровіше. Наприклад, «я в 18 вирішив, що в 25 буду мільярдером»: гарантій нема в нікого. Життя «вдалося вже тим, що ти живий»: є їжа, дах, бібліотека, книжки. Вид людей «мить тому» винайшов мову й вогонь, і на цьому тлі жити зараз це диво.</p>
+    <p>Чоловік боїться не знайти «ту саму»: тієї самої не існує, її створюють спільною взаємодією. Чи довіряти інтуїції щодо минулого досвіду партнера? Якщо він рецидивіст, висока ймовірність повторення, а гарантій не існує ніде.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Ревнощі -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Ревнощі</h2>
+    <p>«Мій партнер має бути тільки моїм», і можна ревнувати навіть до журналу. Розберемо кілька моментів:</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>«Страх, що партнера вкрадуть»</strong> припускає, що партнер це осел, якого можна викрасти, а не суб'єкт. Ревнощі змушують шукати підтвердження навіть при абсолютно нейтральних діях («просто заговорив із дівчиною, значить, зрадив»).</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Розставання:</strong> страждати менше року нормально. Якщо довше, то ти страждаєш уже не за людиною, а за вигаданою конструкцією, і краще звернутися до психолога. Корисно прибрати зовнішні тригери: фото, нагадування, обговорити з подругами, що цю тему більше не піднімають. «З очей геть, з серця геть». Як алкоголіку не варто проходити повз гаражі, де п'ють.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">Гордитися тим, що перманентно ревнуєш, і вважати, що так «бережеш любов», помилка. Ревнощі ні на що не впливають: якщо людині захочеться, вона знайде можливість. Покарання й провина не працюють: «внутрішня дитина» починає бунтувати. Якщо людина не зраджує лише зі страху, то зрадить, коли страх зникне. Нормальні функціональні ревнощі це коли ти береш ініціативу й з'ясовуєш, що відбувається, а дисфункціональні це коли ти шукаєш причини докопатися.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">Ревнощі до свекрухи й друзів партнера входять сюди ж.</div></div>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Підсумок циклу ЗОЛ -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Підсумок циклу ЗОЛ</h2>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">Вічні гарантії створюють умови, за яких партнера починає нудити від тебе і він хоче втекти. Партнер зрештою вийде зі стосунків ще «живим». Невротична любов нерозбірлива, вона не насичується.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Цикл:</strong> ЗОЛ із такими переконаннями про себе, інших і світ, із такими реакціями (емоції, фізіологія, поведінка) призводить до ситуації «я ж казав / казала». Людина формує такі стосунки, щоб підтверджувати звичні переконання й проживати звичні емоції. Контрзалежність «мені ніхто не потрібен, але ти будь поруч, щоб я це сказав» теж форма залежності.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Ще одна ознака:</strong> упевненість, що показник моєї цінності це партнер. Людина безумовно цінна, незалежно від того, є поруч партнер чи ні, подобаєшся ти комусь чи ні. Це так само, як цінність уроку не залежить від кількості переглядів.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">Страх неприйняття (як у дівчини, яка «живе за програмою» «я хороша, коли догоджаю», і у хлопця, який відчуває в ній страх відкинення) вмикає в партнера захисну реакцію: «не лізти в цю діру, а то вона мене з'їсть». Здорова людина помічає такий страх і тримається осторонь.</div></div>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Висновки та практика -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Висновки та практика</h2>
+    <p>Веди щоденник: які були події, які емоції, які думки, і як я можу їх переглянути. «Чому я вважаю це жахливим?», «на якій підставі я вважаю, що якщо ці стосунки закінчилися, у майбутньому нічого хорошого?», і які я можу зробити висновки. Усе перелічене в цьому уроці це наслідок когнітивних спотворень, які роблять ЗОЛ неминучою. Письмово сформулюй, як ці пункти проявляються у твоєму житті, що ти обираєш замість них, на що звертаєш увагу, і пам'ятай: рішення реагувати інакше «витягує тебе з меж минулого».</p>
+    <p>Чи можна розділити ЗОЛ за інтенсивністю? Так, залежно від рівня тривоги й контролю. Невеликі ревнощі нормальні, а постійний стан підозр ні.</p>
+    <div class="final-quote">
+      <div class="final-text">Людина <strong>безумовно цінна</strong>, незалежно від того, є поруч партнер чи ні, подобаєшся ти комусь чи ні.</div>
+    </div>
+  </div>
+
+</div>
+<script>
+const canvas=document.getElementById('stars'),ctx=canvas.getContext('2d');
+let W,H,stars=[],mx=0,my=0;
+function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight}
+resize();window.addEventListener('resize',()=>{resize();build()});
+function rand(a,b){return a+Math.random()*(b-a)}
+function build(){stars=[];const N=Math.floor(W*H/1800);for(let i=0;i<N;i++)stars.push({x:rand(0,W),y:rand(0,H),r:rand(.2,1.6),ts:rand(.004,.018),to:rand(0,Math.PI*2),b:rand(.3,1),col:Math.random()<.15?'#b9b7d6':Math.random()<.1?'#d7c9a4':'#b4bdd8',px:rand(.01,.06)})}
+build();
+document.addEventListener('mousemove',e=>{mx=(e.clientX/W-.5)*2;my=(e.clientY/H-.5)*2});
+let t=0;
+function draw(){ctx.clearRect(0,0,W,H);t+=.016;stars.forEach(s=>{const tw=.5+.5*Math.sin(t*s.ts*60+s.to),a=s.b*(.3+.7*tw),px=s.x+mx*s.px*W*.02,py=s.y+my*s.px*H*.02;ctx.beginPath();ctx.arc(px,py,s.r,0,Math.PI*2);ctx.fillStyle=s.col;ctx.globalAlpha=a;ctx.fill();ctx.globalAlpha=1});requestAnimationFrame(draw)}draw();
+function shootStar(){const el=document.createElement('div');el.className='shoot';const sx=rand(W*.1,W*.9),sy=rand(H*.05,H*.4),ang=rand(15,45),dist=rand(200,400),dur=rand(600,1000);el.style.cssText='left:'+sx+'px;top:'+sy+'px;';document.body.appendChild(el);const rad=ang*Math.PI/180;el.animate([{transform:'translate(0,0)',opacity:1},{transform:'translate('+dist*Math.cos(rad)+'px,'+dist*Math.sin(rad)+'px)',opacity:0}],{duration:dur,easing:'ease-in',fill:'forwards'}).onfinish=()=>el.remove()}
+function sched(){shootStar();setTimeout(sched,rand(4000,12000))}setTimeout(sched,3000);
+</script>
+<script>/*sl-readv2*/(function(){try{if(!localStorage.getItem("sl-migrated-v2")){var rm=[];for(var i=0;i<localStorage.length;i++){var sk=localStorage.key(i);if(sk&&sk.indexOf("sl-read-")===0)rm.push(sk);}rm.forEach(function(sk){localStorage.removeItem(sk)});localStorage.setItem("sl-migrated-v2","1");}document.querySelectorAll("a.nav-card").forEach(function(c){var h=c.getAttribute("href");if(h&&localStorage.getItem("sl-read-"+h))c.classList.add("read");});var k=location.pathname.split("/").pop();if(k&&k!=="index.html"&&k!==""){var content=document.querySelector(".content");if(content){var key="sl-read-"+k;var btn=document.createElement("button");btn.className="read-toggle";var update=function(){var isRead=!!localStorage.getItem(key);btn.textContent=isRead?"✓ Прочитано":"Позначити прочитаним";btn.classList.toggle("active",isRead);};btn.onclick=function(){if(localStorage.getItem(key))localStorage.removeItem(key);else localStorage.setItem(key,Date.now());update();};update();content.appendChild(btn);}}}catch(e){}})();</script>
+<script src="nav-drawer.js" defer></script>
+<script src="lang.js" defer></script>
+</body>
+</html>
