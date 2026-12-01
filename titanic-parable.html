@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<script src="theme.js" data-native="light"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Starlight — Фільм «Титанік»: розбір</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Montserrat:wght@100;200;300;400&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{width:100%;min-height:100%;background:#edecf3;font-family:'Montserrat',sans-serif;color:rgba(52,58,94,.85);scroll-behavior:smooth}
+body{min-height:100vh;position:relative;overflow-x:hidden}
+canvas{position:fixed;inset:0;z-index:0}
+.nebula{position:fixed;inset:0;z-index:1;pointer-events:none}
+.nebula::before{content:'';position:absolute;width:70vw;height:70vw;top:50%;left:50%;transform:translate(-50%,-50%);background:radial-gradient(ellipse,rgba(120,160,200,.20) 0%,rgba(80,120,180,.12) 35%,transparent 70%);border-radius:50%;animation:breath 8s ease-in-out infinite alternate}
+.nebula::after{content:'';position:absolute;width:40vw;height:60vw;top:30%;left:60%;transform:translate(-50%,-50%);background:radial-gradient(ellipse,rgba(212,175,110,.16) 0%,transparent 60%);border-radius:50%;animation:breath 11s ease-in-out infinite alternate-reverse}
+@keyframes breath{from{transform:translate(-50%,-50%) scale(1)}to{transform:translate(-50%,-50%) scale(1.15)}}
+
+.content{position:relative;z-index:10;max-width:860px;margin:0 auto;padding:60px 32px 100px}
+.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:72px;opacity:0;animation:riseIn 1s .2s ease forwards}
+.back{font-size:11px;font-weight:400;letter-spacing:0.16em;color:rgba(52,58,94,.75);text-transform:uppercase;text-decoration:none;transition:color .4s;padding-bottom:4px;border-bottom:1px solid transparent}
+.back:hover{color:rgba(52,58,94,.9);border-bottom-color:rgba(52,58,94,.3)}
+.page-logo{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:24px;letter-spacing:.15em;color:transparent;background:linear-gradient(135deg,#8ab0ff,#c8d8ff,#fff,#d4af6e);-webkit-background-clip:text;background-clip:text}
+
+.page-title{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(42px,8vw,72px);letter-spacing:.1em;color:transparent;background:linear-gradient(135deg,#8ab0ff 0%,#c8d8ff 30%,#fff 50%,#d4af6e 70%,#c8d8ff 100%);-webkit-background-clip:text;background-clip:text;text-align:center;margin-bottom:16px;opacity:0;animation:riseIn 1.2s .4s ease forwards}
+.page-subtitle{text-align:center;font-size:12px;font-weight:400;letter-spacing:0.16em;color:rgba(52,58,94,.75);text-transform:uppercase;margin-bottom:64px;opacity:0;animation:riseIn 1s .7s ease forwards}
+
+.divider{display:flex;align-items:center;gap:16px;justify-content:center;margin:48px 0}
+.div-dot{width:3px;height:3px;border-radius:50%;background:rgba(52,58,94,.3)}
+.div-dot.big{width:5px;height:5px;background:rgba(52,58,94,.6);box-shadow:0 0 8px rgba(52,58,94,.3)}
+.div-line{width:60px;height:1px;background:linear-gradient(to right,transparent,rgba(52,58,94,.2),transparent)}
+
+.section{opacity:0;animation:riseIn 1s ease forwards;margin-bottom:56px}
+.section-title{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(24px,4vw,32px);letter-spacing:.08em;color:rgba(36,40,68,1);margin-bottom:24px;position:relative;padding-left:20px}
+.section-title::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:6px;height:6px;border-radius:50%;background:#8ab0ff;box-shadow:0 0 12px #8ab0ff}
+.section p{font-size:15px;font-weight:300;line-height:1.85;color:rgba(36,40,68,.9);margin-bottom:16px}
+.section p a{color:#3f4a9e;text-decoration:none;border-bottom:1px solid rgba(138,176,255,.35)}
+.section p a:hover{color:#3f4a9e}
+
+.hero-quote{text-align:center;padding:40px 20px;margin-bottom:24px;position:relative}
+.hero-quote::before,.hero-quote::after{content:'';position:absolute;left:50%;transform:translateX(-50%);width:80px;height:1px;background:linear-gradient(to right,transparent,rgba(212,175,110,.4),transparent)}
+.hero-quote::before{top:0}.hero-quote::after{bottom:0}
+.hero-text{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(22px,3.6vw,32px);line-height:1.4;color:transparent;background:linear-gradient(135deg,#8ab0ff,#c8d8ff,#fff,#d4af6e);-webkit-background-clip:text;background-clip:text;margin-bottom:18px}
+
+.phrases{display:grid;grid-template-columns:1fr;gap:16px;margin-top:20px}
+.phrase{background:rgba(52,58,94,.06);border:1px solid rgba(52,58,94,.14);border-radius:16px;padding:28px;transition:all .4s;position:relative;overflow:hidden;display:flex;gap:22px;align-items:flex-start}
+.phrase::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent);opacity:0;transition:opacity .4s}
+.phrase:hover{background:rgba(52,58,94,.10);border-color:rgba(52,58,94,.25);transform:translateY(-4px)}
+.phrase:hover::before{opacity:1}
+.phrase-icon{font-size:28px;flex-shrink:0;width:36px;text-align:center}
+.phrase-body{flex:1;min-width:0}
+.phrase-said{font-family:'Cormorant Garamond',serif;font-weight:400;font-style:italic;font-size:17px;line-height:1.5;color:rgba(36,40,68,.92);margin-bottom:12px}
+.reply-label{font-size:12px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:#3c6352;margin-bottom:6px}
+.reply-text{font-size:14px;font-weight:300;line-height:1.75;color:rgba(36,40,68,.9)}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;margin-top:20px}
+.card{background:rgba(52,58,94,.06);border:1px solid rgba(52,58,94,.14);border-radius:16px;padding:28px 24px;transition:all .4s;position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent);opacity:0;transition:opacity .4s}
+.card:hover{background:rgba(52,58,94,.10);border-color:rgba(52,58,94,.25);transform:translateY(-4px)}
+.card:hover::before{opacity:1}
+.card-icon{font-size:28px;margin-bottom:14px;display:block}
+.card-title{font-family:'Cormorant Garamond',serif;font-weight:400;font-size:18px;letter-spacing:.05em;color:rgba(36,40,68,.95);margin-bottom:10px}
+.card-text{font-size:14px;font-weight:300;line-height:1.75;color:rgba(36,40,68,.9)}
+
+.highlight{background:linear-gradient(135deg,rgba(138,176,255,.10),rgba(212,175,110,.07));border:1px solid rgba(138,176,255,.20);border-radius:20px;padding:36px 32px;margin-top:20px;position:relative;overflow:hidden}
+.highlight::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent)}
+.highlight p{font-size:15px;font-weight:300;line-height:1.85;color:rgba(36,40,68,.92);margin:0}
+.highlight em{font-style:normal;color:#7a5410}
+
+.warn{background:linear-gradient(135deg,rgba(178,60,46,.10),rgba(200,120,40,.05));border:1px solid rgba(178,60,46,.26);border-radius:20px;padding:32px 30px;margin-top:20px;position:relative;overflow:hidden}
+.warn::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(178,60,46,.4),transparent)}
+.warn p{font-size:15px;font-weight:300;line-height:1.85;color:rgba(96,44,32,.92);margin:0 0 12px}
+.warn p:last-child{margin-bottom:0}
+.warn em{font-style:normal;color:#9c2f22}
+
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
+.col{border-radius:16px;padding:24px;border:1px solid rgba(52,58,94,.14)}
+.col.bad{background:rgba(180,80,120,.06);border-color:rgba(180,80,120,.18)}
+.col.good{background:rgba(138,176,255,.06);border-color:rgba(138,176,255,.18)}
+.col-label{font-size:11px;font-weight:400;letter-spacing:0.16em;text-transform:uppercase;margin-bottom:14px}
+.col.bad .col-label{color:#242844}
+.col.good .col-label{color:#505b71}
+.col-text{font-family:'Montserrat',sans-serif;font-weight:400;font-style:normal;font-size:15px;line-height:1.75;color:rgba(36,40,68,.9)}
+.col-note{font-size:12px;font-weight:200;line-height:1.8;color:rgba(52,58,94,.85);margin-top:10px}
+@media (max-width:600px){.compare{grid-template-columns:1fr}}
+
+.question-card{background:linear-gradient(135deg,rgba(138,176,255,.08),rgba(212,175,110,.05));border:1px solid rgba(52,58,94,.15);border-radius:20px;padding:44px 36px;margin-top:24px;text-align:center;position:relative;overflow:hidden}
+.question-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(212,175,110,.5),transparent)}
+.question-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.3),transparent)}
+.question-label{font-size:11px;font-weight:400;letter-spacing:0.16em;text-transform:uppercase;color:rgba(52,58,94,.85);margin-bottom:18px}
+.question-main{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(22px,3.4vw,30px);color:transparent;background:linear-gradient(135deg,#8ab0ff,#c8d8ff,#fff,#d4af6e);-webkit-background-clip:text;background-clip:text;line-height:1.3}
+
+.final-quote{text-align:center;padding:50px 20px;margin-top:20px;position:relative}
+.final-quote::before,.final-quote::after{content:'';position:absolute;left:50%;transform:translateX(-50%);width:120px;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent)}
+.final-quote::before{top:0}.final-quote::after{bottom:0}
+.final-text{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(18px,2.6vw,24px);line-height:1.6;color:rgba(52,58,94,.88);max-width:620px;margin:0 auto}
+.final-text strong{font-weight:400;color:#7a5410}
+
+@keyframes riseIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.shoot{position:fixed;width:2px;height:2px;background:white;border-radius:50%;z-index:5;pointer-events:none}
+.shoot::after{content:'';position:absolute;top:50%;right:2px;transform:translateY(-50%);width:120px;height:1px;background:linear-gradient(to left,white,transparent)}
+.nav-card.read::after{content:'✓';position:absolute;top:12px;right:12px;width:22px;height:22px;border-radius:50%;background:rgba(212,175,110,.9);color:#080b1a;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;z-index:6;box-shadow:0 0 10px rgba(212,175,110,.5)}
+.read-toggle{display:block;margin:48px auto 0;padding:14px 32px;background:rgba(52,58,94,.06);border:1px solid rgba(52,58,94,.25);border-radius:100px;color:rgba(52,58,94,.8);font-family:'Montserrat',sans-serif;font-size:12px;font-weight:400;letter-spacing:0.14em;text-transform:uppercase;cursor:pointer;transition:all .3s;position:relative;z-index:10}.read-toggle:hover{background:rgba(212,175,110,.1);border-color:rgba(212,175,110,.4);color:rgba(36,40,68,.95)}.read-toggle.active{background:rgba(212,175,110,.18);border-color:rgba(212,175,110,.6);color:#7a5410}
+
+/* sl-light-v1 — світла тема (dark→light) */
+html{color:rgba(52,58,94,.9)!important}
+.page-title,.hero-text,.question-main,.page-logo{background:linear-gradient(135deg,#5261c2,#7a5fbe,#313868,#a9772e,#5f63bd)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
+.section-title{color:#242844!important}
+.section-title::before,.div-dot.big{background:#5261c2!important;box-shadow:0 0 12px rgba(82,97,194,.4)!important}
+.section p a{color:#5a3f9e!important;border-bottom-color:rgba(122,95,190,.45)!important}
+.section p a:hover{color:#3f4a9e!important}
+.highlight em,.final-text strong{color:#7a5410!important}
+.warn em{font-style:normal;color:#9c2f22!important}
+.warn p{color:rgba(96,44,32,.92)!important}
+.card,.phrase{background:rgba(52,58,94,.05)!important;border-color:rgba(52,58,94,.14)!important}
+.card:hover,.phrase:hover{background:rgba(52,58,94,.09)!important;border-color:rgba(52,58,94,.25)!important}
+.card-title{color:#242844!important}.card-text{color:rgba(36,40,68,.9)!important}
+.phrase-icon{color:#7a5410!important}
+.phrase-said{color:#242844!important}
+.reply-text{color:rgba(36,40,68,.92)!important}
+.reply-label{color:#146239!important}
+.highlight{background:linear-gradient(135deg,rgba(82,97,194,.08),rgba(148,103,23,.07))!important;border-color:rgba(52,58,94,.16)!important}
+.highlight p{color:rgba(36,40,68,.9)!important}
+.warn{background:linear-gradient(135deg,rgba(178,60,46,.10),rgba(200,120,40,.05))!important;border-color:rgba(178,60,46,.26)!important}
+.question-card{background:linear-gradient(135deg,rgba(82,97,194,.08),rgba(148,103,23,.06))!important;border-color:rgba(52,58,94,.15)!important}
+.col-label{color:#242844!important}
+.col.bad .col-label{color:#9c2f22!important}
+.col.good .col-label{color:#146239!important}
+.col.good{background:rgba(31,122,77,.07)!important;border-color:rgba(31,122,77,.22)!important}
+.col.bad{background:rgba(178,60,46,.06)!important;border-color:rgba(178,60,46,.20)!important}
+.col-text{color:rgba(36,40,68,.9)!important}
+.col-note{color:rgba(52,58,94,.8)!important}
+.final-text{color:rgba(52,58,94,.9)!important}
+.nebula::before{background:radial-gradient(ellipse,rgba(150,140,220,.16) 0%,rgba(120,150,230,.09) 35%,transparent 70%)!important}
+.nebula::after{background:radial-gradient(ellipse,rgba(220,150,180,.10) 0%,transparent 60%)!important}
+.shoot{background:#7a5fbe!important}
+.shoot::after{background:linear-gradient(to left,#7a5fbe,transparent)!important}
+.read-toggle{color:#4a4f78!important;border-color:rgba(52,58,94,.25)!important}
+.read-toggle:hover{background:rgba(148,103,23,.10)!important;border-color:rgba(148,103,23,.4)!important;color:#2c2c2c!important}
+.read-toggle.active{background:rgba(148,103,23,.16)!important;border-color:rgba(148,103,23,.55)!important;color:#7a5410!important}
+.soft{background:linear-gradient(135deg,rgba(110,200,160,.08),rgba(138,176,255,.05));border:1px solid rgba(110,200,160,.22);border-radius:20px;padding:32px 30px;margin-top:20px;position:relative;overflow:hidden}
+.soft p{font-size:15px;font-weight:300;line-height:1.85;color:#146239;margin:0}
+.soft em{font-style:normal;color:#146239}
+.quote-block{padding:28px 28px;border-left:2px solid rgba(148,103,23,.45);margin:24px 0;background:rgba(212,175,110,.08);border-radius:0 16px 16px 0}
+.quote-block p{font-family:'Cormorant Garamond',serif;font-weight:400;font-style:italic;font-size:18px;line-height:1.6;color:rgba(36,40,68,.94);margin-bottom:10px}
+.qa{font-size:11px;font-weight:400;letter-spacing:0.14em;text-transform:uppercase;color:#7a5410}
+.key-tag{display:inline-block;font-size:9.5px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:#7a5410;background:rgba(212,175,110,.14);border:1px solid rgba(212,175,110,.4);border-radius:100px;padding:3px 10px;margin-left:10px;vertical-align:middle}
+.rule-num{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:15px;color:rgba(52,58,94,.5);margin-right:8px}
+.safin-note{font-size:12.5px;font-weight:300;font-style:italic;color:rgba(52,58,94,.68);margin-top:8px}
+.hero-author{font-size:11px;font-weight:400;letter-spacing:0.18em;text-transform:uppercase;color:rgba(52,58,94,.85);margin-top:18px}
+.reply{margin-top:14px;padding-top:14px;border-top:1px solid rgba(31,122,77,.32)}
+.reply-label{font-family:'Montserrat',sans-serif;font-size:12px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:#146239;margin-bottom:10px}
+.reply-text{font-family:'Montserrat',sans-serif;font-style:normal;font-size:15px;font-weight:400;line-height:1.75;color:rgba(36,40,68,.92)}
+.num-list{display:grid;gap:10px;margin-top:20px}
+.num-row{display:flex;gap:14px;align-items:flex-start;background:rgba(52,58,94,.05);border:1px solid rgba(52,58,94,.13);border-radius:14px;padding:16px 18px}
+.num-badge{flex-shrink:0;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:13px;color:#7a5410;background:rgba(212,175,110,.16);border:1px solid rgba(212,175,110,.45)}
+.num-text{font-size:14.5px;font-weight:300;line-height:1.75;color:rgba(36,40,68,.9)}
+.page-subtitle{text-wrap:balance}
+</style></head>
+<body>
+<canvas id="stars"></canvas>
+<div class="nebula"></div>
+
+<div class="content">
+  <div class="header">
+    <a class="back" href="index.html">Home</a>
+    <span class="page-logo">Starlight</span>
+  </div>
+
+  <h1 class="page-title">Фільм «Титанік»: розбір</h1>
+  <p class="page-subtitle">Притча про свободу, вибір і сенс: від об'єкта до суб'єкта власного життя</p>
+
+  <!-- Hero -->
+  <div class="section" style="animation-delay:.9s">
+    <div class="hero-quote">
+      <div class="hero-text">Людина приречена обирати, і навіть коли каже, що вибору не було, вона вибрала не обирати.</div>
+      <div class="hero-author">Альберт Сафін</div>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Вступ: що таке «Титанік» -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Вступ: що таке «Титанік»</h2>
+    <p>На борту зібралися не просто пасажири, а долі й лінії життя, кожна зі своїм невидимим багажем: надіями, страхами, мріями й розчаруваннями. У цьому замкненому світі посеред океану проявляються вічні питання. Це пошук свого місця, тяжкий тягар вибору («людина приречена обирати, і навіть коли каже, що вибору не було, вона вибрала не обирати»), самотність, яка загострюється посеред океану і не завжди розсіюється в натовпі, страх безликої невідомості та жага змісту. Це не аналіз фільму, а запрошення до внутрішнього діалогу.</p>
+    <p>Теми, до яких я повернуся:</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Свобода як тяжкий дар і тягар відповідальності.</strong> Страждання часто є грою, з правилами якої людина погодилася, зробивши певний вибір, а потім відповідає за це.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Зміст, який не можна отримати готовим ззовні:</strong> його треба будувати зсередини, і він стає компасом у шторм розпачу.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Самотність, що терзає навіть серед близьких</strong>, і та справжня нитка зв'язку, яка здатна її подолати.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Скінченність життя.</strong> Людина забуває, що її дні злічені, і фантазує, що житиме вічно. Скінченні також чужі життя, епоха, навіть найзаповітніша мрія.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>«Ніхто не потопить Титанік, навіть Бог»:</strong> корабель як символ людської гордині й прогресу і водночас крихкості всього, що людина будує. Айсберг я називаю зустріччю з кризою, яка неминуча. Руйнуються здавалося б непохитні внутрішні переконання, соціальні ієрархії перетворюються на пісок. Катастрофа стає не тлом, а учасником притчі, чистилищем, де злітають маски. У комфорті легко бути «хорошим і розумним». Реакції людини в кризі кажуть про неї більше, ніж ціле спокійне життя.</div></div>
+    </div>
+    <p>Три запитання на всю годину: які у вашому житті «титаніки», які рятувальні шлюпки і які маяки, що вас підтримають.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Роза: поле битви двох сил -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Роза: поле битви двох сил</h2>
+    <p>У дитинстві (перший-другий клас) я дивився цей фільм на відеокасеті, привезеній сестрою. Тоді я чекав екшену, а під кінець або дочекався, або заснув. Тобто людина зовні бачить те, що є всередині неї.</p>
+    <p>Роза не просто аристократка, невдоволена нареченим і строгою матір'ю. Це людина, яка задихається в золотій клітці «вищого» суспільства, чиє справжнє «я» відчайдушно рветься до світла з-під нав'язаної ролі. Чи є в твоєму житті моменти, де це ти, а не відіграна роль, і де баланс? Про корабель вона каже: для всіх це «корабель мрії», а для неї корабель работорговців, що везе її назад в Америку рабинею в кайданах. Це крик бранки, яка усвідомлює своє рабство, але все одно виконує роль, боячись невдоволення матері.</p>
+    <p>Її зовнішнє життя розписане до дрібниць: безкінечні бали, яхти, матчі з поло, «ті самі обмежені люди й порожні балачки». Форма є, змісту немає. На цьому тлі виникає екзистенційний розпач, відчуття падіння в безодню безглуздості (людина, що мчить з нізвідки в нікуди в холодному космосі, іноді має змогу розпалити собі «вогнище» змісту, а без нього настає відчай). Розрив між зовнішньою маскою та внутрішньою реальністю величезний («зовні я була такою, якою мала бути, всередині все кричало»). Як у вас з відповідністю між тим, що видно зовні, і тим, що всередині?</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Дві сили: «узи» і «зов» -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Дві сили: «узи» і «зов»</h2>
+    <p>Я називаю їх «узи» (мати Рут, наречений Кел) і «зов» (Джек). Узи це світ традиції, обов'язку, страху осуду та фінансового краху. Мати нагадує: батько залишив їх без копійки, її ім'я це єдиний козир, який можна пустити в гру. Зверни увагу на слово «гра»: життя тут не гра, а задача, в якій важливо не програти. Шлюб із Келом це не питання кохання, а холодна угода. Подарунок Келя, намисто «Серце океану», схоже більше на золоті кайдани, на символ володіння й контролю, ніж на вираз кохання («бачиш, яку дорогу річ я тобі подарував, спробуй не відповісти взаємністю»).</p>
+    <p>«Зов» це Джек: втілення свободи й справжності, життя з відкритим серцем. Його філософія: життя це подарунок, і я не збираюся прожити його даремно. Для Рози він стає дзеркалом, у якому вона вперше бачить образ, не нав'язаний їй. Роза ще й дитина, вразлива, навіювана. Кожен із нас має внутрішній поклик до пригод, до подолання перешкод і до пізнання себе через них.</p>
+    <p>Образ: буря в кришталевій посудині. Кришталь це її життя, вишукане, але крихке й обмежувальне, з гострими шпилями всередині. Буря це її душа, що прокидається. Сама ж Роза це і «в'язень родинного склепу» (скам'янілі традиції, задушливі очікування класу), і голос океану в її серці (безмежна свобода, глибина таємниці життя). Відстежувати свої внутрішні конфлікти важливо, а їх нехтування може дорого коштувати.</p>
+    <p>Це не вибір між двома чоловіками, вони тут лише метафори. Це вибір між двома способами буття: існування в межах приписаної «долі», де вона лише красивий об'єкт (прикраса, яку можна показувати), і становлення справжнім суб'єктом свого життя. Різницю я пояснюю на прикладі пляшки води на столі. Пляшка об'єкт: я можу її взяти й переставити. Я суб'єкт: мисляче, чуюче, діюче. Джек не «об'єкт кохання», а каталізатор її перетворення з об'єкта на суб'єкта. Він допомагає їй усвідомити право на власний шлях, власні цінності й власний зміст. Розкажи про свій шлях, свої цінності як орієнтири рішень і свій зміст.</p>
+    <p>Намисто теж еволюціонує: спочатку символ купівлі й контролю з боку Келя, зрештою (пройшовши через її руки й серце) символ звільненої самості, яку вона наприкінці повертає океану, символу вічності й свободи.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Вмираючий клас і світ на порозі змін -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Вмираючий клас і світ на порозі змін</h2>
+    <p>Внутрішній конфлікт Рози посилюється тим, що вона належить до класу, який відчайдушно чіпляється за минуле, а світ стоїть на порозі змін. «Титанік» це плаваючий мікрокосм суспільства на зламі епох. На борту представники старого світу з жорсткою ієрархією, але «друкарський верстат уже винайдено» (метафора, як електрика чи інтернет). Джек це людина майбутнього, вільна від умовностей. Загибель корабля символічний крах старого світу.</p>
+    <p>Ми теж входимо в новий світ, а той, хто замислився про сказане й зробив щось, і той, хто ні, це дві різні людини, що вступають у різне завтра. Реальність людини це її сприйняття (втомлений або невиспаний бачить усе в інших фарбах).</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Карта перетворення Рози (шлях героя/героїні) -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Карта перетворення Рози (шлях героя/героїні)</h2>
+    <p>У Рози я бачу шлях від «ляльки», зв'язаної умовностями, до живої, чуючої жінки, відповідальної за власну долю. Шлях героя із міфів і легенд: небезпечні випробування, а зрештою скарб, і цим скарбом є ти сам. «Як знайти себе? Та ти себе ніколи не втрачав, просто подивись всередину». Етапи:</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">1</div><div class="num-text"><strong>Світ звичного розпачу.</strong> До зустрічі з Джеком вона живе в позолоченій клітці з внутрішньою порожнечею. «Я бачила все своє життя й наче вже прожила його». Факт сьогодення це наслідок бачення майбутнього, тож яке майбутнє ви дозволите собі сформулювати сьогодні?</div></div>
+      <div class="num-row"><div class="num-badge">2</div><div class="num-text"><strong>Поклик до пригод.</strong> Вона на кормі, готова стрибнути, і Джек рятує її. Це не просто фізичне рятування, а перший поштовх до пробудження її сплячої «самості» (хто ти поза роллю). Джек ставить їй запитання, яке ніхто не наважувався: чому вона в розпачі. Хтось зацікавився причинами, а не вимагає виконувати роль.</div></div>
+      <div class="num-row"><div class="num-badge">3</div><div class="num-text"><strong>Відмова від поклику.</strong> «Джек, це неможливо, я заручена, я люблю Кела». Це самонавіювання, спроба заглушити голос серця. Але поклик уже почутий.</div></div>
+      <div class="num-row"><div class="num-badge">4</div><div class="num-text"><strong>Джек як провідник у світ справжнього.</strong> Він не повчає, а просто живе так. Показує радість простих речей, силу мистецтва, яке запам'ятовує внутрішній світ, розважає на нижній палубі танцями, навіть вчить її плюватися «як чоловіки». Це перший крок до відмови від штучних обмежень. Його «Я бачу тебе» не просто констатація, а акт визнання її справжньої суті. Людина багато в чому є наслідком того, яке відображення бачить в очах інших.</div></div>
+      <div class="num-row"><div class="num-badge">5</div><div class="num-text"><strong>Перетин порогу.</strong> Рішення позувати для портрета. Це не ексцентричність, а декларація незалежності, право на власне тіло, душу й вибори та на відповідальність за них, а ще повна довіра Джеку і, що важливіше, собі.</div></div>
+      <div class="num-row"><div class="num-badge">6</div><div class="num-text"><strong>Випробування, союзники й вороги.</strong> Внутрішні «дракони»: страх осуду, глибоко вкорінена провина перед матір'ю, сумніви в правильності шляху (були й думки на кшталт «що ми робитимемо з цим обірванцем?»). Зовнішні: контролюючий Кел, який сприймає її як власність і вдається до погроз і насильства, тиск матері («роби як я кажу, інакше я опинюся на узбіччі»), зневага вищого суспільства («група завжди протидіє, коли її член вирішує вийти»). Союзниця Моллі Браун: жінка, що не вписується в аристократичні рамки, з симпатією ставиться до Рози й Джека та навіть позичає йому смокінг для вечері.</div></div>
+      <div class="num-row"><div class="num-badge">7</div><div class="num-text"><strong>Внутрішня печера, момент істини.</strong> Катастрофа корабля як кульмінація внутрішнього шляху: перед обличчям смерті все наносне відпадає. Головне випробування це стрибок із рятувального човна назад на тонучий корабель. Можна сперечатися, наскільки тут «тіло керує думкою». «Ти стрибаєш, я стрибаю». Вона відкидає фізичний порятунок заради порятунку душі.</div></div>
+      <div class="num-row"><div class="num-badge">8</div><div class="num-text"><strong>Нагорода.</strong> Джек гине у воді, а Роза отримує щось більше: себе, свободу й право на власне життя. Той, хто пройшов такий досвід, це інша людина, ніж до нього. Його останній заповіт: «пообіцяй, що виживеш і не здашся». Ця обіцянка стає її дороговказною зіркою.</div></div>
+      <div class="num-row"><div class="num-badge">9</div><div class="num-text"><strong>Повернення додому.</strong> Вона вже інша, наче людина, яка повернулася з відрядження. Нова ідентичність: «Роза Доусон». Вона бере його прізвище не як вдова, а як людина, що прийняла його дух. Ми бачимо в оповіді літньої Рози: літала на літаку, їздила верхи по-чоловічому, стала акторкою, виконала обіцянку. «Еліксир» це мудрість прожитого життя, розуміння цінності кожної миті, сила любові й вірності собі (для вас гроші це поганий господар, але хороший слуга). Спитай себе, що для тебе вірність собі. Викидаючи намисто в океан, вона відпускає минуле, зберігаючи його живу суть. Справжні скарби зберігаються не в сейфах, а в серці.</div></div>
+    </div>
+    <p>На цьому шляху рушаться старі переконання: ілюзія безпеки багатства й статусу, віра в непорушність соціальних норм і пристойності, уявлення про кохання як вигідну угоду. З'являються нові істини: свобода це передусім внутрішній стан, кохання це самовіддача, прийняття й довіра, життя дорогоцінне навіть у найпростіших проявах, а справжня сила це бути собою і йти за голосом серця, несучи відповідальність.</p>
+    <p>Наприкінці підкреслю: усі ключові вибори (позувати, повернутися на корабель, вижити у крижаній воді, прожити життя за даною обіцянкою) Роза зробила сама. Вона могла не стрибати, не виживати, не жити за обіцянкою, а приєднатися до Кела. Але обрала інакше. Це не просто результат романтичного захоплення, а перехід на новий рівень свідомості. Знамениту сцену «Я лечу, Джек» на носі корабля я тлумачу як символ виходу за межі земних обмежень (політ у міфах означає духовне сходження), тож навіть коли корабель тоне, її дух уже навчився літати.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Інші люди як дзеркала -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Інші люди як дзеркала</h2>
+    <p>Кожен значущий персонаж це дзеркало однієї з граней нас або одного з можливих шляхів:</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Джек:</strong> втілення свободи й справжності, життя «тут і зараз», презирство до матеріальних кайданів і класових упереджень. Його погляд проникає за оболонку. Він «іскра життя», здатна запалити майже згаслі душі: «життя це подарунок, я не збираюся прожити його даремно, цінуй кожен день». Для Рози він каже «Я бачу тебе». Чи є у вашому житті хтось, хто вас бачить? Джек не стільки вчить її, скільки допомагає згадати, хто вона. Він як «зникаючий провідник», що виконує місію й іде, лишаючи її назавжди зміненою. Джек не мислить у довгостроковій перспективі.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Кел:</strong> дзеркало тиранії й порожнечі контролю. Світ володіння, а не кохання, угод, а не щирих почуттів. За респектабельністю схований страх втратити вплив і відчайдушна потреба у владі: «я постійно прагну вас перемогти, інакше ви розкриєте, що сам себе я вважаю нікчемою». Що для вас вразливість? Про його «Ти повинна мене поважати» можна запитати: на що він розраховує, змушуючи силою себе поважати? У найкращому разі інші вдаватимуть. Намисто для нього інструмент контролю («Відкрий мені серце, я що, мало заплатив?»). Під час катастрофи його цинізм: «Я завжди виграю, Джек». Для Рози він відбиває ту частину її світу і, можливо, її самої, яка цінує зовнішнє вище за внутрішнє, контроль вище за свободу. У неї теж є тяга до безпеки, але щось інше прокидається. Кел дракон, від якого треба звільнитися.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Рут (мати):</strong> дзеркало страху й суспільних кайданів, панічний страх бідності, готовність пожертвувати щастям дітей заради фасаду. Вона також жертва тієї ж системи, яку нав'язує: «я ж страждала, невже ти думаєш, що я не змусю тебе страждати так само». Її «Ми ж жінки, наш вибір завжди нелегкий» це спроба виправдати свої дії. Вона дивиться на Джека як на комаху, яку треба роздавити. Для Рози вона живе нагадування про долю, що чекає, якщо не наважитися на бунт, і внутрішній голос страху, сумніву й хибного обов'язку. Її тиск підштовхує Розу усвідомити ціну компромісу з власною душею.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Моллі Браун («незатоплювана»):</strong> внутрішня сила й людяність. Нові гроші, незалежність, здоровий глузд, співчуття, неприйняття станових упереджень. У шлюпці вона закликає повернутися за тими, хто тоне («тут вистачить місця для більшої кількості людей»). Для Рози вона доказ, що можна бути сильною, незалежною й милосердною навіть у вищому світі.</div></div>
+    </div>
+    <p>Інші люди часто служать нам дзеркалами для наших проєкцій, тіньових сторін, прихованих ресурсів і нереалізованих можливостей. Кел і Рут відбивають страхи, конформізм і внутрішні обмеження, Джек її самість і прагнення до цілісності, Моллі мудрого союзника. Коли «Титанік» іде на дно, дзеркала або руйнуються, або змінюються: Кел втрачає контроль, Рут статус і ілюзію безпеки, Джек фізичне життя, залишається вірною собі лише Моллі. Розі доводиться спиратися на власний внутрішній світ. Це й є справжнє дорослішання: коли перестаєш залежати від зовнішніх оцінок і знаходиш невичерпне джерело сили всередині. Що це означає для вас, і як у вас з дзеркалами в житті?</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Соціальні й сімейні системи -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Соціальні й сімейні системи</h2>
+    <p>Корабель це мікрокосм класового суспільства. Верхні палуби, перша каюта: культ багатства, походження, бездоганної репутації та етикету, шлюби за розрахунком («як ви на це дивитеся? чому б ні»), придушення справжніх емоцій заради пристойності, демонстративне споживання, зневага до тих, хто нижче. Всередині цієї системи є менша: родина Рози, де домінує мати, що рятує сім'ю від краху через вигідний шлюб, і Розі відведено роль цінного активу, товару, який можна вигідно продати. Для мене головна лінія це перетворення об'єкта на суб'єкта. Увесь світ навколо Рози сприймає її як річ.</p>
+    <p>Третій клас я розглядаю як більш вільну, живу, щиру систему, але там теж жорсткі обмеження: бідність, відсутність впливу, повна залежність від волі верхів (під час катастрофи пасажирів третього класу замикають за ґратами). Але саме в цьому середовищі без чопорності вона знаходить щирість, за якою тужила.</p>
+    <p>Ключова думка: будь-яка замкнена система, чи то родина, чи то клас, прагне гомеостазу, збереження звичного стану, навіть якщо він згубний для окремих її членів. Коли Роза прокидається й виявляє непокору, система реагує, прагнучи повернути її на місце: «Ти більше не повинна зустрічатися з цим Джеком, я забороняю», Кел із агресією та принизливими докорами, підкинутим у кишеню Джека намистом. Якщо ви запустите ланцюжок позитивних змін, звичне оточення, можливо, не буде в захваті, та й ви самі відчуєте тривогу, бо «звичний дискомфорт ближчий за незвичний комфорт».</p>
+    <p>Тепер про сімейний сценарій: головне негласне послання від матері «ти мусиш пожертвувати щастям, свободою, коханням заради спасіння мене». Це негласний контракт, який Роза спочатку приймає, а потім знаходить сили оскаржити й розірвати. Можливо, у її оточенні були жінки, які змушені були коритися, і вона це бачила: «я в це грати не буду». Страждання це гра, з правилами якої ви погодилися. Її бунт це й несвідома спроба розірвати порочне коло, аби не передавати сценарій далі. Джек же вільний від таких сценаріїв (батьки померли, коли йому було 15). Стрибок із шлюпки це безкомпромісний розрив із приписаною роллю, декларація незалежності.</p>
+    <p>У мережі сперечаються («якби вона посунулася, Джек вижив би»), але при чому тут це: притча не про дошки.</p>
+    <p>Катастрофа це радикальне обнулення соціальної ієрархії: у крижаній воді всі рівні, гроші й статус втрачають сенс. Для Рози це звільнення від кайданів класу й початок нового життя з чистого аркуша під ім'ям Роза Доусон.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Пастки мислення -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Пастки мислення</h2>
+    <p>Кожен на борту несе невидимі кайдани: пастки мислення, старі рани, «граблі», на які наступає знову й знову, ведений неусвідомленими переконаннями про себе, інших і світ. Вони створюють спотворені лінзи.</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>У Рози:</strong> «я не гідна свободи, я мушу відповідати очікуванням», «мої бажання неважливі, я мушу жертвувати собою заради матері», «я не здатна на самостійне життя». Коріння у вихованні владної матері, яка бачить у ній інструмент. Вищий світ здається їй єдиним можливим (як людина, що ніколи не бачила велосипеда, не може уявити, що він існує). «Я бачила все своє життя й наче вже прожила його». Джек допомагає розбити ці лінзи.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>У Кела:</strong> «світ моя власність, я мушу все контролювати, інакше дізнаються, що я ніщо».</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>У Рут:</strong> «фінансова безпека понад усе, фасад треба зберегти будь-якою ціною».</div></div>
+    </div>
+    <p>Людина схильна будувати стосунки й події так, щоб підтверджувати звичні переконання.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Вибір і відповідальність -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Вибір і відповідальність</h2>
+    <p>Кожна мить на борту точка вибору, акти самотворення: «яким ти створював себе сьогодні, і яким створюватимеш завтра». Свобода вибору нелегкий дар. Часто людина грає в «іпотеку» чи нелюбиму роботу (я маю на увазі не фінансовий інструмент, а життєвий сценарій), щоб мати змогу не вибирати: «за мене вже вирішили». Роза не тікає від свободи. Її вибори та їхня ціна:</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Переступити за поручні чи залишитися.</strong> Перед нею шанс жити й водночас страх невідомого. Ціна: прийняти руку допомоги від дивного вільного юнака з іншого світу.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Позувати для портрета чи ні.</strong> Усвідомлений бунт і довіра, жага бути баченою справжньою. Ціна: ризик осуду, скандалу, втрати репутації. Нагорода: новий рівень близькості й підтвердження власної індивідуальності («я не просто річ, я ще й жінка»).</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Повернутися на тонучий корабель.</strong> Залишитися в шлюпці означає врятувати тіло, але зрадити кохання, серце й ту нову себе. Повернутися означає майже напевно загинути, але зберегти душу й людяність. Ціна: саме життя, нагорода: сенс, який не тоне.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Дотримати обіцянку, даної Джеку.</strong> Вибір, розтягнутий на все її життя: «Я ніколи не здамся». Ціна: біль непоправної втрати, яку треба нести все життя. Нагорода: прожити довге, повноцінне, змістовне життя, втіливши не тільки свої мрії, а й мрії Джека, ставши живим пам'ятником їхньому коханню.</div></div>
+    </div>
+    <p>Джек теж обирає: врятувати незнайомку (не з розрахунку, а з миттєвого співчуття й, можливо, впізнавання спорідненої душі; ціна: ризик для життя й втягнення в чужу драму); прийняти запрошення на вечерю (виклик собі й системі, що вважає його «людиною другого сорту»; ціна: грати за чужими правилами, ризик приниження); обирати Розу знову й знову до самої смерті (врятувати, віддати їй місце на уламку дверей). Його кінцевий заповіт «живи» перетворює ціну на найвище підтвердження кохання й життя.</p>
+    <p>Свобода вибору в Рози спочатку паралізована страхом і хибним обов'язком, а через Джека, живе втілення вільного вибору, вона поступово набуває здатності обирати, виходячи зі свого справжнього «я». Це шлях від детермінованості зовнішніми обставинами до самовизначення. Зверни увагу на гру слів: «самовизначення», «самотворіння», спільнокореневі слова. Але притча показує дві крайності: де ж баланс? Не тільки хотіти, а й могти.</p>
+    <p>Ціна вибору в притчі вимірюється не матеріальними втратами, а екзистенційними: втратою чи придбанням душі, сенсу, справжності. Роза втрачає статус, багатство й гарантовану безпеку, але отримує любов, свободу й себе. Кел, відчайдушно цінуючи матеріальне й соціальне, втрачає Розу, а з нею і сенс, і, як розповідає літня Роза, зрештою закінчує життя самогубством, не витримавши власного сорому. Фільм мовчки ставить питання: що справді цінне? Короткий, але сліпучий момент свободи чи комфортне, проте порожнє життя в золотій клітці.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Шукаючи своє «навіщо» -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Шукаючи своє «навіщо»</h2>
+    <p>У бурхливому океані людського життя кожному потрібен внутрішній компас, «навіщо», яке допомагає не збитися з курсу.</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Роза.</strong> На початку її життя позбавлене справжнього сенсу, вона відчуває себе порожньою маріонеткою. Її «навіщо» нав'язане ззовні (бути вигідною партією, врятувати родину, відповідати очікуванням вищого світу) і лише затягує корсет. Справжнє «навіщо» вона обирає через кохання/закоханість у Джека, або через приклад, який вона почала брати в нього: що можна інакше. Він став екраном, на якому вона побачила фільм про те, що можна по-іншому. Після його загибелі обіцянка вижити і прожити довге повне життя стає її головним ідеалом. Вона втратила речі, але здобула щось дорожче. Далі це відбивається в образі літньої Рози.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Джек.</strong> Його сенс у самому житті, свободі та глибокому зв'язку з людьми. Не в зовнішніх соціально схвалюваних цілях (багатство, статус, кар'єра). Йому важливі повнота проживання кожної миті, творчість, здатність бачити красу. Його слова: люблю прокидатися вранці, не знаючи, що чекає й куди занесе вітер. Його багатство в здатності радіти сонцю, зіркам, новому дню. Також його сенс у справжньому зв'язку з іншою людиною, з Розою, з другом Фабріціо, навіть з маленькою дівчинкою, з якою він танцює. Його внутрішній компас у нього був і до зустрічі, а вона надала існуванню гостроти, а його жертві сенс найвищої точки його життя.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Кел.</strong> Трагедія втраченого компаса. Його «навіщо» влада, контроль, володіння людьми, речами, статусом. «Я завжди виграю». Він втратив Розу, яку не зміг ні купити, ні втримати силою, потім стан під час Великої депресії, і його світ, збудований на хибних опорах, зруйнувався. Він врятував тіло, але всередині вже помер.</div></div>
+    </div>
+    <p><strong>Підсумок цього розділу:</strong> Роза знайшла сенс, у Джека сенс був і досяг кульмінації, у Кела був і він його втратив. Сенс нерозривно пов'язаний зі смертю: перед обличчям скінченності питання «навіщо я живу» стає головним, і відповідь визначає, чи буде життя осмисленою подорожжю, чи порожнім блуканням.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Висновки (практичні запитання) -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Висновки (практичні запитання)</h2>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">1</div><div class="num-text"><strong>Тягар і дар свободи.</strong> Справжня свобода це не відсутність зовнішніх обмежень, а свобода обирати з урахуванням обмежень і нести повну відповідальність, навіть якщо ціна висока. Роза здобуває свободу не тоді, коли зійшла з трапа в Нью-Йорку, а раніше, коли обрала кохання й життя за покликом серця. Життя людини сьогодні це наслідок виборів, зроблених раніше. Якщо вона відчужує відповідальність за ці вибори, то так і крутитиметься білкою в колесі. Наприклад, типове «я не можу сказати „ні“, я добра людина»: ви обрали не казати «ні» тим проханням, які не хотіли виконувати. Страждання це гра, з правилами якої людина погодилася.</div></div>
+      <div class="num-row"><div class="num-badge">2</div><div class="num-text"><strong>Цінність справжнього зв'язку.</strong> У світі багато відчуження, поверхових контактів і спроб справити враження в соцмережах. Справжній зв'язок це рідкісний безцінний скарб, невидима нитка, що дає опору й сенс («Я бачу тебе»). Цікався внутрішнім світом іншого, а не чекай своєї черги, щоб висловитися. Сила бути собою, йти за покликом серця, відстоювати право на індивідуальність навіть під тиском норм, «повинен», очікувань родини й страху осуду. Дослухатися до своїх потреб і йти їм назустріч. З огляду на цей урок: що я обираю починати, а що завершувати?</div></div>
+      <div class="num-row"><div class="num-badge">3</div><div class="num-text"><strong>Сенс не дається готовим.</strong> Він народжується в дії й подоланні, у служінні чомусь більшому за маленьке «я»: кохання, обіцянка, пам'ять про дорогу людину, творчість, допомога іншим.</div></div>
+      <div class="num-row"><div class="num-badge">4</div><div class="num-text"><strong>Прийняття скінченності життя</strong> може паралізувати жахом, а може стати потужним стимулом жити яскраво тут і зараз і не відкладати найважливіше на потім.</div></div>
+    </div>
+    <p>Фінальні запитання:</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">Які «титаніки» ваших ілюзій, хибних опор і звичних уявлень про себе вже дали течу, і чи не час їм зіткнутися з неминучим айсбергом правди, щоб звільнити місце для чогось нового й справжнього?</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">У яких «каютах» (соціальних ролях, ментальних установках, емоційних звичках) ви самі себе замкнули, боячись вийти на відкриту, продувану вітрами палубу душі, де тільки й можливе справжнє життя?</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">Яка внутрішня «Роза» чи «Джек» чекає свого часу?</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">Яке ваше особисте «навіщо» ви готові сформулювати?</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">Які внутрішні ресурси (проти страхів, хвилювань, тривог) і зовнішні (проти «Келів і Рут») вас підтримають?</div></div>
+    </div>
+    <div class="final-quote">
+      <div class="final-text">Як знайти себе? Та <strong>ти себе ніколи не втрачав</strong>, просто подивись всередину.</div>
+    </div>
+  </div>
+
+</div>
+<script>
+const canvas=document.getElementById('stars'),ctx=canvas.getContext('2d');
+let W,H,stars=[],mx=0,my=0;
+function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight}
+resize();window.addEventListener('resize',()=>{resize();build()});
+function rand(a,b){return a+Math.random()*(b-a)}
+function build(){stars=[];const N=Math.floor(W*H/1800);for(let i=0;i<N;i++)stars.push({x:rand(0,W),y:rand(0,H),r:rand(.2,1.6),ts:rand(.004,.018),to:rand(0,Math.PI*2),b:rand(.3,1),col:Math.random()<.15?'#b9b7d6':Math.random()<.1?'#d7c9a4':'#b4bdd8',px:rand(.01,.06)})}
+build();
+document.addEventListener('mousemove',e=>{mx=(e.clientX/W-.5)*2;my=(e.clientY/H-.5)*2});
+let t=0;
+function draw(){ctx.clearRect(0,0,W,H);t+=.016;stars.forEach(s=>{const tw=.5+.5*Math.sin(t*s.ts*60+s.to),a=s.b*(.3+.7*tw),px=s.x+mx*s.px*W*.02,py=s.y+my*s.px*H*.02;ctx.beginPath();ctx.arc(px,py,s.r,0,Math.PI*2);ctx.fillStyle=s.col;ctx.globalAlpha=a;ctx.fill();ctx.globalAlpha=1});requestAnimationFrame(draw)}draw();
+function shootStar(){const el=document.createElement('div');el.className='shoot';const sx=rand(W*.1,W*.9),sy=rand(H*.05,H*.4),ang=rand(15,45),dist=rand(200,400),dur=rand(600,1000);el.style.cssText='left:'+sx+'px;top:'+sy+'px;';document.body.appendChild(el);const rad=ang*Math.PI/180;el.animate([{transform:'translate(0,0)',opacity:1},{transform:'translate('+dist*Math.cos(rad)+'px,'+dist*Math.sin(rad)+'px)',opacity:0}],{duration:dur,easing:'ease-in',fill:'forwards'}).onfinish=()=>el.remove()}
+function sched(){shootStar();setTimeout(sched,rand(4000,12000))}setTimeout(sched,3000);
+</script>
+<script>/*sl-readv2*/(function(){try{if(!localStorage.getItem("sl-migrated-v2")){var rm=[];for(var i=0;i<localStorage.length;i++){var sk=localStorage.key(i);if(sk&&sk.indexOf("sl-read-")===0)rm.push(sk);}rm.forEach(function(sk){localStorage.removeItem(sk)});localStorage.setItem("sl-migrated-v2","1");}document.querySelectorAll("a.nav-card").forEach(function(c){var h=c.getAttribute("href");if(h&&localStorage.getItem("sl-read-"+h))c.classList.add("read");});var k=location.pathname.split("/").pop();if(k&&k!=="index.html"&&k!==""){var content=document.querySelector(".content");if(content){var key="sl-read-"+k;var btn=document.createElement("button");btn.className="read-toggle";var update=function(){var isRead=!!localStorage.getItem(key);btn.textContent=isRead?"✓ Прочитано":"Позначити прочитаним";btn.classList.toggle("active",isRead);};btn.onclick=function(){if(localStorage.getItem(key))localStorage.removeItem(key);else localStorage.setItem(key,Date.now());update();};update();content.appendChild(btn);}}}catch(e){}})();</script>
+<script src="nav-drawer.js" defer></script>
+</body>
+</html>
