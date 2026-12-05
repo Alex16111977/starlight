@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<script src="theme.js" data-native="light"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Starlight — Психологія брехні: Точність і базова частка брехунів</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Montserrat:wght@100;200;300;400&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{width:100%;min-height:100%;background:#edecf3;font-family:'Montserrat',sans-serif;color:rgba(52,58,94,.85);scroll-behavior:smooth}
+body{min-height:100vh;position:relative;overflow-x:hidden}
+canvas{position:fixed;inset:0;z-index:0}
+.nebula{position:fixed;inset:0;z-index:1;pointer-events:none}
+.nebula::before{content:'';position:absolute;width:70vw;height:70vw;top:50%;left:50%;transform:translate(-50%,-50%);background:radial-gradient(ellipse,rgba(120,160,200,.20) 0%,rgba(80,120,180,.12) 35%,transparent 70%);border-radius:50%;animation:breath 8s ease-in-out infinite alternate}
+.nebula::after{content:'';position:absolute;width:40vw;height:60vw;top:30%;left:60%;transform:translate(-50%,-50%);background:radial-gradient(ellipse,rgba(212,175,110,.16) 0%,transparent 60%);border-radius:50%;animation:breath 11s ease-in-out infinite alternate-reverse}
+@keyframes breath{from{transform:translate(-50%,-50%) scale(1)}to{transform:translate(-50%,-50%) scale(1.15)}}
+
+.content{position:relative;z-index:10;max-width:860px;margin:0 auto;padding:60px 32px 100px}
+.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:72px;opacity:0;animation:riseIn 1s .2s ease forwards}
+.back{font-size:11px;font-weight:400;letter-spacing:0.16em;color:rgba(52,58,94,.75);text-transform:uppercase;text-decoration:none;transition:color .4s;padding-bottom:4px;border-bottom:1px solid transparent}
+.back:hover{color:rgba(52,58,94,.9);border-bottom-color:rgba(52,58,94,.3)}
+.page-logo{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:24px;letter-spacing:.15em;color:transparent;background:linear-gradient(135deg,#8ab0ff,#c8d8ff,#fff,#d4af6e);-webkit-background-clip:text;background-clip:text}
+
+.page-title{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(42px,8vw,72px);letter-spacing:.1em;color:transparent;background:linear-gradient(135deg,#8ab0ff 0%,#c8d8ff 30%,#fff 50%,#d4af6e 70%,#c8d8ff 100%);-webkit-background-clip:text;background-clip:text;text-align:center;margin-bottom:16px;opacity:0;animation:riseIn 1.2s .4s ease forwards}
+.page-subtitle{text-align:center;font-size:12px;font-weight:400;letter-spacing:0.16em;color:rgba(52,58,94,.75);text-transform:uppercase;margin-bottom:64px;opacity:0;animation:riseIn 1s .7s ease forwards}
+
+.divider{display:flex;align-items:center;gap:16px;justify-content:center;margin:48px 0}
+.div-dot{width:3px;height:3px;border-radius:50%;background:rgba(52,58,94,.3)}
+.div-dot.big{width:5px;height:5px;background:rgba(52,58,94,.6);box-shadow:0 0 8px rgba(52,58,94,.3)}
+.div-line{width:60px;height:1px;background:linear-gradient(to right,transparent,rgba(52,58,94,.2),transparent)}
+
+.section{opacity:0;animation:riseIn 1s ease forwards;margin-bottom:56px}
+.section-title{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(24px,4vw,32px);letter-spacing:.08em;color:rgba(36,40,68,1);margin-bottom:24px;position:relative;padding-left:20px}
+.section-title::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:6px;height:6px;border-radius:50%;background:#8ab0ff;box-shadow:0 0 12px #8ab0ff}
+.section p{font-size:15px;font-weight:300;line-height:1.85;color:rgba(36,40,68,.9);margin-bottom:16px}
+.section p a{color:#3f4a9e;text-decoration:none;border-bottom:1px solid rgba(138,176,255,.35)}
+.section p a:hover{color:#3f4a9e}
+
+.hero-quote{text-align:center;padding:40px 20px;margin-bottom:24px;position:relative}
+.hero-quote::before,.hero-quote::after{content:'';position:absolute;left:50%;transform:translateX(-50%);width:80px;height:1px;background:linear-gradient(to right,transparent,rgba(212,175,110,.4),transparent)}
+.hero-quote::before{top:0}.hero-quote::after{bottom:0}
+.hero-text{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(22px,3.6vw,32px);line-height:1.4;color:transparent;background:linear-gradient(135deg,#8ab0ff,#c8d8ff,#fff,#d4af6e);-webkit-background-clip:text;background-clip:text;margin-bottom:18px}
+
+.phrases{display:grid;grid-template-columns:1fr;gap:16px;margin-top:20px}
+.phrase{background:rgba(52,58,94,.06);border:1px solid rgba(52,58,94,.14);border-radius:16px;padding:28px;transition:all .4s;position:relative;overflow:hidden;display:flex;gap:22px;align-items:flex-start}
+.phrase::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent);opacity:0;transition:opacity .4s}
+.phrase:hover{background:rgba(52,58,94,.10);border-color:rgba(52,58,94,.25);transform:translateY(-4px)}
+.phrase:hover::before{opacity:1}
+.phrase-icon{font-size:28px;flex-shrink:0;width:36px;text-align:center}
+.phrase-body{flex:1;min-width:0}
+.phrase-said{font-family:'Cormorant Garamond',serif;font-weight:400;font-style:italic;font-size:17px;line-height:1.5;color:rgba(36,40,68,.92);margin-bottom:12px}
+.reply-label{font-size:12px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:#3c6352;margin-bottom:6px}
+.reply-text{font-size:14px;font-weight:300;line-height:1.75;color:rgba(36,40,68,.9)}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;margin-top:20px}
+.card{background:rgba(52,58,94,.06);border:1px solid rgba(52,58,94,.14);border-radius:16px;padding:28px 24px;transition:all .4s;position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent);opacity:0;transition:opacity .4s}
+.card:hover{background:rgba(52,58,94,.10);border-color:rgba(52,58,94,.25);transform:translateY(-4px)}
+.card:hover::before{opacity:1}
+.card-icon{font-size:28px;margin-bottom:14px;display:block}
+.card-title{font-family:'Cormorant Garamond',serif;font-weight:400;font-size:18px;letter-spacing:.05em;color:rgba(36,40,68,.95);margin-bottom:10px}
+.card-text{font-size:14px;font-weight:300;line-height:1.75;color:rgba(36,40,68,.9)}
+
+.highlight{background:linear-gradient(135deg,rgba(138,176,255,.10),rgba(212,175,110,.07));border:1px solid rgba(138,176,255,.20);border-radius:20px;padding:36px 32px;margin-top:20px;position:relative;overflow:hidden}
+.highlight::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent)}
+.highlight p{font-size:15px;font-weight:300;line-height:1.85;color:rgba(36,40,68,.92);margin:0}
+.highlight em{font-style:normal;color:#7a5410}
+
+.warn{background:linear-gradient(135deg,rgba(178,60,46,.10),rgba(200,120,40,.05));border:1px solid rgba(178,60,46,.26);border-radius:20px;padding:32px 30px;margin-top:20px;position:relative;overflow:hidden}
+.warn::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(178,60,46,.4),transparent)}
+.warn p{font-size:15px;font-weight:300;line-height:1.85;color:rgba(96,44,32,.92);margin:0 0 12px}
+.warn p:last-child{margin-bottom:0}
+.warn em{font-style:normal;color:#9c2f22}
+
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
+.col{border-radius:16px;padding:24px;border:1px solid rgba(52,58,94,.14)}
+.col.bad{background:rgba(180,80,120,.06);border-color:rgba(180,80,120,.18)}
+.col.good{background:rgba(138,176,255,.06);border-color:rgba(138,176,255,.18)}
+.col-label{font-size:11px;font-weight:400;letter-spacing:0.16em;text-transform:uppercase;margin-bottom:14px}
+.col.bad .col-label{color:#242844}
+.col.good .col-label{color:#505b71}
+.col-text{font-family:'Montserrat',sans-serif;font-weight:400;font-style:normal;font-size:15px;line-height:1.75;color:rgba(36,40,68,.9)}
+.col-note{font-size:12px;font-weight:200;line-height:1.8;color:rgba(52,58,94,.85);margin-top:10px}
+@media (max-width:600px){.compare{grid-template-columns:1fr}}
+
+.question-card{background:linear-gradient(135deg,rgba(138,176,255,.08),rgba(212,175,110,.05));border:1px solid rgba(52,58,94,.15);border-radius:20px;padding:44px 36px;margin-top:24px;text-align:center;position:relative;overflow:hidden}
+.question-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(212,175,110,.5),transparent)}
+.question-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.3),transparent)}
+.question-label{font-size:11px;font-weight:400;letter-spacing:0.16em;text-transform:uppercase;color:rgba(52,58,94,.85);margin-bottom:18px}
+.question-main{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(22px,3.4vw,30px);color:transparent;background:linear-gradient(135deg,#8ab0ff,#c8d8ff,#fff,#d4af6e);-webkit-background-clip:text;background-clip:text;line-height:1.3}
+
+.final-quote{text-align:center;padding:50px 20px;margin-top:20px;position:relative}
+.final-quote::before,.final-quote::after{content:'';position:absolute;left:50%;transform:translateX(-50%);width:120px;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent)}
+.final-quote::before{top:0}.final-quote::after{bottom:0}
+.final-text{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(18px,2.6vw,24px);line-height:1.6;color:rgba(52,58,94,.88);max-width:620px;margin:0 auto}
+.final-text strong{font-weight:400;color:#7a5410}
+
+@keyframes riseIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.shoot{position:fixed;width:2px;height:2px;background:white;border-radius:50%;z-index:5;pointer-events:none}
+.shoot::after{content:'';position:absolute;top:50%;right:2px;transform:translateY(-50%);width:120px;height:1px;background:linear-gradient(to left,white,transparent)}
+.nav-card.read::after{content:'✓';position:absolute;top:12px;right:12px;width:22px;height:22px;border-radius:50%;background:rgba(212,175,110,.9);color:#080b1a;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;z-index:6;box-shadow:0 0 10px rgba(212,175,110,.5)}
+.read-toggle{display:block;margin:48px auto 0;padding:14px 32px;background:rgba(52,58,94,.06);border:1px solid rgba(52,58,94,.25);border-radius:100px;color:rgba(52,58,94,.8);font-family:'Montserrat',sans-serif;font-size:12px;font-weight:400;letter-spacing:0.14em;text-transform:uppercase;cursor:pointer;transition:all .3s;position:relative;z-index:10}.read-toggle:hover{background:rgba(212,175,110,.1);border-color:rgba(212,175,110,.4);color:rgba(36,40,68,.95)}.read-toggle.active{background:rgba(212,175,110,.18);border-color:rgba(212,175,110,.6);color:#7a5410}
+
+/* sl-light-v1 — світла тема (dark→light) */
+html{color:rgba(52,58,94,.9)!important}
+.page-title,.hero-text,.question-main,.page-logo{background:linear-gradient(135deg,#5261c2,#7a5fbe,#313868,#a9772e,#5f63bd)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
+.section-title{color:#242844!important}
+.section-title::before,.div-dot.big{background:#5261c2!important;box-shadow:0 0 12px rgba(82,97,194,.4)!important}
+.section p a{color:#5a3f9e!important;border-bottom-color:rgba(122,95,190,.45)!important}
+.section p a:hover{color:#3f4a9e!important}
+.highlight em,.final-text strong{color:#7a5410!important}
+.warn em{font-style:normal;color:#9c2f22!important}
+.warn p{color:rgba(96,44,32,.92)!important}
+.card,.phrase{background:rgba(52,58,94,.05)!important;border-color:rgba(52,58,94,.14)!important}
+.card:hover,.phrase:hover{background:rgba(52,58,94,.09)!important;border-color:rgba(52,58,94,.25)!important}
+.card-title{color:#242844!important}.card-text{color:rgba(36,40,68,.9)!important}
+.phrase-icon{color:#7a5410!important}
+.phrase-said{color:#242844!important}
+.reply-text{color:rgba(36,40,68,.92)!important}
+.reply-label{color:#146239!important}
+.highlight{background:linear-gradient(135deg,rgba(82,97,194,.08),rgba(148,103,23,.07))!important;border-color:rgba(52,58,94,.16)!important}
+.highlight p{color:rgba(36,40,68,.9)!important}
+.warn{background:linear-gradient(135deg,rgba(178,60,46,.10),rgba(200,120,40,.05))!important;border-color:rgba(178,60,46,.26)!important}
+.question-card{background:linear-gradient(135deg,rgba(82,97,194,.08),rgba(148,103,23,.06))!important;border-color:rgba(52,58,94,.15)!important}
+.col-label{color:#242844!important}
+.col.bad .col-label{color:#9c2f22!important}
+.col.good .col-label{color:#146239!important}
+.col.good{background:rgba(31,122,77,.07)!important;border-color:rgba(31,122,77,.22)!important}
+.col.bad{background:rgba(178,60,46,.06)!important;border-color:rgba(178,60,46,.20)!important}
+.col-text{color:rgba(36,40,68,.9)!important}
+.col-note{color:rgba(52,58,94,.8)!important}
+.final-text{color:rgba(52,58,94,.9)!important}
+.nebula::before{background:radial-gradient(ellipse,rgba(150,140,220,.16) 0%,rgba(120,150,230,.09) 35%,transparent 70%)!important}
+.nebula::after{background:radial-gradient(ellipse,rgba(220,150,180,.10) 0%,transparent 60%)!important}
+.shoot{background:#7a5fbe!important}
+.shoot::after{background:linear-gradient(to left,#7a5fbe,transparent)!important}
+.read-toggle{color:#4a4f78!important;border-color:rgba(52,58,94,.25)!important}
+.read-toggle:hover{background:rgba(148,103,23,.10)!important;border-color:rgba(148,103,23,.4)!important;color:#2c2c2c!important}
+.read-toggle.active{background:rgba(148,103,23,.16)!important;border-color:rgba(148,103,23,.55)!important;color:#7a5410!important}
+.soft{background:linear-gradient(135deg,rgba(110,200,160,.08),rgba(138,176,255,.05));border:1px solid rgba(110,200,160,.22);border-radius:20px;padding:32px 30px;margin-top:20px;position:relative;overflow:hidden}
+.soft p{font-size:15px;font-weight:300;line-height:1.85;color:#146239;margin:0}
+.soft em{font-style:normal;color:#146239}
+.quote-block{padding:28px 28px;border-left:2px solid rgba(148,103,23,.45);margin:24px 0;background:rgba(212,175,110,.08);border-radius:0 16px 16px 0}
+.quote-block p{font-family:'Cormorant Garamond',serif;font-weight:400;font-style:italic;font-size:18px;line-height:1.6;color:rgba(36,40,68,.94);margin-bottom:10px}
+.qa{font-size:11px;font-weight:400;letter-spacing:0.14em;text-transform:uppercase;color:#7a5410}
+.key-tag{display:inline-block;font-size:9.5px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:#7a5410;background:rgba(212,175,110,.14);border:1px solid rgba(212,175,110,.4);border-radius:100px;padding:3px 10px;margin-left:10px;vertical-align:middle}
+.rule-num{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:15px;color:rgba(52,58,94,.5);margin-right:8px}
+.safin-note{font-size:12.5px;font-weight:300;font-style:italic;color:rgba(52,58,94,.68);margin-top:8px}
+.hero-author{font-size:11px;font-weight:400;letter-spacing:0.18em;text-transform:uppercase;color:rgba(52,58,94,.85);margin-top:18px}
+.reply{margin-top:14px;padding-top:14px;border-top:1px solid rgba(31,122,77,.32)}
+.reply-label{font-family:'Montserrat',sans-serif;font-size:12px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:#146239;margin-bottom:10px}
+.reply-text{font-family:'Montserrat',sans-serif;font-style:normal;font-size:15px;font-weight:400;line-height:1.75;color:rgba(36,40,68,.92)}
+.num-list{display:grid;gap:10px;margin-top:20px}
+.num-row{display:flex;gap:14px;align-items:flex-start;background:rgba(52,58,94,.05);border:1px solid rgba(52,58,94,.13);border-radius:14px;padding:16px 18px}
+.num-badge{flex-shrink:0;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:13px;color:#7a5410;background:rgba(212,175,110,.16);border:1px solid rgba(212,175,110,.45)}
+.num-text{font-size:14.5px;font-weight:300;line-height:1.75;color:rgba(36,40,68,.9)}
+.page-subtitle{text-wrap:balance}
+</style></head>
+<body>
+<canvas id="stars"></canvas>
+<div class="nebula"></div>
+
+<div class="content">
+  <div class="header">
+    <a class="back" href="index.html">Home</a>
+    <span class="page-logo">Starlight</span>
+  </div>
+
+  <h1 class="page-title">Точність і базова частка брехунів</h1>
+  <p class="page-subtitle">Детектор брехні в ролі перевіряючого: наскільки він точний</p>
+
+  <!-- Hero -->
+  <div class="section" style="animation-delay:.9s">
+    <div class="hero-quote">
+      <div class="hero-text">Точність детектора залежить не лише від приладу, а й від того, кого ним перевіряють. Коли брехунів серед перевірених мало, він звинувачує чесних частіше, ніж ловить брехунів.</div>
+      <div class="hero-author">Пол Екман · «Психологія брехні»</div>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Де взяти правду -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Де взяти правду</h2>
+    <p>Щоб виміряти точність детектора брехні (поліграфа), треба знати, хто насправді брехав, і дізнатися це незалежно від самого детектора. З цим непросто: два типи досліджень мають дзеркальні вади.</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Польові дослідження</strong> беруть справжні справи. Емоції сильні, учасники реальні, але напевно ніхто не знає, хто збрехав.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Модельні дослідження</strong> створюють штучну ситуацію. Правда відома, але ставки низькі, а піддослідні (найчастіше студенти-першокурсники) мало схожі на справжніх підозрюваних.</div></div>
+    </div>
+    <p>У польових дослідженнях правду встановити важко: справу закривають через нестачу доказів, а не тому, що невинність доведено. Виправдувальний вердикт присяжних не показує, чи вони справді переконані в невинності. Навіть зізнання буває хибним: іноді зізнаються й невинні, а надійно підтверджених зізнань мало. До того ж невідомо, наскільки такі справи типові.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Брехня без ставок -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Брехня без ставок</h2>
+    <p>Ось приклад: модельний дослід Девіда Рескіна. «Невинним» кажуть, що в сусідньому кабінеті зникла каблучка, і щоб довести непричетність та отримати винагороду, треба пройти перевірку. «Винним» пояснюють «злочин»: виманити секретарку, обшукати стіл, узяти каблучку. Їх просять мати алібі й не видавати оператору детектора подробиць, інакше 10 доларів їм не дістануться.</p>
+    <p>Брехуна можуть видати три емоції: страх, що його викриють, докори сумління й захват від обману. Але в досліді все інакше:</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Страху викриття</strong> немає: на кону мало, а покарання не загрожує, тож не боїться ні брехун, ні чесний.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Докорів сумління</strong> немає: брехня дозволена й навіть потрібна для досліду.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Захват від обману</strong> найсильніший з трьох, але лише в брехунів, а без страху й провини ще сильніший.</div></div>
+    </div>
+    <p>Умовний злочин викликає лише одну з трьох емоцій брехуна, та й то тільки в нього. Такого брехуна легко впіймати, тому в модельних дослідах точність детектора завищена.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Дослід зі справжніми ставками -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Дослід зі справжніми ставками</h2>
+    <p>Вихід — гібридні дослідження: там можливе справжнє порушення, правда відома, а ставки високі. Нетцер Даї з єрусалимської поліції дав 21 поліцейському кваліфікаційний тест і дозволив самим переглянути відповіді (це давало змогу шахраювати), а папір заздалегідь обробили так, що виправлення проступали. Схитрували 7 із 21. Тоді всім сказали, що їх підозрюють у шахрайстві, і запропонували перевірку на детекторі: від результату залежала кар'єра.</p>
+    <p>Троє з семи шахраїв зізналися, а ще один шахрай і двоє чесних відмовилися від перевірки. На детекторі перевірили 15 людей: трьох шахраїв і дванадцятьох чесних. За методом контрольних питань (реакцію на питання про справу порівнюють із реакцією на «контрольні») детектор упіймав двох із трьох шахраїв, але ще двох чесних назвав брехунами. Для висновків учасників замало, зате метод цінний: страх викриття був сильним, а дехто відчував навіть докори сумління.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Що кажуть цифри -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Що кажуть цифри</h2>
+    <p>Мінімальним науковим вимогам відповідають 10 польових досліджень, 14 модельних із контрольними питаннями та 6 модельних із тестом на знання винного (питають про подробиці, які знає лише винний). Результати розкидані широко:</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Польові.</strong> Брехунів визначають правильно в 71–99 % випадків, чесних — у 13–94 %. Помилково брехунами вважають 0–75 % чесних, а чесними — 0–29 % брехунів.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Модельні з контрольними питаннями.</strong> Брехунів визначають у 35–100 %, чесних — у 32–91 %. Помилково брехунами вважають 2–51 % чесних, а чесними — 0–29 % брехунів.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Модельні з тестом на знання винного.</strong> Брехунів визначають у 61–95 %, чесних — у 80–100 %. Помилково брехунами вважають 0–12 % чесних, а чесними — 5–39 % брехунів.</div></div>
+    </div>
+    <p>Звідси три висновки:</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">1</div><div class="num-text"><strong>Польові дослідження точніші за модельні</strong> (збудження сильніше, підозрювані менш підготовлені), але в них менше впевненості, що правду встановлено правильно і що справи типові.</div></div>
+      <div class="num-row"><div class="num-badge">2</div><div class="num-text"><strong>Модельні досліди дають багато помилок недовіри до правди</strong> (чесних вважають брехунами), крім тесту на знання винного. Його треба перевірити в ширших польових і гібридних дослідженнях.</div></div>
+      <div class="num-row"><div class="num-badge">3</div><div class="num-text"><strong>У тесту на знання винного особливо багато помилок віри в брехню</strong> — брехунів вважають чесними.</div></div>
+    </div>
+    <p>Ці висновки визнають і Рескін, на думку якого точність занижено, і Девід Ліккен, на думку якого її завищено. Контрзаходи (прикушування язика, гіпноз, уміння керувати реакціями тіла) частково діють, тож частина брехунів проскочить. Загальний підсумок скромний: є певні свідчення, що детектор корисний як доповнення до звичайних методів розкриття злочинів.</p>
+    <div class="highlight"><p><strong>Довіряй результату «чесний» більше, ніж результату «брехун».</strong> Результат «брехун» — не підстава звинувачувати, а лише привід шукати далі. Якщо докази сумнівні, слідчому краще зняти звинувачення з того, хто пройшов тест як чесний.</p></div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Кандидат на роботу -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Кандидат на роботу</h2>
+    <p>Найчастіше детектор застосовують під час прийому на роботу, і саме проти цього одностайно виступають і Рескін, і Ліккен. Польових досліджень точності тут немає: правду важко встановити, а перевіряти минуле кожного кандидата дорого. Два модельні дослідження суперечать одне одному. Результати кримінальних досліджень сюди не можна переносити:</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">кандидат зобов'язаний пройти тест, а підозрюваний у злочині може відмовитися, і це не свідчить проти нього;</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">примус викликає обурення, яке впливає на результат;</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">ставки нижчі, страх викриття слабший, тому брехуна впіймати важче;</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">чесні кандидати, які дуже хочуть роботу, можуть боятися хибної оцінки.</div></div>
+    </div>
+    <p>Захисники детектора відповідають: метод працює, бо багато кандидатів зізнаються в тому, про що ніхто б не дізнався, а коли відсіюються непридатні, точність приладу не така важлива. Ліккен заперечує: зізнання бувають хибними чи вимушеними, а без досліджень невідомо, скільки чесних «провалилися» і скільки з тих, хто пройшов, згодом обікрадуть роботодавця.</p>
+    <p>Гордон Барланд вивчив 400 кандидатів (водіїв, касирів, комірників). З 155 визнаних брехунами половина одразу зізналася, а інші 78 не зізналися, і серед них могли бути помилково звинувачені чесні люди. Утім 66 % із них усе одно взяли на роботу, а відмовили через детектор менш ніж 10 %. Його часто використовують не для вердикту «брати чи ні», а щоб підібрати людині посаду.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Тисяча кандидатів -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Тисяча кандидатів</h2>
+    <p>Усе вирішує базова частка брехунів, тобто скільки їх серед тих, кого перевіряють. Серед підозрюваних у кримінальних справах вона сягає 50 %, а серед кандидатів на роботу, за Барландом, близько 20 %. Рескін припускає, що детектор точний на 90 %, і підраховує, що буде з 1000 кандидатів:</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">1</div><div class="num-text">Брехунів 200, чесних 800.</div></div>
+      <div class="num-row"><div class="num-badge">2</div><div class="num-text">Із 200 брехунів детектор упізнає 180, а 20 пропускає.</div></div>
+      <div class="num-row"><div class="num-badge">3</div><div class="num-text">З 800 чесних 720 визнає чесними, а 80 помилково записує в брехуни.</div></div>
+      <div class="num-row"><div class="num-badge">4</div><div class="num-text">Усього «брехунів» виходить 260, і 80 із них (31 %) говорять правду.</div></div>
+    </div>
+    <p>Це надто багато помилок недовіри до правди, щоб ухвалювати рішення за таким результатом. У кримінальних справах, де брехунів 50 % і більше, таких помилок було б менше. Навіть якщо брехунів насправді більше, без даних про реальну точність (найімовірніше, нижчу за 90 %) висновків робити не можна.</p>
+    <p>Серед тих, хто вже працює, брехунів може бути ще менше: багатьох недостойних відсіяли раніше. А чим їх менше, тим гірше:</p>
+    <div class="compare">
+      <div class="col bad">
+        <div class="col-label">Брехунів 5 %</div>
+        <div class="col-text">Із 1000 перевірених детектор упізнає 45 брехунів, але ще 95 чесних назве брехунами: на кожного впійманого брехуна двоє чесних, яких звинуватили даремно.</div>
+      </div>
+      <div class="col good">
+        <div class="col-label">Брехунів 20 %</div>
+        <div class="col-text">На кожного чесного, якого звинуватили даремно, двоє впійманих брехунів.</div>
+      </div>
+    </div>
+    <div class="highlight"><p><strong>Чим нижча базова частка брехунів, тим більше чесних людей детектор звинувачує даремно.</strong></p></div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Поліція, секрети й витоки -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Поліція, секрети й витоки</h2>
+    <p>Для прийому в поліцію діють ті самі аргументи, і є ще один довід «за»: детектор справді виявляє непридатних кандидатів. У 1970 році правоохоронні відомства провели 6524 перевірки, і в 32 % кандидатів дізналися про щось компрометувальне. Але це дані про користь, а не про точність: скільки чесних людей відсіяли помилково й скільки брехунів обдурили оператора, ніхто не знає. Втратити кількох добрих поліцейських — невисока ціна, але це суспільне судження, а не наукове.</p>
+    <p>Для допуску до державних секретів Агентство національної безпеки США саме навело цифри: із 2902 кандидатів 17 пройшли тест, але пізніше з'ясувалося, що вони приховали компрометувальну інформацію; отже, відома частка помилок віри в брехню — менше 1 %. Та ті, кого державі найважливіше викрити, найкраще навчені обходити детектор. Вибирати доводиться між двома втратами: відмовити гідній людині чи допустити загрозу.</p>
+    <p>Коли шукають винного в розголошенні закритої інформації й перевіряють усіх, хто мав до неї доступ, базова частка брехунів низька, а помилок багато; коли ж перевіряють лише вузьке коло підозрюваних, помилок менше. Прихильники розраховують і на залякування: хто знає, що його можуть перевірити, той утримається від проступку. Але залякування діє, лише коли люди вірять у машину, а тест однаково лякає й сердить і винного, і невинного. Карати тих, хто «провалив» тест, означає карати й чесних, а не карати — позбавити залякування сенсу.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Прилад чи поведінка -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Прилад чи поведінка</h2>
+    <p>Оператор ніколи не покладається лише на прилад: він знає результати попереднього слідства й стежить за обличчям, голосом, жестами та манерою говорити. Чотири дослідження порівнювали точність ознак поведінки й показів детектора. У найдостовірнішому з них судження за поведінкою виявилися не кращими за випадкові, а за показами детектора, навіть без контакту з підозрюваним, — кращими. Але в поведінки є свої переваги:</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">Ознаки показують, яка саме емоція, а детектор цього не вміє, тому поєднання обох, імовірно, дало б точніший результат.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">Поведінку можна спостерігати без згоди й попередження, а детектор потребує згоди підозрюваного, і його застосування можна заборонити.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">У дипломатії, торгівлі, шлюбі, між батьками й дітьми детектор неможливий: прямий допит ставить стосунки під загрозу.</div></div>
+    </div>
+    <div class="highlight"><p><strong>Ніколи не роби остаточного висновку про брехню лише за детектором чи лише за ознаками поведінки.</strong></p></div>
+    <div class="soft"><p><strong>Практика.</strong> Оцінюй лише ймовірність. Іноді емоція на обличчі чи в потоці слів так явно суперечить усьому іншому, що можна просто вказати на це: людина зазвичай одразу зізнається. Частіше ж ознака лише підказує, чи варто шукати далі.</p></div>
+    <p>Пам'ятай і про зворотне: брехун може не видати себе. Одні брешуть так легко, що ознак немає, інші — так важко, що помилок безліч.</p>
+    <div class="question-card">
+      <div class="question-label">Запитай себе</div>
+      <div class="question-main">Що я втрачу, повіривши брехуну, і що — звинувативши чесного?</div>
+    </div>
+    <p>Іноді краще повірити, ніж помилково звинуватити, але все залежить від ставок, підозрюваного, ймовірності обману й самого перевіряючого: дехто такий боязкий, що радше звинуватить даремно, ніж ризикне повірити брехні.</p>
+    <div class="final-quote">
+      <div class="final-text">Результат «брехун» — привід шукати далі, а не доказ. Вирішуючи, вірити чи ні, зваж, що гірше: повірити брехуну чи звинуватити чесного.</div>
+    </div>
+  </div>
+
+</div>
+<script>
+const canvas=document.getElementById('stars'),ctx=canvas.getContext('2d');
+let W,H,stars=[],mx=0,my=0;
+function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight}
+resize();window.addEventListener('resize',()=>{resize();build()});
+function rand(a,b){return a+Math.random()*(b-a)}
+function build(){stars=[];const N=Math.floor(W*H/1800);for(let i=0;i<N;i++)stars.push({x:rand(0,W),y:rand(0,H),r:rand(.2,1.6),ts:rand(.004,.018),to:rand(0,Math.PI*2),b:rand(.3,1),col:Math.random()<.15?'#b9b7d6':Math.random()<.1?'#d7c9a4':'#b4bdd8',px:rand(.01,.06)})}
+build();
+document.addEventListener('mousemove',e=>{mx=(e.clientX/W-.5)*2;my=(e.clientY/H-.5)*2});
+let t=0;
+function draw(){ctx.clearRect(0,0,W,H);t+=.016;stars.forEach(s=>{const tw=.5+.5*Math.sin(t*s.ts*60+s.to),a=s.b*(.3+.7*tw),px=s.x+mx*s.px*W*.02,py=s.y+my*s.px*H*.02;ctx.beginPath();ctx.arc(px,py,s.r,0,Math.PI*2);ctx.fillStyle=s.col;ctx.globalAlpha=a;ctx.fill();ctx.globalAlpha=1});requestAnimationFrame(draw)}draw();
+function shootStar(){const el=document.createElement('div');el.className='shoot';const sx=rand(W*.1,W*.9),sy=rand(H*.05,H*.4),ang=rand(15,45),dist=rand(200,400),dur=rand(600,1000);el.style.cssText='left:'+sx+'px;top:'+sy+'px;';document.body.appendChild(el);const rad=ang*Math.PI/180;el.animate([{transform:'translate(0,0)',opacity:1},{transform:'translate('+dist*Math.cos(rad)+'px,'+dist*Math.sin(rad)+'px)',opacity:0}],{duration:dur,easing:'ease-in',fill:'forwards'}).onfinish=()=>el.remove()}
+function sched(){shootStar();setTimeout(sched,rand(4000,12000))}setTimeout(sched,3000);
+</script>
+<script>/*sl-readv2*/(function(){try{if(!localStorage.getItem("sl-migrated-v2")){var rm=[];for(var i=0;i<localStorage.length;i++){var sk=localStorage.key(i);if(sk&&sk.indexOf("sl-read-")===0)rm.push(sk);}rm.forEach(function(sk){localStorage.removeItem(sk)});localStorage.setItem("sl-migrated-v2","1");}document.querySelectorAll("a.nav-card").forEach(function(c){var h=c.getAttribute("href");if(h&&localStorage.getItem("sl-read-"+h))c.classList.add("read");});var k=location.pathname.split("/").pop();if(k&&k!=="index.html"&&k!==""){var content=document.querySelector(".content");if(content){var key="sl-read-"+k;var btn=document.createElement("button");btn.className="read-toggle";var update=function(){var isRead=!!localStorage.getItem(key);btn.textContent=isRead?"✓ Прочитано":"Позначити прочитаним";btn.classList.toggle("active",isRead);};btn.onclick=function(){if(localStorage.getItem(key))localStorage.removeItem(key);else localStorage.setItem(key,Date.now());update();};update();content.appendChild(btn);}}}catch(e){}})();</script>
+<script src="nav-drawer.js" defer></script>
+</body>
+</html>
