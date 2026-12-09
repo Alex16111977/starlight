@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<script src="theme.js" data-native="light"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Starlight — Шимпанзе: Машина цілей</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Montserrat:wght@100;200;300;400&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{width:100%;min-height:100%;background:#edecf3;font-family:'Montserrat',sans-serif;color:rgba(52,58,94,.85);scroll-behavior:smooth}
+body{min-height:100vh;position:relative;overflow-x:hidden}
+canvas{position:fixed;inset:0;z-index:0}
+.nebula{position:fixed;inset:0;z-index:1;pointer-events:none}
+.nebula::before{content:'';position:absolute;width:70vw;height:70vw;top:50%;left:50%;transform:translate(-50%,-50%);background:radial-gradient(ellipse,rgba(120,160,200,.20) 0%,rgba(80,120,180,.12) 35%,transparent 70%);border-radius:50%;animation:breath 8s ease-in-out infinite alternate}
+.nebula::after{content:'';position:absolute;width:40vw;height:60vw;top:30%;left:60%;transform:translate(-50%,-50%);background:radial-gradient(ellipse,rgba(212,175,110,.16) 0%,transparent 60%);border-radius:50%;animation:breath 11s ease-in-out infinite alternate-reverse}
+@keyframes breath{from{transform:translate(-50%,-50%) scale(1)}to{transform:translate(-50%,-50%) scale(1.15)}}
+
+.content{position:relative;z-index:10;max-width:860px;margin:0 auto;padding:60px 32px 100px}
+.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:72px;opacity:0;animation:riseIn 1s .2s ease forwards}
+.back{font-size:11px;font-weight:400;letter-spacing:0.16em;color:rgba(52,58,94,.75);text-transform:uppercase;text-decoration:none;transition:color .4s;padding-bottom:4px;border-bottom:1px solid transparent}
+.back:hover{color:rgba(52,58,94,.9);border-bottom-color:rgba(52,58,94,.3)}
+.page-logo{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:24px;letter-spacing:.15em;color:transparent;background:linear-gradient(135deg,#8ab0ff,#c8d8ff,#fff,#d4af6e);-webkit-background-clip:text;background-clip:text}
+
+.page-title{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(42px,8vw,72px);letter-spacing:.1em;color:transparent;background:linear-gradient(135deg,#8ab0ff 0%,#c8d8ff 30%,#fff 50%,#d4af6e 70%,#c8d8ff 100%);-webkit-background-clip:text;background-clip:text;text-align:center;margin-bottom:16px;opacity:0;animation:riseIn 1.2s .4s ease forwards}
+.page-subtitle{text-align:center;font-size:12px;font-weight:400;letter-spacing:0.16em;color:rgba(52,58,94,.75);text-transform:uppercase;margin-bottom:64px;opacity:0;animation:riseIn 1s .7s ease forwards}
+
+.divider{display:flex;align-items:center;gap:16px;justify-content:center;margin:48px 0}
+.div-dot{width:3px;height:3px;border-radius:50%;background:rgba(52,58,94,.3)}
+.div-dot.big{width:5px;height:5px;background:rgba(52,58,94,.6);box-shadow:0 0 8px rgba(52,58,94,.3)}
+.div-line{width:60px;height:1px;background:linear-gradient(to right,transparent,rgba(52,58,94,.2),transparent)}
+
+.section{opacity:0;animation:riseIn 1s ease forwards;margin-bottom:56px}
+.section-title{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(24px,4vw,32px);letter-spacing:.08em;color:rgba(36,40,68,1);margin-bottom:24px;position:relative;padding-left:20px}
+.section-title::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:6px;height:6px;border-radius:50%;background:#8ab0ff;box-shadow:0 0 12px #8ab0ff}
+.section p{font-size:15px;font-weight:300;line-height:1.85;color:rgba(36,40,68,.9);margin-bottom:16px}
+.section p a{color:#3f4a9e;text-decoration:none;border-bottom:1px solid rgba(138,176,255,.35)}
+.section p a:hover{color:#3f4a9e}
+
+.hero-quote{text-align:center;padding:40px 20px;margin-bottom:24px;position:relative}
+.hero-quote::before,.hero-quote::after{content:'';position:absolute;left:50%;transform:translateX(-50%);width:80px;height:1px;background:linear-gradient(to right,transparent,rgba(212,175,110,.4),transparent)}
+.hero-quote::before{top:0}.hero-quote::after{bottom:0}
+.hero-text{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(22px,3.6vw,32px);line-height:1.4;color:transparent;background:linear-gradient(135deg,#8ab0ff,#c8d8ff,#fff,#d4af6e);-webkit-background-clip:text;background-clip:text;margin-bottom:18px}
+
+.phrases{display:grid;grid-template-columns:1fr;gap:16px;margin-top:20px}
+.phrase{background:rgba(52,58,94,.06);border:1px solid rgba(52,58,94,.14);border-radius:16px;padding:28px;transition:all .4s;position:relative;overflow:hidden;display:flex;gap:22px;align-items:flex-start}
+.phrase::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent);opacity:0;transition:opacity .4s}
+.phrase:hover{background:rgba(52,58,94,.10);border-color:rgba(52,58,94,.25);transform:translateY(-4px)}
+.phrase:hover::before{opacity:1}
+.phrase-icon{font-size:28px;flex-shrink:0;width:36px;text-align:center}
+.phrase-body{flex:1;min-width:0}
+.phrase-said{font-family:'Cormorant Garamond',serif;font-weight:400;font-style:italic;font-size:17px;line-height:1.5;color:rgba(36,40,68,.92);margin-bottom:12px}
+.reply-label{font-size:12px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:#3c6352;margin-bottom:6px}
+.reply-text{font-size:14px;font-weight:300;line-height:1.75;color:rgba(36,40,68,.9)}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;margin-top:20px}
+.card{background:rgba(52,58,94,.06);border:1px solid rgba(52,58,94,.14);border-radius:16px;padding:28px 24px;transition:all .4s;position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent);opacity:0;transition:opacity .4s}
+.card:hover{background:rgba(52,58,94,.10);border-color:rgba(52,58,94,.25);transform:translateY(-4px)}
+.card:hover::before{opacity:1}
+.card-icon{font-size:28px;margin-bottom:14px;display:block}
+.card-title{font-family:'Cormorant Garamond',serif;font-weight:400;font-size:18px;letter-spacing:.05em;color:rgba(36,40,68,.95);margin-bottom:10px}
+.card-text{font-size:14px;font-weight:300;line-height:1.75;color:rgba(36,40,68,.9)}
+
+.highlight{background:linear-gradient(135deg,rgba(138,176,255,.10),rgba(212,175,110,.07));border:1px solid rgba(138,176,255,.20);border-radius:20px;padding:36px 32px;margin-top:20px;position:relative;overflow:hidden}
+.highlight::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent)}
+.highlight p{font-size:15px;font-weight:300;line-height:1.85;color:rgba(36,40,68,.92);margin:0}
+.highlight em{font-style:normal;color:#7a5410}
+
+.warn{background:linear-gradient(135deg,rgba(178,60,46,.10),rgba(200,120,40,.05));border:1px solid rgba(178,60,46,.26);border-radius:20px;padding:32px 30px;margin-top:20px;position:relative;overflow:hidden}
+.warn::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(178,60,46,.4),transparent)}
+.warn p{font-size:15px;font-weight:300;line-height:1.85;color:rgba(96,44,32,.92);margin:0 0 12px}
+.warn p:last-child{margin-bottom:0}
+.warn em{font-style:normal;color:#9c2f22}
+
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
+.col{border-radius:16px;padding:24px;border:1px solid rgba(52,58,94,.14)}
+.col.bad{background:rgba(180,80,120,.06);border-color:rgba(180,80,120,.18)}
+.col.good{background:rgba(138,176,255,.06);border-color:rgba(138,176,255,.18)}
+.col-label{font-size:11px;font-weight:400;letter-spacing:0.16em;text-transform:uppercase;margin-bottom:14px}
+.col.bad .col-label{color:#242844}
+.col.good .col-label{color:#505b71}
+.col-text{font-family:'Montserrat',sans-serif;font-weight:400;font-style:normal;font-size:15px;line-height:1.75;color:rgba(36,40,68,.9)}
+.col-note{font-size:12px;font-weight:200;line-height:1.8;color:rgba(52,58,94,.85);margin-top:10px}
+@media (max-width:600px){.compare{grid-template-columns:1fr}}
+
+.question-card{background:linear-gradient(135deg,rgba(138,176,255,.08),rgba(212,175,110,.05));border:1px solid rgba(52,58,94,.15);border-radius:20px;padding:44px 36px;margin-top:24px;text-align:center;position:relative;overflow:hidden}
+.question-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(212,175,110,.5),transparent)}
+.question-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.3),transparent)}
+.question-label{font-size:11px;font-weight:400;letter-spacing:0.16em;text-transform:uppercase;color:rgba(52,58,94,.85);margin-bottom:18px}
+.question-main{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(22px,3.4vw,30px);color:transparent;background:linear-gradient(135deg,#8ab0ff,#c8d8ff,#fff,#d4af6e);-webkit-background-clip:text;background-clip:text;line-height:1.3}
+
+.final-quote{text-align:center;padding:50px 20px;margin-top:20px;position:relative}
+.final-quote::before,.final-quote::after{content:'';position:absolute;left:50%;transform:translateX(-50%);width:120px;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent)}
+.final-quote::before{top:0}.final-quote::after{bottom:0}
+.final-text{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(18px,2.6vw,24px);line-height:1.6;color:rgba(52,58,94,.88);max-width:620px;margin:0 auto}
+.final-text strong{font-weight:400;color:#7a5410}
+
+@keyframes riseIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.shoot{position:fixed;width:2px;height:2px;background:white;border-radius:50%;z-index:5;pointer-events:none}
+.shoot::after{content:'';position:absolute;top:50%;right:2px;transform:translateY(-50%);width:120px;height:1px;background:linear-gradient(to left,white,transparent)}
+.nav-card.read::after{content:'✓';position:absolute;top:12px;right:12px;width:22px;height:22px;border-radius:50%;background:rgba(212,175,110,.9);color:#080b1a;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;z-index:6;box-shadow:0 0 10px rgba(212,175,110,.5)}
+.read-toggle{display:block;margin:48px auto 0;padding:14px 32px;background:rgba(52,58,94,.06);border:1px solid rgba(52,58,94,.25);border-radius:100px;color:rgba(52,58,94,.8);font-family:'Montserrat',sans-serif;font-size:12px;font-weight:400;letter-spacing:0.14em;text-transform:uppercase;cursor:pointer;transition:all .3s;position:relative;z-index:10}.read-toggle:hover{background:rgba(212,175,110,.1);border-color:rgba(212,175,110,.4);color:rgba(36,40,68,.95)}.read-toggle.active{background:rgba(212,175,110,.18);border-color:rgba(212,175,110,.6);color:#7a5410}
+
+/* sl-light-v1 — світла тема (dark→light) */
+html{color:rgba(52,58,94,.9)!important}
+.page-title,.hero-text,.question-main,.page-logo{background:linear-gradient(135deg,#5261c2,#7a5fbe,#313868,#a9772e,#5f63bd)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
+.section-title{color:#242844!important}
+.section-title::before,.div-dot.big{background:#5261c2!important;box-shadow:0 0 12px rgba(82,97,194,.4)!important}
+.section p a{color:#5a3f9e!important;border-bottom-color:rgba(122,95,190,.45)!important}
+.section p a:hover{color:#3f4a9e!important}
+.highlight em,.final-text strong{color:#7a5410!important}
+.warn em{font-style:normal;color:#9c2f22!important}
+.warn p{color:rgba(96,44,32,.92)!important}
+.card,.phrase{background:rgba(52,58,94,.05)!important;border-color:rgba(52,58,94,.14)!important}
+.card:hover,.phrase:hover{background:rgba(52,58,94,.09)!important;border-color:rgba(52,58,94,.25)!important}
+.card-title{color:#242844!important}.card-text{color:rgba(36,40,68,.9)!important}
+.phrase-icon{color:#7a5410!important}
+.phrase-said{color:#242844!important}
+.reply-text{color:rgba(36,40,68,.92)!important}
+.reply-label{color:#146239!important}
+.highlight{background:linear-gradient(135deg,rgba(82,97,194,.08),rgba(148,103,23,.07))!important;border-color:rgba(52,58,94,.16)!important}
+.highlight p{color:rgba(36,40,68,.9)!important}
+.warn{background:linear-gradient(135deg,rgba(178,60,46,.10),rgba(200,120,40,.05))!important;border-color:rgba(178,60,46,.26)!important}
+.question-card{background:linear-gradient(135deg,rgba(82,97,194,.08),rgba(148,103,23,.06))!important;border-color:rgba(52,58,94,.15)!important}
+.col-label{color:#242844!important}
+.col.bad .col-label{color:#9c2f22!important}
+.col.good .col-label{color:#146239!important}
+.col.good{background:rgba(31,122,77,.07)!important;border-color:rgba(31,122,77,.22)!important}
+.col.bad{background:rgba(178,60,46,.06)!important;border-color:rgba(178,60,46,.20)!important}
+.col-text{color:rgba(36,40,68,.9)!important}
+.col-note{color:rgba(52,58,94,.8)!important}
+.final-text{color:rgba(52,58,94,.9)!important}
+.nebula::before{background:radial-gradient(ellipse,rgba(150,140,220,.16) 0%,rgba(120,150,230,.09) 35%,transparent 70%)!important}
+.nebula::after{background:radial-gradient(ellipse,rgba(220,150,180,.10) 0%,transparent 60%)!important}
+.shoot{background:#7a5fbe!important}
+.shoot::after{background:linear-gradient(to left,#7a5fbe,transparent)!important}
+.read-toggle{color:#4a4f78!important;border-color:rgba(52,58,94,.25)!important}
+.read-toggle:hover{background:rgba(148,103,23,.10)!important;border-color:rgba(148,103,23,.4)!important;color:#2c2c2c!important}
+.read-toggle.active{background:rgba(148,103,23,.16)!important;border-color:rgba(148,103,23,.55)!important;color:#7a5410!important}
+.soft{background:linear-gradient(135deg,rgba(110,200,160,.08),rgba(138,176,255,.05));border:1px solid rgba(110,200,160,.22);border-radius:20px;padding:32px 30px;margin-top:20px;position:relative;overflow:hidden}
+.soft p{font-size:15px;font-weight:300;line-height:1.85;color:#146239;margin:0}
+.soft em{font-style:normal;color:#146239}
+.quote-block{padding:28px 28px;border-left:2px solid rgba(148,103,23,.45);margin:24px 0;background:rgba(212,175,110,.08);border-radius:0 16px 16px 0}
+.quote-block p{font-family:'Cormorant Garamond',serif;font-weight:400;font-style:italic;font-size:18px;line-height:1.6;color:rgba(36,40,68,.94);margin-bottom:10px}
+.qa{font-size:11px;font-weight:400;letter-spacing:0.14em;text-transform:uppercase;color:#7a5410}
+.key-tag{display:inline-block;font-size:9.5px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:#7a5410;background:rgba(212,175,110,.14);border:1px solid rgba(212,175,110,.4);border-radius:100px;padding:3px 10px;margin-left:10px;vertical-align:middle}
+.rule-num{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:15px;color:rgba(52,58,94,.5);margin-right:8px}
+.safin-note{font-size:12.5px;font-weight:300;font-style:italic;color:rgba(52,58,94,.68);margin-top:8px}
+.hero-author{font-size:11px;font-weight:400;letter-spacing:0.18em;text-transform:uppercase;color:rgba(52,58,94,.85);margin-top:18px}
+.reply{margin-top:14px;padding-top:14px;border-top:1px solid rgba(31,122,77,.32)}
+.reply-label{font-family:'Montserrat',sans-serif;font-size:12px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:#146239;margin-bottom:10px}
+.reply-text{font-family:'Montserrat',sans-serif;font-style:normal;font-size:15px;font-weight:400;line-height:1.75;color:rgba(36,40,68,.92)}
+.num-list{display:grid;gap:10px;margin-top:20px}
+.num-row{display:flex;gap:14px;align-items:flex-start;background:rgba(52,58,94,.05);border:1px solid rgba(52,58,94,.13);border-radius:14px;padding:16px 18px}
+.num-badge{flex-shrink:0;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:13px;color:#7a5410;background:rgba(212,175,110,.16);border:1px solid rgba(212,175,110,.45)}
+.num-text{font-size:14.5px;font-weight:300;line-height:1.75;color:rgba(36,40,68,.9)}
+.page-subtitle{text-wrap:balance}
+</style></head>
+<body>
+<canvas id="stars"></canvas>
+<div class="nebula"></div>
+
+<div class="content">
+  <div class="header">
+    <a class="back" href="index.html">Home</a>
+    <span class="page-logo">Starlight</span>
+  </div>
+
+  <h1 class="page-title">Машина цілей</h1>
+  <p class="page-subtitle">Сім шестерень, що ведуть від мрії до результату: цілі, план, аудит і невдачі</p>
+
+  <!-- Hero -->
+  <div class="section" style="animation-delay:.9s">
+    <div class="hero-quote">
+      <div class="hero-text">Успіх може прийти й без плану, але план підвищує шанси та дарує спокій: зроблено все, що було в твоїх силах. Ось машина з семи шестерень, яка веде від мрії до результату.</div>
+      <div class="hero-author">Стів Пітерс · «Парадокс шимпанзе»</div>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Машина з семи шестерень -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Машина з семи шестерень</h2>
+    <p>«Машина виконання мрії» — структурований спосіб підвищити шанси втілити конкретну мрію. Вона має сім шестерень, кожна веде до наступної. Це подорож удвох: ти (Людина, розважлива частина розуму) і твій Шимпанзе (емоційна). Врахуй його запити: гарантії безпеки й нагороду. Коли він не заважає, успіх імовірніший.</p>
+    <p>Шестерні такі: мрія й ціль, камені в основі, детектор відданості, план, змащування коліс, аудит, результат.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Шестерня 1: мрія й ціль -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Шестерня 1: мрія й ціль</h2>
+    <p>Не йди далі, доки не зрозумієш різницю. <strong>Мрія</strong> — те, чого тобі хочеться, але що ти не контролюєш повністю: виконання не гарантоване. <strong>Цілі</strong> — те, що ти можеш поставити й досягти: вони підвищують шанси мрії.</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">1</div><div class="num-text"><strong>Мрія:</strong> щоб кохана людина покохала й тебе. <strong>Цілі:</strong> з'ясувати, що її тішить, і робити це; спитати, що засмучує, і уникати; казати, що в ній цінуєш; поважати її простір.</div></div>
+      <div class="num-row"><div class="num-badge">2</div><div class="num-text"><strong>Мрія:</strong> виграти гонку. <strong>Цілі:</strong> регулярні тренування, правильне харчування, правильний настрій.</div></div>
+      <div class="num-row"><div class="num-badge">3</div><div class="num-text"><strong>Мрія:</strong> отримати роботу після співбесіди (усе залежить і від інших кандидатів). <strong>Цілі:</strong> підготуватися, дізнатися про роботу якнайбільше, потренуватися.</div></div>
+    </div>
+    <div class="highlight"><p><strong>Цілі мають бути реалістичними й досяжними.</strong></p></div>
+    <p>Чому це важливо? Коли мозок бачить, що ситуація не під контролем, слово бере Шимпанзе: тривога, відчуття загрози. Коли контроль є, він віддає владу Людині: приходять спокій і здатність планувати. Тож не роби з мрії ціль, бо збудиш Шимпанзе. Мрія — це можливість, що може й не здійснитися, наче кидок кубиків: зрозумієш, що це жереб, — приймеш результат з усмішкою.</p>
+    <p><strong>Цілься в зірки, а не в Місяць.</strong> Місяць — земні цілі, досяжні зусиллями; зірки — цілі, яких можна досягти, якщо дуже постаратися. Зірки надихають і Шимпанзе, і Людину, а не досягнеш їх — досягнеш Місяця.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Шестерні 2–4: основа й план -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Шестерні 2–4: основа й план</h2>
+    <p><strong>Камені в основі</strong> — складники, над якими працюєш заради мрії. Для гонки це швидкість, вага й відстань за тиждень. Кожен камінь — вимірна ціль. Поділи їх на <strong>цілі досягнення</strong> (працюєш над ними цілеспрямовано) і <strong>цілі підтримання</strong> (показники влаштовують, лише стеж). Обери одну-дві цілі досягнення на період, а досягнуту переводь у підтримання.</p>
+    <div class="highlight"><p><strong>Не розпорошуйся: чим менше завдань водночас, тим імовірніший успіх.</strong></p></div>
+    <p><strong>Детектор відданості</strong> (список запитань про те, що потрібно для справи й як долати труднощі) тут стає контрольним списком. Запиши необхідні, істотні й бажані вимоги, бар'єри, перешкоди й пастки та плани їх подолання, зокрема проти виправдань, якими Шимпанзе зупинятиме рух.</p>
+    <p><strong>План.</strong> Авраам Лінкольн казав: маючи 8 годин, щоб зрубати дерево, 6 із них витрать на гостріння сокири. Чим більше часу на підготовку плану, тим вищий шанс. Розбий план на стадії з вимірними цілями й термінами та мисли реалістично, бо інакше розчарування неминуче. Для першого етапу обери дві цілі досягнення.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Шестерня 5: змащуй колеса -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Шестерня 5: змащуй колеса</h2>
+    <p>Підтримуй рух: роби те, що тішить, надихає й живить відданість меті. Мрія — вершина гори, тож розбий підйом на реалістичні етапи з таборами для відпочинку й рухайся від табору до табору, тобто від стадії до стадії. У таборі святкуй і нагороджуй себе.</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">Повісь на стіну графік прогресу: Шимпанзе любить перемагати й наочність. Записка чи плакат-нагадування не дадуть йому взяти тебе в заручники.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">У таборі озирнись на пройдений шлях, а на вершину не дивись: це знеохочує. Піднімайся з однодумцем.</div></div>
+    </div>
+    <p>Уяви безлад у домі. Шимпанзе бачить непідйомну гору, «завмирає» й вигадує: «Це понад мої сили». А Людина називає перший табір: «Розберімо лише гардероб». Шимпанзе радо погоджується: швидко, результат видно, а він любить негайні нагороди. Радій, що справу зрушено, і намічай наступний табір.</p>
+    <p>З навчанням так само. Замість «Сьогодні вчитимусь три години» скажи: «Вчитимусь 45 хвилин і зроблю паузу». Майже кожен Шимпанзе погодиться, а якщо це забагато, візьми 30. Не намагайся обійняти неосяжне.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Шестерня 6: аудит -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Шестерня 6: аудит</h2>
+    <p><strong>Аудит</strong> — стеження за прогресом і перевірка напрямку: ти бачиш, що працює, а що ні, і змінюєш неробоче. Роби це чесно, а краще з другом, який скаже правду, навіть неприємну. Аудит — не докір, а підказка, що пора щось змінити, і головне в ньому — гнучкість щодо первісного плану.</p>
+    <p><strong>Успішне мислення гнучке.</strong> Людина питає спершу про себе («Що з того, що я роблю, створює проблему?»), потім про обставини («Що можу змінити?»), потім про інших («Як вони причетні?»). Шимпанзе мислить навпаки: звалює все на інших і обставини, а потім переписує минуле, щоб виглядати в доброму світлі. Це називають «егоїстичною атрибуцією».</p>
+    <p>Приклад: невтішний результат екзамену. Шимпанзе винить інших (поганий учитель, учні заважали), потім обставини (цього року складніше, переїзд за місяць до екзамену) і нарешті знімає провину із себе («далеко ходити до школи, втома»). Людина починає з себе: «Це моя вина: я був неорганізований і недисциплінований». Хто бачить власні помилки, той учиться. А коли результат несподівано добрий, Шимпанзе перевертає порядок: спершу «це я», і на цьому зупиняється.</p>
+    <p>У Шимпанзе дві мірки: коли хтось провалює іспит, він одразу звинувачує того, а власну невдачу списує на поважну причину. Це завчений <strong>Гремлін</strong> (шкідливе переконання в Комп'ютері, твоїй пам'яті): знайди його, видали й заміни <strong>Автопілотом</strong> (корисною звичкою), що не упереджений ні до тебе, ні до інших.</p>
+    <p><strong>Увімкни світло й проведи праведний суд.</strong> Сядь із аркушем, уяви, що ти в суді, і запиши свідчення за й проти своєї поведінки: не відчуття й «може бути», а ФАКТИ. Суд може знайти твою провину, а це потребує змін!</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Шестерня 7: результат -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Шестерня 7: результат</h2>
+    <p>Дорогою до мрії щось іде гладко, щось ні, тож плануй різні результати: успіх, частковий успіх і невдачу.</p>
+    <p>Успіх теж має три пастки:</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">1</div><div class="num-text"><strong>Почивати на лаврах.</strong> Шимпанзе швидко забуває, що довелося робити, тож переможці перестають робити те, що привело до успіху.</div></div>
+      <div class="num-row"><div class="num-badge">2</div><div class="num-text"><strong>Страх не повторити.</strong> Не віддавайся йому й не дозволяй Шимпанзе порівнювати минулі досягнення з майбутніми: в кожній ситуації роби найкраще, а результат буде яким буде.</div></div>
+      <div class="num-row"><div class="num-badge">3</div><div class="num-text"><strong>Спад.</strong> Після довгих зусиль напруга спадає, зникають зосередженість і ритм. Це нормально, і відпочинок поверне тебе в звичний стан. Тож заздалегідь сплануй святкування, нову ціль чи нагороду.</div></div>
+    </div>
+    <p><strong>Частковий успіх.</strong> Шимпанзе мислить чорно-білим, Людина бачить усі відтінки. Якщо успіх неповний, але є позитив, привітай себе з частковим досягненням, хоч яке мале.</p>
+    <p><strong>Невдача</strong> — виклик і нагода вдосконалитися. Шимпанзе бачить катастрофу й доказ своєї нікчемності, думає, що всі знають і репутацію не відновити. Людина бачить «точку на кривій навчання». Усе в житті важливе рівно настільки, наскільки ми в цьому переконані. Багато хто в юності провалював іспит із водіння, і це було нищівно, а старші сміються над тією спробою: вона не мала стосунку до самооцінки.</p>
+    <p>Шимпанзе проходить крізь невдачу, як крізь втрату: так він справляється з тим, що викликає дуже сильні емоції й важко приймається. Боротися з цим марно, краще працювати. Стадії такі:</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">1</div><div class="num-text"><strong>Заперечення</strong> — неприйняття, що це сталося.</div></div>
+      <div class="num-row"><div class="num-badge">2</div><div class="num-text"><strong>Туга</strong> — гаряче бажання, щоб цього не було.</div></div>
+      <div class="num-row"><div class="num-badge">3</div><div class="num-text"><strong>Торг</strong> — спроба змінити результат: «якби тільки…».</div></div>
+      <div class="num-row"><div class="num-badge">4</div><div class="num-text"><strong>Гнів</strong> — розчарування й осуд.</div></div>
+      <div class="num-row"><div class="num-badge">5</div><div class="num-text"><strong>Дезорганізація</strong> — істину прийнято, з'являються пригніченість і порожнеча.</div></div>
+      <div class="num-row"><div class="num-badge">6</div><div class="num-text"><strong>Реорганізація</strong> — звикаєш до того, що сталося, і будуєш плани.</div></div>
+    </div>
+    <p>Розрив стосунків проходить ті самі стадії. Дай Шимпанзе пройти їх, інакше застрягнеш у горюванні. Це нормально, а з часом невдача вляжеться в перспективу.</p>
+    <div class="soft"><p><strong>Практика.</strong> Визнач мрію й знайди час, щоб скласти за цією машиною план, найкраще з другом. Проходь шестерні по черзі, виконуючи їхні завдання, і регулярно нагадуй собі про мрію.</p></div>
+    <div class="final-quote">
+      <div class="final-text">Мрія поза твоїм контролем, а цілі в твоїх руках: рухайся від табору до табору й радій кожному кроку.</div>
+    </div>
+  </div>
+
+</div>
+<script>
+const canvas=document.getElementById('stars'),ctx=canvas.getContext('2d');
+let W,H,stars=[],mx=0,my=0;
+function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight}
+resize();window.addEventListener('resize',()=>{resize();build()});
+function rand(a,b){return a+Math.random()*(b-a)}
+function build(){stars=[];const N=Math.floor(W*H/1800);for(let i=0;i<N;i++)stars.push({x:rand(0,W),y:rand(0,H),r:rand(.2,1.6),ts:rand(.004,.018),to:rand(0,Math.PI*2),b:rand(.3,1),col:Math.random()<.15?'#b9b7d6':Math.random()<.1?'#d7c9a4':'#b4bdd8',px:rand(.01,.06)})}
+build();
+document.addEventListener('mousemove',e=>{mx=(e.clientX/W-.5)*2;my=(e.clientY/H-.5)*2});
+let t=0;
+function draw(){ctx.clearRect(0,0,W,H);t+=.016;stars.forEach(s=>{const tw=.5+.5*Math.sin(t*s.ts*60+s.to),a=s.b*(.3+.7*tw),px=s.x+mx*s.px*W*.02,py=s.y+my*s.px*H*.02;ctx.beginPath();ctx.arc(px,py,s.r,0,Math.PI*2);ctx.fillStyle=s.col;ctx.globalAlpha=a;ctx.fill();ctx.globalAlpha=1});requestAnimationFrame(draw)}draw();
+function shootStar(){const el=document.createElement('div');el.className='shoot';const sx=rand(W*.1,W*.9),sy=rand(H*.05,H*.4),ang=rand(15,45),dist=rand(200,400),dur=rand(600,1000);el.style.cssText='left:'+sx+'px;top:'+sy+'px;';document.body.appendChild(el);const rad=ang*Math.PI/180;el.animate([{transform:'translate(0,0)',opacity:1},{transform:'translate('+dist*Math.cos(rad)+'px,'+dist*Math.sin(rad)+'px)',opacity:0}],{duration:dur,easing:'ease-in',fill:'forwards'}).onfinish=()=>el.remove()}
+function sched(){shootStar();setTimeout(sched,rand(4000,12000))}setTimeout(sched,3000);
+</script>
+<script>/*sl-readv2*/(function(){try{if(!localStorage.getItem("sl-migrated-v2")){var rm=[];for(var i=0;i<localStorage.length;i++){var sk=localStorage.key(i);if(sk&&sk.indexOf("sl-read-")===0)rm.push(sk);}rm.forEach(function(sk){localStorage.removeItem(sk)});localStorage.setItem("sl-migrated-v2","1");}document.querySelectorAll("a.nav-card").forEach(function(c){var h=c.getAttribute("href");if(h&&localStorage.getItem("sl-read-"+h))c.classList.add("read");});var k=location.pathname.split("/").pop();if(k&&k!=="index.html"&&k!==""){var content=document.querySelector(".content");if(content){var key="sl-read-"+k;var btn=document.createElement("button");btn.className="read-toggle";var update=function(){var isRead=!!localStorage.getItem(key);btn.textContent=isRead?"✓ Прочитано":"Позначити прочитаним";btn.classList.toggle("active",isRead);};btn.onclick=function(){if(localStorage.getItem(key))localStorage.removeItem(key);else localStorage.setItem(key,Date.now());update();};update();content.appendChild(btn);}}}catch(e){}})();</script>
+<script src="nav-drawer.js" defer></script>
+<script src="lang.js" defer></script>
+</body>
+</html>
