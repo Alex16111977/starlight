@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<script src="theme.js" data-native="light"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Starlight — За Дарвіном: Коли пам'ять згасає</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Montserrat:wght@100;200;300;400&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{width:100%;min-height:100%;background:#edecf3;font-family:'Montserrat',sans-serif;color:rgba(52,58,94,.85);scroll-behavior:smooth}
+body{min-height:100vh;position:relative;overflow-x:hidden}
+canvas{position:fixed;inset:0;z-index:0}
+.nebula{position:fixed;inset:0;z-index:1;pointer-events:none}
+.nebula::before{content:'';position:absolute;width:70vw;height:70vw;top:50%;left:50%;transform:translate(-50%,-50%);background:radial-gradient(ellipse,rgba(120,160,200,.20) 0%,rgba(80,120,180,.12) 35%,transparent 70%);border-radius:50%;animation:breath 8s ease-in-out infinite alternate}
+.nebula::after{content:'';position:absolute;width:40vw;height:60vw;top:30%;left:60%;transform:translate(-50%,-50%);background:radial-gradient(ellipse,rgba(212,175,110,.16) 0%,transparent 60%);border-radius:50%;animation:breath 11s ease-in-out infinite alternate-reverse}
+@keyframes breath{from{transform:translate(-50%,-50%) scale(1)}to{transform:translate(-50%,-50%) scale(1.15)}}
+
+.content{position:relative;z-index:10;max-width:860px;margin:0 auto;padding:60px 32px 100px}
+.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:72px;opacity:0;animation:riseIn 1s .2s ease forwards}
+.back{font-size:11px;font-weight:400;letter-spacing:0.16em;color:rgba(52,58,94,.75);text-transform:uppercase;text-decoration:none;transition:color .4s;padding-bottom:4px;border-bottom:1px solid transparent}
+.back:hover{color:rgba(52,58,94,.9);border-bottom-color:rgba(52,58,94,.3)}
+.page-logo{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:24px;letter-spacing:.15em;color:transparent;background:linear-gradient(135deg,#8ab0ff,#c8d8ff,#fff,#d4af6e);-webkit-background-clip:text;background-clip:text}
+
+.page-title{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(42px,8vw,72px);letter-spacing:.1em;color:transparent;background:linear-gradient(135deg,#8ab0ff 0%,#c8d8ff 30%,#fff 50%,#d4af6e 70%,#c8d8ff 100%);-webkit-background-clip:text;background-clip:text;text-align:center;margin-bottom:16px;opacity:0;animation:riseIn 1.2s .4s ease forwards}
+.page-subtitle{text-align:center;font-size:12px;font-weight:400;letter-spacing:0.16em;color:rgba(52,58,94,.75);text-transform:uppercase;margin-bottom:64px;opacity:0;animation:riseIn 1s .7s ease forwards}
+
+.divider{display:flex;align-items:center;gap:16px;justify-content:center;margin:48px 0}
+.div-dot{width:3px;height:3px;border-radius:50%;background:rgba(52,58,94,.3)}
+.div-dot.big{width:5px;height:5px;background:rgba(52,58,94,.6);box-shadow:0 0 8px rgba(52,58,94,.3)}
+.div-line{width:60px;height:1px;background:linear-gradient(to right,transparent,rgba(52,58,94,.2),transparent)}
+
+.section{opacity:0;animation:riseIn 1s ease forwards;margin-bottom:56px}
+.section-title{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(24px,4vw,32px);letter-spacing:.08em;color:rgba(36,40,68,1);margin-bottom:24px;position:relative;padding-left:20px}
+.section-title::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:6px;height:6px;border-radius:50%;background:#8ab0ff;box-shadow:0 0 12px #8ab0ff}
+.section p{font-size:15px;font-weight:300;line-height:1.85;color:rgba(36,40,68,.9);margin-bottom:16px}
+.section p a{color:#3f4a9e;text-decoration:none;border-bottom:1px solid rgba(138,176,255,.35)}
+.section p a:hover{color:#3f4a9e}
+
+.hero-quote{text-align:center;padding:40px 20px;margin-bottom:24px;position:relative}
+.hero-quote::before,.hero-quote::after{content:'';position:absolute;left:50%;transform:translateX(-50%);width:80px;height:1px;background:linear-gradient(to right,transparent,rgba(212,175,110,.4),transparent)}
+.hero-quote::before{top:0}.hero-quote::after{bottom:0}
+.hero-text{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(22px,3.6vw,32px);line-height:1.4;color:transparent;background:linear-gradient(135deg,#8ab0ff,#c8d8ff,#fff,#d4af6e);-webkit-background-clip:text;background-clip:text;margin-bottom:18px}
+
+.phrases{display:grid;grid-template-columns:1fr;gap:16px;margin-top:20px}
+.phrase{background:rgba(52,58,94,.06);border:1px solid rgba(52,58,94,.14);border-radius:16px;padding:28px;transition:all .4s;position:relative;overflow:hidden;display:flex;gap:22px;align-items:flex-start}
+.phrase::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent);opacity:0;transition:opacity .4s}
+.phrase:hover{background:rgba(52,58,94,.10);border-color:rgba(52,58,94,.25);transform:translateY(-4px)}
+.phrase:hover::before{opacity:1}
+.phrase-icon{font-size:28px;flex-shrink:0;width:36px;text-align:center}
+.phrase-body{flex:1;min-width:0}
+.phrase-said{font-family:'Cormorant Garamond',serif;font-weight:400;font-style:italic;font-size:17px;line-height:1.5;color:rgba(36,40,68,.92);margin-bottom:12px}
+.reply-label{font-size:12px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:#3c6352;margin-bottom:6px}
+.reply-text{font-size:14px;font-weight:300;line-height:1.75;color:rgba(36,40,68,.9)}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;margin-top:20px}
+.card{background:rgba(52,58,94,.06);border:1px solid rgba(52,58,94,.14);border-radius:16px;padding:28px 24px;transition:all .4s;position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent);opacity:0;transition:opacity .4s}
+.card:hover{background:rgba(52,58,94,.10);border-color:rgba(52,58,94,.25);transform:translateY(-4px)}
+.card:hover::before{opacity:1}
+.card-icon{font-size:28px;margin-bottom:14px;display:block}
+.card-title{font-family:'Cormorant Garamond',serif;font-weight:400;font-size:18px;letter-spacing:.05em;color:rgba(36,40,68,.95);margin-bottom:10px}
+.card-text{font-size:14px;font-weight:300;line-height:1.75;color:rgba(36,40,68,.9)}
+
+.highlight{background:linear-gradient(135deg,rgba(138,176,255,.10),rgba(212,175,110,.07));border:1px solid rgba(138,176,255,.20);border-radius:20px;padding:36px 32px;margin-top:20px;position:relative;overflow:hidden}
+.highlight::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent)}
+.highlight p{font-size:15px;font-weight:300;line-height:1.85;color:rgba(36,40,68,.92);margin:0}
+.highlight em{font-style:normal;color:#7a5410}
+
+.warn{background:linear-gradient(135deg,rgba(178,60,46,.10),rgba(200,120,40,.05));border:1px solid rgba(178,60,46,.26);border-radius:20px;padding:32px 30px;margin-top:20px;position:relative;overflow:hidden}
+.warn::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(178,60,46,.4),transparent)}
+.warn p{font-size:15px;font-weight:300;line-height:1.85;color:rgba(96,44,32,.92);margin:0 0 12px}
+.warn p:last-child{margin-bottom:0}
+.warn em{font-style:normal;color:#9c2f22}
+
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
+.col{border-radius:16px;padding:24px;border:1px solid rgba(52,58,94,.14)}
+.col.bad{background:rgba(180,80,120,.06);border-color:rgba(180,80,120,.18)}
+.col.good{background:rgba(138,176,255,.06);border-color:rgba(138,176,255,.18)}
+.col-label{font-size:11px;font-weight:400;letter-spacing:0.16em;text-transform:uppercase;margin-bottom:14px}
+.col.bad .col-label{color:#242844}
+.col.good .col-label{color:#505b71}
+.col-text{font-family:'Montserrat',sans-serif;font-weight:400;font-style:normal;font-size:15px;line-height:1.75;color:rgba(36,40,68,.9)}
+.col-note{font-size:12px;font-weight:200;line-height:1.8;color:rgba(52,58,94,.85);margin-top:10px}
+@media (max-width:600px){.compare{grid-template-columns:1fr}}
+
+.question-card{background:linear-gradient(135deg,rgba(138,176,255,.08),rgba(212,175,110,.05));border:1px solid rgba(52,58,94,.15);border-radius:20px;padding:44px 36px;margin-top:24px;text-align:center;position:relative;overflow:hidden}
+.question-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(212,175,110,.5),transparent)}
+.question-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.3),transparent)}
+.question-label{font-size:11px;font-weight:400;letter-spacing:0.16em;text-transform:uppercase;color:rgba(52,58,94,.85);margin-bottom:18px}
+.question-main{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(22px,3.4vw,30px);color:transparent;background:linear-gradient(135deg,#8ab0ff,#c8d8ff,#fff,#d4af6e);-webkit-background-clip:text;background-clip:text;line-height:1.3}
+
+.final-quote{text-align:center;padding:50px 20px;margin-top:20px;position:relative}
+.final-quote::before,.final-quote::after{content:'';position:absolute;left:50%;transform:translateX(-50%);width:120px;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent)}
+.final-quote::before{top:0}.final-quote::after{bottom:0}
+.final-text{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(18px,2.6vw,24px);line-height:1.6;color:rgba(52,58,94,.88);max-width:620px;margin:0 auto}
+.final-text strong{font-weight:400;color:#7a5410}
+
+@keyframes riseIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.shoot{position:fixed;width:2px;height:2px;background:white;border-radius:50%;z-index:5;pointer-events:none}
+.shoot::after{content:'';position:absolute;top:50%;right:2px;transform:translateY(-50%);width:120px;height:1px;background:linear-gradient(to left,white,transparent)}
+.nav-card.read::after{content:'✓';position:absolute;top:12px;right:12px;width:22px;height:22px;border-radius:50%;background:rgba(212,175,110,.9);color:#080b1a;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;z-index:6;box-shadow:0 0 10px rgba(212,175,110,.5)}
+.read-toggle{display:block;margin:48px auto 0;padding:14px 32px;background:rgba(52,58,94,.06);border:1px solid rgba(52,58,94,.25);border-radius:100px;color:rgba(52,58,94,.8);font-family:'Montserrat',sans-serif;font-size:12px;font-weight:400;letter-spacing:0.14em;text-transform:uppercase;cursor:pointer;transition:all .3s;position:relative;z-index:10}.read-toggle:hover{background:rgba(212,175,110,.1);border-color:rgba(212,175,110,.4);color:rgba(36,40,68,.95)}.read-toggle.active{background:rgba(212,175,110,.18);border-color:rgba(212,175,110,.6);color:#7a5410}
+
+/* sl-light-v1 — світла тема (dark→light) */
+html{color:rgba(52,58,94,.9)!important}
+.page-title,.hero-text,.question-main,.page-logo{background:linear-gradient(135deg,#5261c2,#7a5fbe,#313868,#a9772e,#5f63bd)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
+.section-title{color:#242844!important}
+.section-title::before,.div-dot.big{background:#5261c2!important;box-shadow:0 0 12px rgba(82,97,194,.4)!important}
+.section p a{color:#5a3f9e!important;border-bottom-color:rgba(122,95,190,.45)!important}
+.section p a:hover{color:#3f4a9e!important}
+.highlight em,.final-text strong{color:#7a5410!important}
+.warn em{font-style:normal;color:#9c2f22!important}
+.warn p{color:rgba(96,44,32,.92)!important}
+.card,.phrase{background:rgba(52,58,94,.05)!important;border-color:rgba(52,58,94,.14)!important}
+.card:hover,.phrase:hover{background:rgba(52,58,94,.09)!important;border-color:rgba(52,58,94,.25)!important}
+.card-title{color:#242844!important}.card-text{color:rgba(36,40,68,.9)!important}
+.phrase-icon{color:#7a5410!important}
+.phrase-said{color:#242844!important}
+.reply-text{color:rgba(36,40,68,.92)!important}
+.reply-label{color:#146239!important}
+.highlight{background:linear-gradient(135deg,rgba(82,97,194,.08),rgba(148,103,23,.07))!important;border-color:rgba(52,58,94,.16)!important}
+.highlight p{color:rgba(36,40,68,.9)!important}
+.warn{background:linear-gradient(135deg,rgba(178,60,46,.10),rgba(200,120,40,.05))!important;border-color:rgba(178,60,46,.26)!important}
+.question-card{background:linear-gradient(135deg,rgba(82,97,194,.08),rgba(148,103,23,.06))!important;border-color:rgba(52,58,94,.15)!important}
+.col-label{color:#242844!important}
+.col.bad .col-label{color:#9c2f22!important}
+.col.good .col-label{color:#146239!important}
+.col.good{background:rgba(31,122,77,.07)!important;border-color:rgba(31,122,77,.22)!important}
+.col.bad{background:rgba(178,60,46,.06)!important;border-color:rgba(178,60,46,.20)!important}
+.col-text{color:rgba(36,40,68,.9)!important}
+.col-note{color:rgba(52,58,94,.8)!important}
+.final-text{color:rgba(52,58,94,.9)!important}
+.nebula::before{background:radial-gradient(ellipse,rgba(150,140,220,.16) 0%,rgba(120,150,230,.09) 35%,transparent 70%)!important}
+.nebula::after{background:radial-gradient(ellipse,rgba(220,150,180,.10) 0%,transparent 60%)!important}
+.shoot{background:#7a5fbe!important}
+.shoot::after{background:linear-gradient(to left,#7a5fbe,transparent)!important}
+.read-toggle{color:#4a4f78!important;border-color:rgba(52,58,94,.25)!important}
+.read-toggle:hover{background:rgba(148,103,23,.10)!important;border-color:rgba(148,103,23,.4)!important;color:#2c2c2c!important}
+.read-toggle.active{background:rgba(148,103,23,.16)!important;border-color:rgba(148,103,23,.55)!important;color:#7a5410!important}
+.soft{background:linear-gradient(135deg,rgba(110,200,160,.08),rgba(138,176,255,.05));border:1px solid rgba(110,200,160,.22);border-radius:20px;padding:32px 30px;margin-top:20px;position:relative;overflow:hidden}
+.soft p{font-size:15px;font-weight:300;line-height:1.85;color:#146239;margin:0}
+.soft em{font-style:normal;color:#146239}
+.quote-block{padding:28px 28px;border-left:2px solid rgba(148,103,23,.45);margin:24px 0;background:rgba(212,175,110,.08);border-radius:0 16px 16px 0}
+.quote-block p{font-family:'Cormorant Garamond',serif;font-weight:400;font-style:italic;font-size:18px;line-height:1.6;color:rgba(36,40,68,.94);margin-bottom:10px}
+.qa{font-size:11px;font-weight:400;letter-spacing:0.14em;text-transform:uppercase;color:#7a5410}
+.key-tag{display:inline-block;font-size:9.5px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:#7a5410;background:rgba(212,175,110,.14);border:1px solid rgba(212,175,110,.4);border-radius:100px;padding:3px 10px;margin-left:10px;vertical-align:middle}
+.rule-num{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:15px;color:rgba(52,58,94,.5);margin-right:8px}
+.safin-note{font-size:12.5px;font-weight:300;font-style:italic;color:rgba(52,58,94,.68);margin-top:8px}
+.hero-author{font-size:11px;font-weight:400;letter-spacing:0.18em;text-transform:uppercase;color:rgba(52,58,94,.85);margin-top:18px}
+.reply{margin-top:14px;padding-top:14px;border-top:1px solid rgba(31,122,77,.32)}
+.reply-label{font-family:'Montserrat',sans-serif;font-size:12px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:#146239;margin-bottom:10px}
+.reply-text{font-family:'Montserrat',sans-serif;font-style:normal;font-size:15px;font-weight:400;line-height:1.75;color:rgba(36,40,68,.92)}
+.num-list{display:grid;gap:10px;margin-top:20px}
+.num-row{display:flex;gap:14px;align-items:flex-start;background:rgba(52,58,94,.05);border:1px solid rgba(52,58,94,.13);border-radius:14px;padding:16px 18px}
+.num-badge{flex-shrink:0;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:13px;color:#7a5410;background:rgba(212,175,110,.16);border:1px solid rgba(212,175,110,.45)}
+.num-text{font-size:14.5px;font-weight:300;line-height:1.75;color:rgba(36,40,68,.9)}
+.page-subtitle{text-wrap:balance}
+</style></head>
+<body>
+<canvas id="stars"></canvas>
+<div class="nebula"></div>
+
+<div class="content">
+  <div class="header">
+    <a class="back" href="index.html">Home</a>
+    <span class="page-logo">Starlight</span>
+  </div>
+
+  <h1 class="page-title">Коли пам'ять згасає</h1>
+  <p class="page-subtitle">Історія Джейми, хвороба Альцгеймера й амілоїдна гіпотеза, що не знайшла ліків</p>
+
+  <!-- Hero -->
+  <div class="section" style="animation-delay:.9s">
+    <div class="hero-quote">
+      <div class="hero-text">Історія чоловіка, який повільно втрачає себе, і наука, що досі не знайшла, як зупинити хворобу Альцгеймера.</div>
+      <div class="hero-author">Джеремі Тейлор · «Здоров'я за Дарвіном»</div>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Джейми Грем -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Джейми Грем</h2>
+    <div class="quote-block"><p>«Три строки по двадцять, а що потім? Як еволюція вдихнула нове життя в дослідження деменції, що згасали»</p></div>
+    <p>Імпозантний 67-річний джентльмен зростом під два метри неуважно блукає просторим будинком у Вілтширі, час від часу присвистуючи від подиву, ніби не здатен збагнути, що з ним скоїлося, або сидить, обхопивши голову руками, як людина, що намагається змиритися з жахливою бідою.</p>
+    <p>До 2003 року він був затребуваним ІТ-експертом: їздив світом, без жодних нотаток виступав перед двома сотнями професіоналів, знаходив час бути чудовим чоловіком і батьком, майстром на всі руки, душею компанії та прекрасним гітаристом із сильним голосом і нескінченним репертуаром (Білл Гейлі, брати Еверлі, Елвіс Преслі, Джонні Кеш), який пам'ятав напам'ять.</p>
+    <p>З дружиною Вікі вони знайомі з чотирнадцяти років. На весіллі друзів, коли обоє були студентами, він заспівав, і Вікі згадує: «Мене вразив його голос! Потім було багато жартів і сміху, і я зрозуміла, що закохалася в нього по вуха!» Він був утіленням життєрадісності й завжди підтримував її. У сімейній відпустці в США, коли вони їхали пустелею в старій орендованій машині, він так барвисто описав індіанців у засідці, що діти ледь не випали від страху, а потім усі сміялися: «Він умів створити дух пригод!»</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Перші ознаки й переїзд -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Перші ознаки й переїзд</h2>
+    <p>Перші ознаки з'явилися під час презентації: слова на слайді раптом злилися в пляму, і він зупинився посеред фрази, забувши, що казати далі. Він почав приходити на зустрічі не в ті дні, повертався додому напруженим і втомленим, прискіпувався до дрібниць, міг спалахнути з будь-якого приводу. У сараї лаяв сам себе, бо не міг упоратися з простою роботою: забити скобу в стовп чи причепити причіп стало даватися «з величезним зусиллям». Водіння стало непередбачуваним і небезпечним: він міг почати поворот перед зустрічною машиною, не дотримувався правил на кільцевих перехрестях; просторова орієнтація різко погіршувалася, і Вікі нервувала на пасажирському сидінні.</p>
+    <p>2003 року, коли йому не було й шістдесяти, він утратив роботу в Лондоні, але вмовив роботодавця призначити його представником у США на три роки. Вони здали будинок і переїхали до Коннектикуту. Невдовзі Вікі виявила, що замість налагоджувати контакти чоловік цілими днями грає на комп'ютері в карткові ігри. Медик припустив стрес і призначив антидепресанти. Вікі інтуїтивно передчувала, що доведеться повернутися, і за тиждень повезла його до Нашвілла, його музичної Мекки: «Щось підказало мені, що треба скористатися моментом». Вона сфотографувала, як він грає на гітарі на сцені «Гранд Ол Опрі»; вони побували в студії, де записувався Елвіс, і Джейми постояв біля того самого мікрофона й посидів за його роялем.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Туман і вердикт -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Туман і вердикт</h2>
+    <p>У Великій Британії він ніби поринув у туман: грав на гітарі, але забував слова улюблених пісень. 2005 року ледь не посварився з обожнюваною донькою, бо підготовка до її весілля (раніше це принесло б йому величезне задоволення) виявилася надто великим стресом: він постійно лаяв «це прокляте весілля», і це було «зовсім на нього не схоже».</p>
+    <p>Першою все зрозуміла невістка Роз, фахівчиня з психічного здоров'я: вийшла з ним у двір і спитала, котра година. Він глянув на годинник, але нічого не зміг розібрати. У Лондоні сканування (ОФЕКТ) показало в мозку характерні амілоїдні бляшки.</p>
+    <p>Вердикт: хвороба Альцгеймера. Кілька тижнів він ніяк не реагував, потім упав у депресію: «Я помираю». А Вікі знала, що його мозок справді помирає.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Говорити відкрито -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Говорити відкрито</h2>
+    <p>Якийсь час Джейми пожвавішав і багато спілкувався. Вікі згадує: «Якщо він застрягав посеред фрази, то спокійно казав: „Бачите, у мене хвороба Альцгеймера“. Люди були приголомшені, що про це можна говорити так відкрито, і часто починали у відповідь виливати йому душу».</p>
+    <p>Вікі намагалася наповнити його життя: концерти, лижі. 2011 року він із групою друзів долучився до благодійної регати з веслування на Темзі на користь досліджень хвороби Альцгеймера. Він ще міг описати, що відчуває людина, яка занурюється в сутінки деменції:</p>
+    <div class="quote-block"><p>«Ти просто відчуваєш, що втрачаєш самого себе. У моїй голові щось відбувається, я це відчуваю й хотів би розповісти вам, але ви не зрозумієте. Вони називають це хворобою Альцгеймера… і це страшно.»</p></div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Світ, що звужується -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Світ, що звужується</h2>
+    <p>Після тієї регати стан швидко погіршувався, а світ безжально звужувався. Джейми не міг читати й користуватися ноутбуком. Колишній влучний стрілець, він позбувся рушниць (Вікі перевезла їх до сина й анулювала ліцензію), у нього забрали водійські права. Він вступив до клубу піших прогулянок для людей із легкою деменцією, але пішов: наполягав на власному маршруті, а керівник не справлявся з двометровим велетнем. Якийсь час їздив на велосипеді по газети, потім облишив (Вікі підозрює, що після того, як ледь не потрапив під вантажівку чи трактор). Перестав ходити з Вікі до супермаркету: складав продукти в чужі візки й губився між рядами. З тенісом покінчено: він промахувався й у люті жбурляв ракетку в тренера.</p>
+    <div class="quote-block"><p>«Якось він мене вдарив, звісно, не навмисно, але з його силою це було дуже боляче. Я розридалася й крикнула: „Це я, Вікі! Твоя дружина! Що ти робиш?“ Він обійняв мене за плечі й сказав: „Моя бідна Вікі!“» — Вікі</p></div>
+    <p>Він усе ще здатний співчувати засмученій людині, не розуміючи, що причина — він сам.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Проблиски -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Проблиски</h2>
+    <p>Іноді бувають проблиски, і Вікі бачить колишнього чоловіка («ніби місяць виглядає з-за хмар»). Нещодавно до них на обід прийшов давній друг Білл, якого вони не бачили три роки; він переніс інсульт і заново вчився ходити й говорити. Джейми блукав будинком, щось мукав і нікого не впізнавав, а потім на кухні подивився на друга й вигукнув: «Білле! Та це ж ти!» Вони обнялися, і Джейми навіть назвав його прізвище.</p>
+    <p>Чоловіки пошаркали садовою доріжкою, обійнявши одне одного за плечі, ніби в справжній дружній розмові: один заново вчився говорити, а другий був на межі повної втрати мови. Проблиск тривав усю прогулянку й після відходу гостей: Джейми вимовляв короткі фрази («Не бачив… багато років…»), і Вікі здалося, що настав прорив, «але потім сутінки знову повернулися».</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Масштаб біди й питання до еволюції -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Масштаб біди й питання до еволюції</h2>
+    <p>Статистика лякає не менше. Близько 35 мільйонів людей у світі страждають на хворобу Альцгеймера, а витрати на допомогу їм перевищують 600 мільярдів доларів на рік. Лише в США понад 5 мільйонів хворих, новий випадок виявляють кожні 68 секунд; лікування обходиться системі охорони здоров'я США приблизно в 200 мільйонів доларів, і стільки ж витрачається на приватні послуги. Зі зростанням тривалості життя на Заході загрожує катастрофа: без ефективної профілактики й лікування кількість пацієнтів до 2050 року втроїться, а після 50 років ризик деменції подвоюється кожні десять років.</p>
+    <div class="question-card">
+      <div class="question-label">Подумай</div>
+      <div class="question-main">Чи може допомогти еволюція?</div>
+    </div>
+    <p>На думку деяких еволюціоністів, еволюційний підхід тут навряд чи допоможе: початок хвороби зазвичай припадає на 65 років і пізніше, і навіть якщо існує набір генів, що схиляють до неї, природний добір не витіснить їх із популяції, бо наслідки проявляються після закінчення репродуктивного періоду.</p>
+    <p>Еволюція спирається на диференційований репродуктивний успіх: ген із руйнівним ефектом у старості може не впливати на репродуктивний успіх у молодості чи навіть поліпшувати його, тож такі «бомби уповільненої дії» не піддаються добору: вони діють поза межами його досяжності.</p>
+    <div class="highlight"><p><strong>Тому еволюція не захищає нас від «розкладання мозку» (так хворобу назвав один відомий дослідник).</strong></p></div>
+    <p>Утім, цінність еволюційного підходу в медицині в тому, що він заохочує прискіпливе розслідування: чи не задіяні давні, набуті в ході еволюції механізми, які мимоволі додають свого внеску до патології; він змушує ставити в'їдливі запитання про будову, фізіологію й обмін речовин. Тривожить, що в останні роки дослідження хвороби Альцгеймера фактично стоять на місці й немає жодних справді ефективних ліків: усе наявне паліативне й лише тимчасово полегшує симптоми. Тому далі йтиметься про те, як дослідники (навмисно чи ні, застосовуючи еволюційний підхід) шукають нові шляхи розуміння хвороби. Але спершу про те, як народилася панівна гіпотеза амілоїдного каскаду і наскільки успішно вона працює.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Альцгеймер і Августа Детер -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Альцгеймер і Августа Детер</h2>
+    <p>Хворобу вперше описав 1901 року німецький медик і дослідник мозку Алоїс Альцгеймер, обстежуючи жінку на ім'я Августа Детер у франкфуртській клініці: прогресуюче порушення когнітивних функцій, галюцинації, параноя, часті марення й «шалені ревнощі до чоловіка». 1903 року Альцгеймер переїхав до Мюнхена, до Королівської клініки Еміля Крепеліна, який прославився тим, що допоміг поставити науку про психічні хвороби на міцний біологічний фундамент і першим описав симптомокомплекси маніакально-депресивного психозу (нині біполярний розлад) та раннього недоумства dementia praecox (нині шизофренія).</p>
+    <p>Після смерті Августи Детер 1906 року її мозок надіслали Альцгеймерові для гістології. Під мікроскопом він побачив дві дивні речі: скупчення фібрил, навіть у нормальних на вигляд нейронах, і «міліарні осередки», відкладення речовини у верхніх шарах кори. Тепер ми знаємо, що фібрили утворені аномальною гіперфосфорильованою формою тау-білка (він скріплює й стабілізує мікротрубочки, транспортні структури всередині нейронів уздовж аксонів), а бляшки — це відкладення нерозчинної форми бета-амілоїдного білка. Відтоді надмірно фосфорильований тау-білок і амілоїдні бляшки стали класичними ознаками, за якими розпізнають хворобу Альцгеймера.</p>
+    <p>Крепелін поспішив назвати нову форму деменції «хворобою Альцгеймера», і в цього поспіху є кілька можливих пояснень: одні кажуть, що він усіма способами намагався вирвати науку про психіку з рук психоаналітиків, інші — що причиною була конкуренція інших лабораторій, які також знаходили деменцію з аналогічною амілоїдною патологією. Кажуть, Альцгеймер зніяковів від раптової слави, але вже за рік упевнено вписав своє ім'я у висновок, зроблений після дослідження мозку Йоганна Файґля, 56-річного пацієнта клініки для душевнохворих (його туди помістили за те, що він постійно йшов із дому, не міг себе обслуговувати й був недієздатним). Цікаво: хоча Альцгеймер знайшов у мозку Файґля безліч бляшок, жодних нейрофібрилярних клубків, що впали в око в Августи Детер і стали другим основним діагностичним критерієм, там не було.</p>
+    <p>Першими вражаються енторинальна кора (проміжна частина між новою корою й гіпокампом) та сусідній гіпокамп, що бере участь у навчанні й пам'яті: там починається масова загибель нейронів. Потім хвороба поширюється на інші частини кори, бляшок стає більше, і вони крупніші, мозок зменшується в об'ємі, а його шлуночки (порожнини в центрі мозку, заповнені спинномозковою рідиною) розширюються.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Народження амілоїдної гіпотези -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Народження амілоїдної гіпотези</h2>
+    <p>Аж до 1980-х років клініцисти відрізняли альцгеймерівську сенільну деменцію від старечого маразму лише за класичними бляшками й клубками під час розтину (на це вказують Рудольф Танзі та Ларс Бертрам з Гарвардської медичної школи). Тобто за вісімдесят років не було прогресу в розумінні причин і перебігу хвороби, а пошук генетичної основи виявився марним.</p>
+    <p>1981 року Леонард Хестон (Університет Міннесоти) повідомив про високу частоту деменції в родичів 125 пацієнтів із підтвердженою розтином хворобою Альцгеймера, що вказувало на генетичний чинник. Він же показав, що в цих сім'ях часто трапляється синдром Дауна (трисомія 21-ї хромосоми), за якого хвороба Альцгеймера часто починається дуже рано, а мозок має характерну патологію. 1984 року Джордж Гленнер і Кейн Вонг ідентифікували пептид, названий бета-амілоїдним білком, і невдовзі на 21-й хромосомі знайшли ген білка-попередника бета-амілоїду (ген APP; його відкрили одразу кілька груп, зокрема групи Дмитра Гольдгабера й Танзі). Так народилася амілоїдна гіпотеза, що лишається панівною парадигмою.</p>
+    <p>Подальші дослідження виявили мутації APP, які схиляють до сімейної (генетично зумовленої) форми хвороби з раннім початком, а невдовзі й мутації в двох інших генах, що кодують пресеніліни 1 і 2. Якщо фермент альфа-секретаза розщеплює білок-попередник, виходять неамілоїдні розчинні продукти; але коли його розщеплює бета-секретаза, а потім гамма-секретаза, виходить нерозчинний бета-амілоїд. Пресеніліни — допоміжні компоненти кінцевого ферментного комплексу.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Рідкісна форма й панівна теорія -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Рідкісна форма й панівна теорія</h2>
+    <p>Але амілоїдна гіпотеза ґрунтується на сімейній формі з раннім початком (є мутація — отже, захворієш), а вона трапляється дуже рідко: менш як в 1 % усіх випадків. Найпоширеніша форма — з пізнім початком, спорадична: вона не успадковується, а виникає під дією якихось зовнішніх чинників.</p>
+    <p>Проте визнані експерти (Танзі, Деннис Селкоу з Гарварда, Джон Гарді з Університетського коледжу Лондона) доводили, що за всіх форм початкова подія й рушійна сила — накопичення нейротоксичного бета-амілоїду, а утворення клубків тау-білка вторинне й спричинене дисбалансом між виробленням і виведенням амілоїду. Отже, лікувати треба або приборкуючи вироблення амілоїду (впливаючи на ферменти, що його утворюють), або прискорюючи його виведення. Десять років гіпотеза диктувала напрям фармацевтичних досліджень: проведено понад двісті випробувань препаратів, витрачено мільярди доларів, але жодна спроба поки не увінчалася успіхом.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Макгіри: перелік невдач -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Макгіри: перелік невдач</h2>
+    <p>Патрік і Едіт Макгіри, десятиліттями разом і в родині, і в дослідженнях (обом за вісімдесят, працюють в Університеті Британської Колумбії), піддали цю кампанію, мабуть, найнищівнішій критиці. Вони перелічують невдачі:</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">Одним із перших препаратів стала вакцина проти бета-амілоїду AN1792 (фрагмент амілоїду з ад'ювантом, щоб імунітет виробляв власні антиамілоїдні антитіла). На мишах вона працювала, але випробування на людях із 2003 року довелося достроково зупинити: вона стала причиною смерті, інсультів чи енцефаліту в 6 % пацієнтів, а спостереження за рештою 80 не показало, що вона зупинила прогресування чи очистила нейрони від тау-білка.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">Novartis розробила препарат авагацестат, націлений на гамма-секретазу, і він не спрацював.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">Далі були широкомасштабні випробування з тисячами пацієнтів двох препаратів проти бета-амілоїду, бапінейзумабу й соланезумабу: були дані про зменшення тау й фосфорильованого тау, але загалом обидва виявилися неефективними щодо виведення амілоїду й поліпшення когнітивних функцій.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">Міжнародне випробування інгібітора гамма-секретази семагасестату зупинили достроково: ті, хто його отримував, почувалися гірше, ніж на плацебо, а в деяких були побічні ефекти (рак шкіри, інфекції).</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">Потім увага перемкнулася на інгібітори бета-секретази BACE1, але перші результати розчарували.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">Препарати, що перешкоджають злипанню амілоїду у фібрили (трамипросат), і нейтралізатор амілоїду сцило-інозитол теж не виправдали сподівань (останній у великих дозах убивав пацієнтів, а в малих не давав ефекту).</div></div>
+    </div>
+    <p>Попри це фармацевтична промисловість готується до випробувань нового покоління інгібіторів і антагоністів і до нових мільярдних витрат, не бажаючи замислюватися, чому амілоїдна теорія так уперто чинить опір.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Можливо, надто пізно -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Можливо, надто пізно</h2>
+    <p>На думку Макгірів, частина проблеми в тому, що до випробувань залучали пацієнтів на пізніх стадіях із масивною патологією мозку, коли жоден медикаментозний підхід уже не допоможе. Можливо, лікування було б ефективнішим за дуже раннього виявлення, але зараз це неможливо: бета-амілоїд починає накопичуватися щонайменше за двадцять років до виражених порушень. Коли людина, як Джейми Грем, починає забувати, страждати від перепадів настрою й не справлятися з простими завданнями, у мозку вже величезна кількість амілоїду й тау, знищено незліченну кількість синапсів, і процес незворотний.</p>
+    <p>Нині тривають великі випробування гіпотези на когортах носіїв мутацій. Ініціатива із запобігання хворобі Альцгеймера (дослідник Ерік Рейман): кластер сімей біля колумбійського Медельїна з однією й тією самою мутацією пресеніліну 1; симптоми в них зазвичай починаються після п'ятдесяти. Учасникам без симптомів дають моноклональне антитіло кренезумаб, щоб перевірити, чи запобіжить хворобі завчасне блокування амілоїду.</p>
+    <p>DIAN (Домінантно успадкована хвороба Альцгеймера) зібрала глобальну когорту носіїв домінантних мутацій пресеніліну 1, 2 або APP і застосовує препарати, що блокують ферменти, сподіваючись, що рання профілактика уповільнить чи зупинить хворобу. Успіх дав би спосіб профілактики; провал став би потужним аргументом на користь альтернативної точки зору, що амілоїд і ферменти, які його виробляють, — неправильні мішені. Але ці дослідження зосереджені на формі з раннім початком (1 % випадків), і на пізню таку профілактику може не вплинути.</p>
+    <div class="question-card">
+      <div class="question-label">Подумай</div>
+      <div class="question-main">Чому антиамілоїдна терапія зазнає невдач: надто пізно починається чи амілоїд — не головний чинник? Може, амілоїд — не причина, а наслідок?</div>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Слабкі місця гіпотези -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Слабкі місця гіпотези</h2>
+    <p>Макгіри вказують на слабкі місця. Токсичність амілоїду остаточно не доведена: у лабораторних дослідах, де він убиває нейрони, його концентрація в мільйон разів вища, ніж у мозку. Приблизно в 25 % померлих близько 90 років при здоровому глузді й міцній пам'яті під час розтину знаходять значні накопичення бляшок і клубків: ступінь амілоїдної патології не корелює з прогресуванням.</p>
+    <p>Мишачі моделі з мутаціями, що спричиняють надвироблення амілоїду за сімейної форми в людей, показують відкладення амілоїду, але не втрачають нейронів і не утворюють клубків. Амілоїдна патологія не специфічна: підвищення амілоїду спостерігається після травм голови (аварія, удар на боксерському рингу, поранення на полі бою); хвороби Паркінсона, Піка й деменція з тільцями Леві пов'язані з накопиченням амілоїду, як і тяжка ВІЛ-інфекція, енцефаліт, хвороба Лайма, пріонний «коров'ячий сказ» і токсичні енцефалопатії від отруєнь.</p>
+    <p>А спільнота, засліплена гіпотезою, спершу не помічала, що для розвитку хвороби Альцгеймера, скільки б бляшок і клубків не накопичилося, потрібен ще один ключовий чинник: значний рівень запалення в мозку. Тобто причетна імунна система.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Сью Гріффін і нейрозапалення -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Сью Гріффін і нейрозапалення</h2>
+    <p>Сью Гріффін (професорка геріатрії, Арканзаський університет) згадує, що в 1980-х в імунології панувала догма: мозок — «імунопривілейований орган», ізольований від імунної системи. Вона не вірила в це й не здивувалася, коли Роджер Розенберг (Південно-Західна медична школа Техаського університету) знайшов безліч мікрогліальних клітин і астроцитів навколо нейронів і бляшок в уражених ділянках. Вважалося, що мікроглія забезпечує структурну підтримку й живлення нейронів, але Гріффін та ще дехто виявили, що вона напрочуд схожа на макрофаги, які поглинають патогенні мікроби й виділяють прозапальні цитокіни на кшталт інтерлейкіну 1 (ІЛ-1).</p>
+    <p>Її гіпотеза: пошкоджені нейрони або нейрони в стресі спонукають мікроглію виробляти ІЛ-1, той активує астроцити, і вони секретують інший прозапальний цитокін, S100, в межах механізму відновлення нейронів: «вони разом впливають на пошкоджені нейрони, намагаючись їм допомогти». Дослідження підтвердили підвищений рівень ІЛ-1 і S100 у мозку за хвороби Альцгеймера.</p>
+    <p>Модель із раннім початком — синдром Дауна: через зайву 21-шу хромосому, де міститься ген APP, люди із синдромом Дауна виробляють більше білка-попередника й уже на початку середнього віку отримують бляшки й клубки. Але Гріффін знайшла підвищений рівень ІЛ-1 і S100 уже в маленьких дітей із синдромом Дауна, за багато років до перших клубків і бляшок. Отже, ці цитокіни виробляють нейрони в стресі, а бляшки, що формуються, оточені мікрогліею й астроцитами, які виливають на них ІЛ-1 і S100.</p>
+    <p>Спільнота дослідників мозку, насамперед прихильники амілоїдної гіпотези, зустріла роботу вороже: стаття повернулася з написом упоперек сторінки «Це маячня».</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Запалення першим чи другим? -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Запалення першим чи другим?</h2>
+    <p>Як згадує Гріффін, амілоїдне лобі прийшло в лють, коли зв'язок між нейронним стресом, відновленням нейронів і пізньою хворобою Альцгеймера все ж було встановлено. Цьому допомогла зустріч із Дмитром Гольдгабером, одним із перших, хто виділив ген APP: він указав їй на зв'язок між APP та ІЛ-1. У нарисі «Моя історія» Гольдгабер згадує, що ще в 1980-ті виявив: експресія APP підвищується під впливом ІЛ-1, тобто надекспресія може бути результатом зовнішнього впливу, а запалення — основний чинник, що провокує хворобу.</p>
+    <p>Гріффін показала й зв'язок запалення з тау: в дослідах на щурах ІЛ-1 збільшує вироблення фосфорильованого тау, підвищуючи рівень фосфорилювального ферменту p38 MAPK, якого багато в нейронах хворих. До 2001 року, зауважують Макгіри, участь запалення стала безперечною: у мозку хворих знайдено підвищені концентрації широкого спектра молекул, ключових медіаторів периферичних імунних реакцій. А це означає, що резидентні клітини мозку здатні виробляти цитокіни, їхні рецептори та комплемент (групу білків, що допомагають антитілам і макрофагам руйнувати патогени; у крові білки комплементу утворюють мембранний атакувальний комплекс, який буквально розриває бактерії та віруси).</p>
+    <p>Гріффін: запалення в мозку передує накопиченню амілоїду й спричиняється нейронами в стресі. Макгіри: навпаки, запалення — відповідь на накопичення амілоїду й тау, і «будь-які спроби загальмувати чи зупинити розвиток хвороби були й будуть приречені на невдачу, поки не береться до уваги центральна роль запалення».</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Нестероїдні протизапальні засоби -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Нестероїдні протизапальні засоби</h2>
+    <div class="question-card">
+      <div class="question-label">Подумай</div>
+      <div class="question-main">Чому не перевіряли зворотну ідею: зниження запалення в мозку як допомога?</div>
+    </div>
+    <p>Ретроспективні дослідження дали переконливі свідчення користі нестероїдних протизапальних засобів, НПЗЗ (аспірин, ібупрофен). 1994 року Джон Брейтнер (Університет Джонса Гопкінса) повідомив про ідентичних близнюків зі схильними мутаціями, які захворіли в різному віці: у того, хто захворів пізніше, багато років була історія прийому НПЗЗ при запальних хворобах, не пов'язаних із деменцією.</p>
+    <p>Пізніше Брейтнер провів випробування ADAPT на літніх людях: комісія з етики не дозволила аспірин через побоювання кровотеч, довелося використовувати напроксен і целекоксиб; через побічні ефекти випробування припинили достроково, але проміжні результати показали, що прийом напроксену за два роки до симптомів знижує частоту хвороби. Роттердамське дослідження порівняло 74 хворих і 232 контрольних: чим довший прийом НПЗЗ, тим нижчий ризик, а шість місяців і довше удвічі знижували ризик. Широкомасштабне ретроспективне дослідження Управління США у справах ветеранів зіставило 50 тисяч тих, хто захворів, і 200 тисяч тих, хто не захворів: прийом ібупрофену п'ять років і більше удвічі скорочував ризик.</p>
+    <p>Гріффін застерігає: НПЗЗ — не панацея, хвороба надто складна; у випробуваннях на пізніх стадіях вони не допомогли: їхня дія профілактична, а не лікувальна. Хоч як цинічно це звучить, вона припускає, що відсутність інтересу спільноти почасти пояснюється тим, що на дешевих аспірині й ібупрофені фармкомпанії не заробляють. За її оцінкою, НПЗЗ могли б відстрочити, полегшити й навіть запобігти хворобі щонайменше в 10 % населення, заощадивши мільярди.</p>
+    <div class="final-quote">
+      <div class="final-text">Десять років випробувань і мільярди доларів не дали ліків, тож варто спитати: чи справді амілоїд — причина, а не наслідок?</div>
+    </div>
+  </div>
+
+</div>
+<script>
+const canvas=document.getElementById('stars'),ctx=canvas.getContext('2d');
+let W,H,stars=[],mx=0,my=0;
+function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight}
+resize();window.addEventListener('resize',()=>{resize();build()});
+function rand(a,b){return a+Math.random()*(b-a)}
+function build(){stars=[];const N=Math.floor(W*H/1800);for(let i=0;i<N;i++)stars.push({x:rand(0,W),y:rand(0,H),r:rand(.2,1.6),ts:rand(.004,.018),to:rand(0,Math.PI*2),b:rand(.3,1),col:Math.random()<.15?'#b9b7d6':Math.random()<.1?'#d7c9a4':'#b4bdd8',px:rand(.01,.06)})}
+build();
+document.addEventListener('mousemove',e=>{mx=(e.clientX/W-.5)*2;my=(e.clientY/H-.5)*2});
+let t=0;
+function draw(){ctx.clearRect(0,0,W,H);t+=.016;stars.forEach(s=>{const tw=.5+.5*Math.sin(t*s.ts*60+s.to),a=s.b*(.3+.7*tw),px=s.x+mx*s.px*W*.02,py=s.y+my*s.px*H*.02;ctx.beginPath();ctx.arc(px,py,s.r,0,Math.PI*2);ctx.fillStyle=s.col;ctx.globalAlpha=a;ctx.fill();ctx.globalAlpha=1});requestAnimationFrame(draw)}draw();
+function shootStar(){const el=document.createElement('div');el.className='shoot';const sx=rand(W*.1,W*.9),sy=rand(H*.05,H*.4),ang=rand(15,45),dist=rand(200,400),dur=rand(600,1000);el.style.cssText='left:'+sx+'px;top:'+sy+'px;';document.body.appendChild(el);const rad=ang*Math.PI/180;el.animate([{transform:'translate(0,0)',opacity:1},{transform:'translate('+dist*Math.cos(rad)+'px,'+dist*Math.sin(rad)+'px)',opacity:0}],{duration:dur,easing:'ease-in',fill:'forwards'}).onfinish=()=>el.remove()}
+function sched(){shootStar();setTimeout(sched,rand(4000,12000))}setTimeout(sched,3000);
+</script>
+<script>/*sl-readv2*/(function(){try{if(!localStorage.getItem("sl-migrated-v2")){var rm=[];for(var i=0;i<localStorage.length;i++){var sk=localStorage.key(i);if(sk&&sk.indexOf("sl-read-")===0)rm.push(sk);}rm.forEach(function(sk){localStorage.removeItem(sk)});localStorage.setItem("sl-migrated-v2","1");}document.querySelectorAll("a.nav-card").forEach(function(c){var h=c.getAttribute("href");if(h&&localStorage.getItem("sl-read-"+h))c.classList.add("read");});var k=location.pathname.split("/").pop();if(k&&k!=="index.html"&&k!==""){var content=document.querySelector(".content");if(content){var key="sl-read-"+k;var btn=document.createElement("button");btn.className="read-toggle";var update=function(){var isRead=!!localStorage.getItem(key);btn.textContent=isRead?"✓ Прочитано":"Позначити прочитаним";btn.classList.toggle("active",isRead);};btn.onclick=function(){if(localStorage.getItem(key))localStorage.removeItem(key);else localStorage.setItem(key,Date.now());update();};update();content.appendChild(btn);}}}catch(e){}})();</script>
+<script src="nav-drawer.js" defer></script>
+<script src="lang.js" defer></script>
+</body>
+</html>

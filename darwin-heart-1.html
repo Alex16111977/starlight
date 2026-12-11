@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<script src="theme.js" data-native="light"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Starlight — За Дарвіном: Засмічені труби серця</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Montserrat:wght@100;200;300;400&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{width:100%;min-height:100%;background:#edecf3;font-family:'Montserrat',sans-serif;color:rgba(52,58,94,.85);scroll-behavior:smooth}
+body{min-height:100vh;position:relative;overflow-x:hidden}
+canvas{position:fixed;inset:0;z-index:0}
+.nebula{position:fixed;inset:0;z-index:1;pointer-events:none}
+.nebula::before{content:'';position:absolute;width:70vw;height:70vw;top:50%;left:50%;transform:translate(-50%,-50%);background:radial-gradient(ellipse,rgba(120,160,200,.20) 0%,rgba(80,120,180,.12) 35%,transparent 70%);border-radius:50%;animation:breath 8s ease-in-out infinite alternate}
+.nebula::after{content:'';position:absolute;width:40vw;height:60vw;top:30%;left:60%;transform:translate(-50%,-50%);background:radial-gradient(ellipse,rgba(212,175,110,.16) 0%,transparent 60%);border-radius:50%;animation:breath 11s ease-in-out infinite alternate-reverse}
+@keyframes breath{from{transform:translate(-50%,-50%) scale(1)}to{transform:translate(-50%,-50%) scale(1.15)}}
+
+.content{position:relative;z-index:10;max-width:860px;margin:0 auto;padding:60px 32px 100px}
+.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:72px;opacity:0;animation:riseIn 1s .2s ease forwards}
+.back{font-size:11px;font-weight:400;letter-spacing:0.16em;color:rgba(52,58,94,.75);text-transform:uppercase;text-decoration:none;transition:color .4s;padding-bottom:4px;border-bottom:1px solid transparent}
+.back:hover{color:rgba(52,58,94,.9);border-bottom-color:rgba(52,58,94,.3)}
+.page-logo{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:24px;letter-spacing:.15em;color:transparent;background:linear-gradient(135deg,#8ab0ff,#c8d8ff,#fff,#d4af6e);-webkit-background-clip:text;background-clip:text}
+
+.page-title{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(42px,8vw,72px);letter-spacing:.1em;color:transparent;background:linear-gradient(135deg,#8ab0ff 0%,#c8d8ff 30%,#fff 50%,#d4af6e 70%,#c8d8ff 100%);-webkit-background-clip:text;background-clip:text;text-align:center;margin-bottom:16px;opacity:0;animation:riseIn 1.2s .4s ease forwards}
+.page-subtitle{text-align:center;font-size:12px;font-weight:400;letter-spacing:0.16em;color:rgba(52,58,94,.75);text-transform:uppercase;margin-bottom:64px;opacity:0;animation:riseIn 1s .7s ease forwards}
+
+.divider{display:flex;align-items:center;gap:16px;justify-content:center;margin:48px 0}
+.div-dot{width:3px;height:3px;border-radius:50%;background:rgba(52,58,94,.3)}
+.div-dot.big{width:5px;height:5px;background:rgba(52,58,94,.6);box-shadow:0 0 8px rgba(52,58,94,.3)}
+.div-line{width:60px;height:1px;background:linear-gradient(to right,transparent,rgba(52,58,94,.2),transparent)}
+
+.section{opacity:0;animation:riseIn 1s ease forwards;margin-bottom:56px}
+.section-title{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(24px,4vw,32px);letter-spacing:.08em;color:rgba(36,40,68,1);margin-bottom:24px;position:relative;padding-left:20px}
+.section-title::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:6px;height:6px;border-radius:50%;background:#8ab0ff;box-shadow:0 0 12px #8ab0ff}
+.section p{font-size:15px;font-weight:300;line-height:1.85;color:rgba(36,40,68,.9);margin-bottom:16px}
+.section p a{color:#3f4a9e;text-decoration:none;border-bottom:1px solid rgba(138,176,255,.35)}
+.section p a:hover{color:#3f4a9e}
+
+.hero-quote{text-align:center;padding:40px 20px;margin-bottom:24px;position:relative}
+.hero-quote::before,.hero-quote::after{content:'';position:absolute;left:50%;transform:translateX(-50%);width:80px;height:1px;background:linear-gradient(to right,transparent,rgba(212,175,110,.4),transparent)}
+.hero-quote::before{top:0}.hero-quote::after{bottom:0}
+.hero-text{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(22px,3.6vw,32px);line-height:1.4;color:transparent;background:linear-gradient(135deg,#8ab0ff,#c8d8ff,#fff,#d4af6e);-webkit-background-clip:text;background-clip:text;margin-bottom:18px}
+
+.phrases{display:grid;grid-template-columns:1fr;gap:16px;margin-top:20px}
+.phrase{background:rgba(52,58,94,.06);border:1px solid rgba(52,58,94,.14);border-radius:16px;padding:28px;transition:all .4s;position:relative;overflow:hidden;display:flex;gap:22px;align-items:flex-start}
+.phrase::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent);opacity:0;transition:opacity .4s}
+.phrase:hover{background:rgba(52,58,94,.10);border-color:rgba(52,58,94,.25);transform:translateY(-4px)}
+.phrase:hover::before{opacity:1}
+.phrase-icon{font-size:28px;flex-shrink:0;width:36px;text-align:center}
+.phrase-body{flex:1;min-width:0}
+.phrase-said{font-family:'Cormorant Garamond',serif;font-weight:400;font-style:italic;font-size:17px;line-height:1.5;color:rgba(36,40,68,.92);margin-bottom:12px}
+.reply-label{font-size:12px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:#3c6352;margin-bottom:6px}
+.reply-text{font-size:14px;font-weight:300;line-height:1.75;color:rgba(36,40,68,.9)}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;margin-top:20px}
+.card{background:rgba(52,58,94,.06);border:1px solid rgba(52,58,94,.14);border-radius:16px;padding:28px 24px;transition:all .4s;position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent);opacity:0;transition:opacity .4s}
+.card:hover{background:rgba(52,58,94,.10);border-color:rgba(52,58,94,.25);transform:translateY(-4px)}
+.card:hover::before{opacity:1}
+.card-icon{font-size:28px;margin-bottom:14px;display:block}
+.card-title{font-family:'Cormorant Garamond',serif;font-weight:400;font-size:18px;letter-spacing:.05em;color:rgba(36,40,68,.95);margin-bottom:10px}
+.card-text{font-size:14px;font-weight:300;line-height:1.75;color:rgba(36,40,68,.9)}
+
+.highlight{background:linear-gradient(135deg,rgba(138,176,255,.10),rgba(212,175,110,.07));border:1px solid rgba(138,176,255,.20);border-radius:20px;padding:36px 32px;margin-top:20px;position:relative;overflow:hidden}
+.highlight::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent)}
+.highlight p{font-size:15px;font-weight:300;line-height:1.85;color:rgba(36,40,68,.92);margin:0}
+.highlight em{font-style:normal;color:#7a5410}
+
+.warn{background:linear-gradient(135deg,rgba(178,60,46,.10),rgba(200,120,40,.05));border:1px solid rgba(178,60,46,.26);border-radius:20px;padding:32px 30px;margin-top:20px;position:relative;overflow:hidden}
+.warn::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(178,60,46,.4),transparent)}
+.warn p{font-size:15px;font-weight:300;line-height:1.85;color:rgba(96,44,32,.92);margin:0 0 12px}
+.warn p:last-child{margin-bottom:0}
+.warn em{font-style:normal;color:#9c2f22}
+
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
+.col{border-radius:16px;padding:24px;border:1px solid rgba(52,58,94,.14)}
+.col.bad{background:rgba(180,80,120,.06);border-color:rgba(180,80,120,.18)}
+.col.good{background:rgba(138,176,255,.06);border-color:rgba(138,176,255,.18)}
+.col-label{font-size:11px;font-weight:400;letter-spacing:0.16em;text-transform:uppercase;margin-bottom:14px}
+.col.bad .col-label{color:#242844}
+.col.good .col-label{color:#505b71}
+.col-text{font-family:'Montserrat',sans-serif;font-weight:400;font-style:normal;font-size:15px;line-height:1.75;color:rgba(36,40,68,.9)}
+.col-note{font-size:12px;font-weight:200;line-height:1.8;color:rgba(52,58,94,.85);margin-top:10px}
+@media (max-width:600px){.compare{grid-template-columns:1fr}}
+
+.question-card{background:linear-gradient(135deg,rgba(138,176,255,.08),rgba(212,175,110,.05));border:1px solid rgba(52,58,94,.15);border-radius:20px;padding:44px 36px;margin-top:24px;text-align:center;position:relative;overflow:hidden}
+.question-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(212,175,110,.5),transparent)}
+.question-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.3),transparent)}
+.question-label{font-size:11px;font-weight:400;letter-spacing:0.16em;text-transform:uppercase;color:rgba(52,58,94,.85);margin-bottom:18px}
+.question-main{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(22px,3.4vw,30px);color:transparent;background:linear-gradient(135deg,#8ab0ff,#c8d8ff,#fff,#d4af6e);-webkit-background-clip:text;background-clip:text;line-height:1.3}
+
+.final-quote{text-align:center;padding:50px 20px;margin-top:20px;position:relative}
+.final-quote::before,.final-quote::after{content:'';position:absolute;left:50%;transform:translateX(-50%);width:120px;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent)}
+.final-quote::before{top:0}.final-quote::after{bottom:0}
+.final-text{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(18px,2.6vw,24px);line-height:1.6;color:rgba(52,58,94,.88);max-width:620px;margin:0 auto}
+.final-text strong{font-weight:400;color:#7a5410}
+
+@keyframes riseIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.shoot{position:fixed;width:2px;height:2px;background:white;border-radius:50%;z-index:5;pointer-events:none}
+.shoot::after{content:'';position:absolute;top:50%;right:2px;transform:translateY(-50%);width:120px;height:1px;background:linear-gradient(to left,white,transparent)}
+.nav-card.read::after{content:'✓';position:absolute;top:12px;right:12px;width:22px;height:22px;border-radius:50%;background:rgba(212,175,110,.9);color:#080b1a;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;z-index:6;box-shadow:0 0 10px rgba(212,175,110,.5)}
+.read-toggle{display:block;margin:48px auto 0;padding:14px 32px;background:rgba(52,58,94,.06);border:1px solid rgba(52,58,94,.25);border-radius:100px;color:rgba(52,58,94,.8);font-family:'Montserrat',sans-serif;font-size:12px;font-weight:400;letter-spacing:0.14em;text-transform:uppercase;cursor:pointer;transition:all .3s;position:relative;z-index:10}.read-toggle:hover{background:rgba(212,175,110,.1);border-color:rgba(212,175,110,.4);color:rgba(36,40,68,.95)}.read-toggle.active{background:rgba(212,175,110,.18);border-color:rgba(212,175,110,.6);color:#7a5410}
+
+/* sl-light-v1 — світла тема (dark→light) */
+html{color:rgba(52,58,94,.9)!important}
+.page-title,.hero-text,.question-main,.page-logo{background:linear-gradient(135deg,#5261c2,#7a5fbe,#313868,#a9772e,#5f63bd)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
+.section-title{color:#242844!important}
+.section-title::before,.div-dot.big{background:#5261c2!important;box-shadow:0 0 12px rgba(82,97,194,.4)!important}
+.section p a{color:#5a3f9e!important;border-bottom-color:rgba(122,95,190,.45)!important}
+.section p a:hover{color:#3f4a9e!important}
+.highlight em,.final-text strong{color:#7a5410!important}
+.warn em{font-style:normal;color:#9c2f22!important}
+.warn p{color:rgba(96,44,32,.92)!important}
+.card,.phrase{background:rgba(52,58,94,.05)!important;border-color:rgba(52,58,94,.14)!important}
+.card:hover,.phrase:hover{background:rgba(52,58,94,.09)!important;border-color:rgba(52,58,94,.25)!important}
+.card-title{color:#242844!important}.card-text{color:rgba(36,40,68,.9)!important}
+.phrase-icon{color:#7a5410!important}
+.phrase-said{color:#242844!important}
+.reply-text{color:rgba(36,40,68,.92)!important}
+.reply-label{color:#146239!important}
+.highlight{background:linear-gradient(135deg,rgba(82,97,194,.08),rgba(148,103,23,.07))!important;border-color:rgba(52,58,94,.16)!important}
+.highlight p{color:rgba(36,40,68,.9)!important}
+.warn{background:linear-gradient(135deg,rgba(178,60,46,.10),rgba(200,120,40,.05))!important;border-color:rgba(178,60,46,.26)!important}
+.question-card{background:linear-gradient(135deg,rgba(82,97,194,.08),rgba(148,103,23,.06))!important;border-color:rgba(52,58,94,.15)!important}
+.col-label{color:#242844!important}
+.col.bad .col-label{color:#9c2f22!important}
+.col.good .col-label{color:#146239!important}
+.col.good{background:rgba(31,122,77,.07)!important;border-color:rgba(31,122,77,.22)!important}
+.col.bad{background:rgba(178,60,46,.06)!important;border-color:rgba(178,60,46,.20)!important}
+.col-text{color:rgba(36,40,68,.9)!important}
+.col-note{color:rgba(52,58,94,.8)!important}
+.final-text{color:rgba(52,58,94,.9)!important}
+.nebula::before{background:radial-gradient(ellipse,rgba(150,140,220,.16) 0%,rgba(120,150,230,.09) 35%,transparent 70%)!important}
+.nebula::after{background:radial-gradient(ellipse,rgba(220,150,180,.10) 0%,transparent 60%)!important}
+.shoot{background:#7a5fbe!important}
+.shoot::after{background:linear-gradient(to left,#7a5fbe,transparent)!important}
+.read-toggle{color:#4a4f78!important;border-color:rgba(52,58,94,.25)!important}
+.read-toggle:hover{background:rgba(148,103,23,.10)!important;border-color:rgba(148,103,23,.4)!important;color:#2c2c2c!important}
+.read-toggle.active{background:rgba(148,103,23,.16)!important;border-color:rgba(148,103,23,.55)!important;color:#7a5410!important}
+.soft{background:linear-gradient(135deg,rgba(110,200,160,.08),rgba(138,176,255,.05));border:1px solid rgba(110,200,160,.22);border-radius:20px;padding:32px 30px;margin-top:20px;position:relative;overflow:hidden}
+.soft p{font-size:15px;font-weight:300;line-height:1.85;color:#146239;margin:0}
+.soft em{font-style:normal;color:#146239}
+.quote-block{padding:28px 28px;border-left:2px solid rgba(148,103,23,.45);margin:24px 0;background:rgba(212,175,110,.08);border-radius:0 16px 16px 0}
+.quote-block p{font-family:'Cormorant Garamond',serif;font-weight:400;font-style:italic;font-size:18px;line-height:1.6;color:rgba(36,40,68,.94);margin-bottom:10px}
+.qa{font-size:11px;font-weight:400;letter-spacing:0.14em;text-transform:uppercase;color:#7a5410}
+.key-tag{display:inline-block;font-size:9.5px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:#7a5410;background:rgba(212,175,110,.14);border:1px solid rgba(212,175,110,.4);border-radius:100px;padding:3px 10px;margin-left:10px;vertical-align:middle}
+.rule-num{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:15px;color:rgba(52,58,94,.5);margin-right:8px}
+.safin-note{font-size:12.5px;font-weight:300;font-style:italic;color:rgba(52,58,94,.68);margin-top:8px}
+.hero-author{font-size:11px;font-weight:400;letter-spacing:0.18em;text-transform:uppercase;color:rgba(52,58,94,.85);margin-top:18px}
+.reply{margin-top:14px;padding-top:14px;border-top:1px solid rgba(31,122,77,.32)}
+.reply-label{font-family:'Montserrat',sans-serif;font-size:12px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:#146239;margin-bottom:10px}
+.reply-text{font-family:'Montserrat',sans-serif;font-style:normal;font-size:15px;font-weight:400;line-height:1.75;color:rgba(36,40,68,.92)}
+.num-list{display:grid;gap:10px;margin-top:20px}
+.num-row{display:flex;gap:14px;align-items:flex-start;background:rgba(52,58,94,.05);border:1px solid rgba(52,58,94,.13);border-radius:14px;padding:16px 18px}
+.num-badge{flex-shrink:0;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:13px;color:#7a5410;background:rgba(212,175,110,.16);border:1px solid rgba(212,175,110,.45)}
+.num-text{font-size:14.5px;font-weight:300;line-height:1.75;color:rgba(36,40,68,.9)}
+.page-subtitle{text-wrap:balance}
+</style></head>
+<body>
+<canvas id="stars"></canvas>
+<div class="nebula"></div>
+
+<div class="content">
+  <div class="header">
+    <a class="back" href="index.html">Home</a>
+    <span class="page-logo">Starlight</span>
+  </div>
+
+  <h1 class="page-title">Засмічені труби серця</h1>
+  <p class="page-subtitle">Чому артерії серця засмічуються, яку роль грає імунітет і що показали мумії</p>
+
+  <!-- Hero -->
+  <div class="section" style="animation-delay:.9s">
+    <div class="hero-quote">
+      <div class="hero-text">Усе життя серце живиться крізь дві тоненькі трубочки, і ця сторінка про те, чому вони так легко засмічуються.</div>
+      <div class="hero-author">Джеремі Тейлор · «Здоров'я за Дарвіном»</div>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Профілактики багато, а інфаркти лишаються -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Профілактики багато, а інфаркти лишаються</h2>
+    <p>Ми живемо у світі, де все націлене на профілактику, і порад про те, що можна й чого не можна, нам не бракує: не кури, їж менше насичених жирів, стеж за вагою, пий менше алкоголю, їж більше риби, фруктів та овочів, більше рухайся. Утім, на Заході хвороби серця досі лишаються головною причиною смерті.</p>
+    <p>У США понад 1 мільйон людей на рік переносить інфаркт міокарда, 600 тисяч із них помирають, а серцево-судинні хвороби обходяться системі охорони здоров'я більш як у 100 мільярдів доларів щороку. У Великій Британії частота інфарктів за двадцять років скоротилася вдвічі, та все одно інфаркт забирає життя одного британця кожні шість хвилин, а 46 тисяч смертей на рік передчасні (до 70 років). Через старіння населення й зростання популярності фастфуду частота інфарктів почала зростати навіть у Японії.</p>
+    <p>Ознаки атеросклерозу є на стінках артерій практично в усіх, хто вийшов із підліткового віку: «ми всі живемо з кровоносними трубами, засміченими накипом».</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Серце, що годує само себе -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Серце, що годує само себе</h2>
+    <p>Коронарні артерії надзвичайно вразливі. Це вузькі судини з внутрішнім діаметром 2–4 мм, які легко блокуються бляшками, а виконують найважливішу роботу: кровопостачають головний орган, що забезпечує кров'ю й киснем увесь організм.</p>
+    <p>Серце живить само себе. З появи перших хребетних, риб, сотні мільйонів років тому еволюція намагалася розв'язати цю проблему. Її суть передає знаменитий парадокс цирульника (Бертран Рассел): цирульник голить усіх жителів села, які не голяться самі, але хто голить самого цирульника?</p>
+    <div class="question-card">
+      <div class="question-label">Загадка</div>
+      <div class="question-main">Серце постачає кров усім органам, але хто постачатиме кров самому серцю?</div>
+    </div>
+    <p>Еволюція по-різному й винахідливо розв'язала це в риб, земноводних і плазунів, але людям її рішення ненавмисно підвісило над головою «дамоклів меч» інфаркту й передчасної смерті.</p>
+    <div class="highlight"><p><strong>Кровопостачання людського серця — класичний приклад еволюційного компромісу.</strong></p></div>
+    <p>Але, покликавши на допомогу еволюційний підхід, наука обіцяє найближчим часом дивовижні технології ремонту сердець, що постраждали від «засмічення труб».</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Пітер Беррі: напад серед відпочинку -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Пітер Беррі: напад серед відпочинку</h2>
+    <p>Пітерові Беррі 78 років, і останню чверть століття він живе з хворим серцем. У 1986 році, у 53 роки, він із дружиною поїхав на вихідні до моря, і за дві години після приїзду стався тяжкий напад, без жодних провісників.</p>
+    <div class="quote-block"><p>«Я сидів у шезлонгу, зовсім розслаблений, і раптом мої груди пронизав гострий біль.»</p></div>
+    <p>Він працював монтером в електроенергетичній компанії, намагався триматися у формі, але курив. Медик у лікарні сказав відверто: якщо Пітер не кине курити, цигарки зрештою його вб'ють. Зробили ЕКГ, стабілізували стан, виписали ліки й за кілька днів відпустили.</p>
+    <p>У Лондоні в клініці йому сказали просто жити далі: призначать ще кілька ліків, адже в нього був серцевий напад, а це, сподіваються, стане добрим застереженням. Півтора місяця він пробув на лікарняному, потім повернувся до полегшеного режиму, а зрештою до повної роботи, і регулярно проходив огляди. Час від часу траплялися легкі стенокардичні болі, особливо після навантаження, але він не підозрював, що в його артеріях швидко розвивається атеросклероз.</p>
+    <p>Ангіограма показала, що одна коронарна артерія повністю заблокована, і через дев'ять років після першого інфаркту йому встановили стент — сітчасту трубку всередині пошкодженої артерії, яка тримає просвіт відкритим. Але рятувати м'язи лівого боку серця було вже запізно: роки кисневого голодування вбили клітини міокарда в цій ділянці, і медики вставили стент в іншу гілку, теж з ознаками атеросклерозу. Пітерові було 62, компанія запропонувала добровільно звільнитися через скорочення штату, і він погодився: «Принаймні тепер ми зможемо бути разом і робити те, що хочемо».</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Інфаркт STEMI: рахунок іде на хвилини -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Інфаркт STEMI: рахунок іде на хвилини</h2>
+    <p>Через руки Ендрю Регга з Серцевого центру Бартса в Лондоні проходять сотні таких пацієнтів. Значна частина його роботи — виявляти за допомогою ангіографії звуження й закупорки коронарних артерій та «відкривати» їх ангіопластикою (встановленням стента). Найгірший вид інфаркту, з яким йому доводиться мати справу, — інфаркт міокарда з підйомом сегмента ST (STEMI), коли повністю блокується одна з гілок.</p>
+    <p>Серце, по суті, електричний орган: роботу всіх клітин серцевого м'яза синхронізує водій ритму (це так, ніби годинники всіх жителів Нью-Йорка були підключені до годинника на Центральному вокзалі!). ЕКГ показує поширення хвилі збудження, і кожне серцебиття містить п'ять сегментів: P, Q, R, S, T. Сегмент ST відповідає періоду, коли клітини шлуночків, повністю розрядившись, реполяризуються для наступного скорочення. Після повної закупорки артерії вся ділянка м'яза, яку вона обслуговує, починає відмирати, і ця масова загибель клітин відображається характерним підйомом сегмента ST.</p>
+    <p>Хворим з інфарктом у лікарні зазвичай одразу дають кисень і аспірин, потім тромболітик і морфін. За ознак STEMI не можна втрачати ні хвилини: треба негайно знайти місце закупорки й якомога швидше відновити кровотік (реперфузія), бо що більше клітин урятовано, то більші шанси на нормальну роботу серця. Далі все відбувається так.</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">1</div><div class="num-text">Місце закупорки визначають: в артерію вводять рентгенівський барвник.</div></div>
+      <div class="num-row"><div class="num-badge">2</div><div class="num-text">В артерію вводять найтоншу дротину з гідрофільним покриттям, яка не липне до стінок.</div></div>
+      <div class="num-row"><div class="num-badge">3</div><div class="num-text">Нею до місця закупорки доправляють катетер, що відсмоктує згусток.</div></div>
+      <div class="num-row"><div class="num-badge">4</div><div class="num-text">Потім надувають балон, який розширює просвіт.</div></div>
+      <div class="num-row"><div class="num-badge">5</div><div class="num-text">Нарешті встановлюють стент — надзвичайно міцний, він руйнується вкрай рідко.</div></div>
+    </div>
+    <p>Після цього призначають препарати, що розріджують кров, знижують холестерин і тиск, щоб запобігти повторним інфарктам. На жаль, 30 % людей, які помирають від інфаркту міокарда, помирають удома ще до приїзду швидкої, ще 5 % — у лікарні, попри екстрене втручання.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Дивна конструкція -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Дивна конструкція</h2>
+    <p>Одна з дивин серця й коронарних артерій полягає в тому, що приплив крові до серцевого м'яза обмежується саме тоді, коли він потрібен найбільше. Коли шлуночки скорочуються (систола), гілки коронарних артерій по всьому м'язі стискаються й не можуть наповнюватися, тож кров надходить у них лише тоді, коли серце розслаблюється (діастола). Під час фізичної активності діастола стає коротшою, тобто час наповнення коронарних артерій скорочується саме тоді, коли м'язові найбільше потрібен кисень. Це величезне навантаження на артерії, тому все, що заважає нормальному струму крові цими судинами, наприклад атеросклероз, зазвичай викликає стенокардію під час фізичного навантаження.</p>
+    <p>Що ще важливіше, на відміну від мереж кровоносних судин у більшості інших органів, коронарні артерії та їхні гілки термінальні: вони схожі на вулиці в міських передмістях, що закінчуються глухими кутами. Якщо гілку закупорено, кров не може потекти в обхід, і ті тканини, які вона живила, неминуче голодують без кисню.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Серце, що вмирає тихо -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Серце, що вмирає тихо</h2>
+    <p>Біда багатьох пацієнтів у тому, що не всі інфаркти такі гострі, як STEMI. Іноді блокується мала гілка або частково блокується головна, виникає хронічне кисневе голодування, і серцевий м'яз поступово відмирає. Ні пацієнт, ні медик можуть цього не помічати, поки не стане надто пізно.</p>
+    <p>Данкан Чизголм 1983 року, у 59 років, переніс легкий серцевий напад. До медиків він не пішов, але негайно кинув курити. 2000 року перед частковою заміною колінного суглоба фахівець з наркозу побачив на ЕКГ тривожні ознаки, що вказували на блокування правої коронарної артерії, але вирішив, що для операції пацієнт здоровий.</p>
+    <p>Операція минула успішно, та невдовзі почалася сильна стенокардія: ангіографія показала блокування правої артерії й ознаки атеросклерозу в лівій. 2003 року йому зробили потрійне коронарне шунтування, а через чотири місяці почалася гіпервентиляція, і обстеження виявило, що 60 відсотків його серцевого м'яза мертві.</p>
+    <div class="highlight"><p><strong>Гострого інфаркту в нього ніколи не було: серце просто поступово й непомітно вмирало з голоду.</strong></p></div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Пітер Беррі: клятва -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Пітер Беррі: клятва</h2>
+    <p>У Пітера хвороба розвивалася схоже. Одного разу вночі він прокинувся від жахливого болю в грудях, увесь у поту. Дружина міцно спала; він спустився вниз, зробив собі чаю, але легше не ставало, тож розбудив дружину: «Виклич швидку допомогу. У мене сильно болить серце, і взагалі я почуваюся дуже погано».</p>
+    <p>У лікарні йому сказали, що допомогти може лише пересадка серця, але вони гадають, що він її не переживе, а серце відновити не можна: решту життя доведеться провести на ліках. Була найсильніша задишка, він не міг пройти вулицею й п'ятдесяти метрів.</p>
+    <p>Але головною турботою лишалася дружина: у неї починалася деменція, і Пітер, попри хворе серце, вважав обов'язком піклуватися про неї сам.</p>
+    <div class="quote-block"><p>«Я подумав: „Вона має жити вдома. Коли я давав шлюбну обітницю, я поклявся бути їй вірним у хворобі й у здоров'ї, доки смерть не розлучить нас. І я не збирався порушувати свою клятву“».</p></div>
+    <p>Маючи 20 відсотків працездатного серцевого м'яза, він сім років доглядав за дружиною сам.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Не лише куріння і жир -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Не лише куріння і жир</h2>
+    <p>Традиційно головними чинниками ризику медики називають куріння, малорухливий спосіб життя й нездорове харчування з надміром солі та насичених жирів. Але нещодавнє масштабне дослідження не знайшло зв'язку між зміною харчування та зниженням ризику інфаркту. Дедалі очевидніше, що ці чинники самі по собі не пояснюють епідемічних масштабів серцево-судинних хвороб, а прибрати їх замало для повного захисту; медики й науковці переглядають уявлення про причини хвороби. Останні дослідження дедалі більше вказують на чинник, який випускали з уваги: роль імунної системи.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Мигдалики, апендикс і серце -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Мигдалики, апендикс і серце</h2>
+    <p>2011 року Стаффан Анве (Каролінський інститут, Швеція) опублікував надзвичайно довготривале дослідження. Він узяв дані про кожного жителя Швеції, що народився між 1955 і 1970 роками, вибрав тих, кому до двадцяти років видалили мигдалики або апендикс, і чверть століття порівнював їхнє здоров'я з контрольною групою без операцій (масив даних був такий великий, що знайшлася навіть значна підгрупа з обома операціями). Результат такий.</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">Видалення мигдаликів у дитинстві збільшує ризик гострого інфаркту на 44 відсотки.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">Видалення апендикса — на 33 відсотки.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">У тих, кому видалили і те, і те, ризик ще вищий.</div></div>
+    </div>
+    <p>Мигдалики й апендикс — лімфоїдні органи, важлива частина дитячої імунної системи; після двадцяти років їхнє значення знижується. Напрошується висновок (потрібні додаткові дослідження), що їх видалення в дитинстві може заважати нормальному розвитку дорослої імунної системи й робити людину схильною до хвороб, пов'язаних з її порушеннями. Кілька досліджень пов'язували видалення апендикса та/або мигдаликів з лімфомою Ходжкіна, ревматоїдним артритом і хворобою Крона. Роботу Анве критикували за те, що не враховано можливі спотворювальні чинники, але вона дає змогу додати атеросклероз до довгого списку патологій, у яких винна аномальна імунна система: можливо, це запальне захворювання, близьке до автоімунних, про які вже йшлося, коли мова була про «старих друзів».</p>
+    <p>Ідею підтверджує й те, що ревматоїдний артрит і діабет першого типу супроводжуються підвищеним ризиком атеросклерозу, а видалення селезінки, ще одного лімфоїдного органа, теж сприяє йому. Чому так, достеменно невідомо.</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">Можливо, видалення знижує імунітет до самого атеросклерозу.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">Або послаблює захист від патогенів, що запускають запальний ланцюг в артеріях.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">Або веде до автоімунного захворювання з супутнім ризиком.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">Або сам факт потреби в операції вказує на аномалії імунітету.</div></div>
+    </div>
+    <p>А те, що зв'язок є лише в тих, кого оперували до двадцяти років (потім ефект зникає), знижує чи й виключає вплив куріння, способу життя та харчування.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Y-хромосома і запалення -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Y-хромосома і запалення</h2>
+    <p>Мацей Томашевський із колегами (кафедра серцево-судинних захворювань Лестерського університету) дослідили понад три тисячі людей і виявили сильний генетичний зв'язок між батьками й синами щодо схильності до ішемічної хвороби серця. Вони зосередилися на Y-хромосомі: 90 відсотків британських чоловіків несуть один із двох основних варіантів, гаплогрупу I або гаплогрупу R1b1b2. У носіїв гаплогрупи I ризик коронарної хвороби на 50 відсотків вищий, причому незалежно від тиску, холестерину ЛПНП і куріння.</p>
+    <p>Дослідники припускають, що ця гаплогрупа безпосередньо впливає на імунітет: у цьому разі підвищується активність низки генів, які відповідають за проходження лейкоцитів крізь ендотелій артерій і за вироблення прозапальних цитокінів, а активність генів, що стримують імунну відповідь, знижується. Їхній висновок: носії гаплогрупи I можуть мати хронічне порушення гомеостатичних механізмів адаптивного імунітету, що веде до підвищеного запалення, шкідливого для серцево-судинної системи; подібний механізм знайдено й за інших складних розладів, зокрема запальних захворювань кишечнику.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Як усе починається в артерії -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Як усе починається в артерії</h2>
+    <p>Так розвивається атеросклероз, за Йораном Гансоном із Каролінського інституту. У більшості людей уже в дитинстві на внутрішній стінці артерій утворюються жирові смужки з макрофагів, перевантажених ліпідами; у багатьох вони з часом зникають, а в деяких перетворюються на бляшки атеросклерозу, що ростуть нерідко десятиліттями, аж поки одна з двох фінальних подій не призведе до інфаркту.</p>
+    <p>Ще недавно вважали, що атеросклероз — це просто пасивне накопичення холестерину в стінках артерій і що за контролю тиску й холестерину його можна уникнути. Тепер ясно, що це зовсім не так: це набагато складніший хронічний запальний процес. Кроки такі.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- П'ять кроків до бляшки і два фінали -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">П'ять кроків до бляшки і два фінали</h2>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">1</div><div class="num-text"><strong>Липка стінка.</strong> Зазвичай внутрішня вистилка, ендотелій, дуже слизька, як посуд із тефлоновим покриттям. Але низка чинників змушує його виділяти адгезивні молекули, і він стає липким. Тут у гру вступає куріння: нікотин і чадний газ у диму пошкоджують ендотелій, а ще куріння знижує рівень «доброго» холестерину (ЛПВП), який зазвичай захоплює «поганий» (ЛПНП) і виносить до печінки на розщеплення; баланс зсувається на користь поганого, а куріння хімічно робить його атерогеннішим. Атерогенні ЛПНП легко прилипають до пошкодженого ендотелію й проникають усередину. Куріння підвищує й тиск, який сам пошкоджує стінки: кров тече нерівномірно, у місцях розгалуження й крутих вигинів артерій вона турбулентна, з локальними вихорами, а високий тиск це посилює, створюючи деформувальну напругу, під дією якої в клітинах ендотелію вмикаються гени адгезивних молекул і прозапальних цитокінів.</div></div>
+      <div class="num-row"><div class="num-badge">2</div><div class="num-text"><strong>Тромбоцити.</strong> Першими до пошкодженої ділянки прикріплюються тромбоцити: вони виробляють глікопротеїни, що спонукають прикріплюватися інші тромбоцити, і утворюється згусток. Цікаво, що тромбоцити є лише в ссавців, які разом із птахами — єдині, хто використовує високий тиск, щоб проштовхувати кров тілом. Група Марка Кана (Пенсильванський університет) припустила, що тромбоцити виникли як надефективний механізм згортання, який миттєво закриває рани в стінках артерій під високим тиском. Ціна цієї інновації — атеросклероз: тромбоцити надто легко збираються на шорсткій поверхні стінки.</div></div>
+      <div class="num-row"><div class="num-badge">3</div><div class="num-text"><strong>Лейкоцити стають макрофагами.</strong> Адгезивні молекули затримують лейкоцити, що пропливають повз, і змушують їх закріплюватися; хемокіни змушують їх мігрувати в стінку, де вони осідають у шарі інтими; там цитокін, макрофагальний колонієстимулювальний фактор, перетворює білі клітини на макрофаги (клітини-прибиральники, що поглинають сміття на кшталт бактеріальних ендотоксинів і уламків померлих клітин). Це ключове перетворення хвороби, і саме його ненормально гіпертрофовану активність лестерські дослідники знайшли в носіїв гаплогрупи I. Макрофаги поглинають і окиснені ЛПНП, що надміру проникають в інтиму; навантажені ліпідами, вони виробляють каскад запальних цитокінів, протеаз і вільних радикалів та перетворюються на пінисті клітини — будівельні блоки бляшки.</div></div>
+      <div class="num-row"><div class="num-badge">4</div><div class="num-text"><strong>Т-хелпери.</strong> Далі імунні зміни стають патологічними: патрульні лімфоцити, Т-хелпери, приходять на «місце події», приваблені антигенами на поверхні макрофагів, поводяться так, ніби натрапили на осередок інфекції, і виділяють ще більше цитокінів, що зсувають відповідь у бік запалення.</div></div>
+      <div class="num-row"><div class="num-badge">5</div><div class="num-text"><strong>Гостра фаза.</strong> Бляшка випинається в просвіт. Усередині мішанина з Т-клітин, тучних клітин, пінистих клітин, мертвих і вмираючих клітин та кристалів холестерину утворює некротичне ядро, насичене прозапальними молекулами; його утримує фіброзна «покришка». Можливі два фінали.</div></div>
+    </div>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Перший фінал.</strong> Бляшка продовжує рости й дедалі глибше випинається в просвіт; якщо це коронарна артерія, приплив крові до серця погіршується, м'яз голодує, і виникає найсильніша стенокардія.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Другий фінал.</strong> Покришка не витримує й розривається, вміст бляшки потрапляє в просвіт, туди негайно стягуються тромбоцити, запускається каскад згортання, і утворений тромб або повністю блокує артерію, або як плавучий ембол допливає до першого вузького місця й закупорює його. Результат — інфаркт.</div></div>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Чому труби такі ненадійні -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Чому труби такі ненадійні</h2>
+    <p>Уяви відділення швидкої допомоги: нестерпний біль у грудях, морфін у венах, електроди ЕКГ по всьому тілу, страх. У такій миті легко проклинати природу за те, що найважливіший м'яз тіла залежить від двох тонких розгалужених трубочок, схильних до фатальних закупорок.</p>
+    <div class="question-card">
+      <div class="question-label">Питання</div>
+      <div class="question-main">Чому еволюція наділила нас такою ненадійною системою трубопроводів?</div>
+    </div>
+    <p>Простої відповіді немає. Популярне еволюційне пояснення й досі покладає провину на нас самих, а не на вади конструкції. Це теорія невідповідності: система коронарного кровообігу була ефективним і надійним способом кровопостачання, доки приблизно сто років тому сучасний західний спосіб життя (куріння, надлишок насичених жирів, брак руху, стрес) не відрізнив нас від первісних мисливців-збирачів, тож сучасна епідемія — справа наших власних рук. Та останнім часом це дедалі частіше оскаржують, зокрема у світлі палеопатології, науки про хвороби далеких предків.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Мумії з атеромами -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Мумії з атеромами</h2>
+    <p>Сорок років тому Розалі Девід, тоді кураторка відділу єгиптології Манчестерського музею, зібрала команду фахівців із радіології, комп'ютерної томографії та інших неінвазивних методів і започаткувала Манчестерський проєкт дослідження мумій. Вони зібрали велику колекцію зразків тканин мумій з музеїв світу й сучасними методами виявили в багатьох ознаки серцево-судинних хвороб, а давні тексти, на їхню думку, пов'язують це зі способом життя.</p>
+    <p>Вони були не першими. Сліди кальцифікації в аорті мумії ще 1852 року помітив Йоганн Чернак, а сер Марк Арманд Раффер, на початку XX століття професор бактеріології Каїрської медичної школи, знайшов ураження артерій у сотень мумій (від 1580 року до нашої ери до 527 року нашої ери): на його зрізі величезна бляшка повністю блокує підключичну артерію. Атероми знайшли в артеріях фараонів Мернептаха, Рамсеса II, III, V і VI, Сеті I та багатьох інших.</p>
+    <p>2010 року Девід повідомила в «Ланцеті», що з шістнадцяти мумій із достатніми залишками серця й артерій значну кальцифікацію виявлено в дев'яти. Американсько-єгипетська група Грегорі Томаса (Каліфорнійський університет в Ірвайні) та Аделя Аллама (професор серцевої медицини, Університет аль-Азхар, Каїр) обстежила комп'ютерною томографією 52 мумії в Каїрському музеї: більш як половина мала кальцифікацію, а в принцеси Яхмес Мерітамон (народилася 1580 року до нашої ери, померла у віці трохи за сорок) знайшли найдавніший відомий випадок атеросклерозу коронарних артерій: усі гілки, що живили її серце, були заблоковані.</p>
+    <div class="final-quote">
+      <div class="final-text">Засмічені труби серця — не лише наслідок цигарок і жиру: за ними стоїть імунітет, а мумії свідчать, що ця біда старша за фастфуд.</div>
+    </div>
+  </div>
+
+</div>
+<script>
+const canvas=document.getElementById('stars'),ctx=canvas.getContext('2d');
+let W,H,stars=[],mx=0,my=0;
+function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight}
+resize();window.addEventListener('resize',()=>{resize();build()});
+function rand(a,b){return a+Math.random()*(b-a)}
+function build(){stars=[];const N=Math.floor(W*H/1800);for(let i=0;i<N;i++)stars.push({x:rand(0,W),y:rand(0,H),r:rand(.2,1.6),ts:rand(.004,.018),to:rand(0,Math.PI*2),b:rand(.3,1),col:Math.random()<.15?'#b9b7d6':Math.random()<.1?'#d7c9a4':'#b4bdd8',px:rand(.01,.06)})}
+build();
+document.addEventListener('mousemove',e=>{mx=(e.clientX/W-.5)*2;my=(e.clientY/H-.5)*2});
+let t=0;
+function draw(){ctx.clearRect(0,0,W,H);t+=.016;stars.forEach(s=>{const tw=.5+.5*Math.sin(t*s.ts*60+s.to),a=s.b*(.3+.7*tw),px=s.x+mx*s.px*W*.02,py=s.y+my*s.px*H*.02;ctx.beginPath();ctx.arc(px,py,s.r,0,Math.PI*2);ctx.fillStyle=s.col;ctx.globalAlpha=a;ctx.fill();ctx.globalAlpha=1});requestAnimationFrame(draw)}draw();
+function shootStar(){const el=document.createElement('div');el.className='shoot';const sx=rand(W*.1,W*.9),sy=rand(H*.05,H*.4),ang=rand(15,45),dist=rand(200,400),dur=rand(600,1000);el.style.cssText='left:'+sx+'px;top:'+sy+'px;';document.body.appendChild(el);const rad=ang*Math.PI/180;el.animate([{transform:'translate(0,0)',opacity:1},{transform:'translate('+dist*Math.cos(rad)+'px,'+dist*Math.sin(rad)+'px)',opacity:0}],{duration:dur,easing:'ease-in',fill:'forwards'}).onfinish=()=>el.remove()}
+function sched(){shootStar();setTimeout(sched,rand(4000,12000))}setTimeout(sched,3000);
+</script>
+<script>/*sl-readv2*/(function(){try{if(!localStorage.getItem("sl-migrated-v2")){var rm=[];for(var i=0;i<localStorage.length;i++){var sk=localStorage.key(i);if(sk&&sk.indexOf("sl-read-")===0)rm.push(sk);}rm.forEach(function(sk){localStorage.removeItem(sk)});localStorage.setItem("sl-migrated-v2","1");}document.querySelectorAll("a.nav-card").forEach(function(c){var h=c.getAttribute("href");if(h&&localStorage.getItem("sl-read-"+h))c.classList.add("read");});var k=location.pathname.split("/").pop();if(k&&k!=="index.html"&&k!==""){var content=document.querySelector(".content");if(content){var key="sl-read-"+k;var btn=document.createElement("button");btn.className="read-toggle";var update=function(){var isRead=!!localStorage.getItem(key);btn.textContent=isRead?"✓ Прочитано":"Позначити прочитаним";btn.classList.toggle("active",isRead);};btn.onclick=function(){if(localStorage.getItem(key))localStorage.removeItem(key);else localStorage.setItem(key,Date.now());update();};update();content.appendChild(btn);}}}catch(e){}})();</script>
+<script src="nav-drawer.js" defer></script>
+<script src="lang.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<script src="theme.js" data-native="light"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Starlight — За Дарвіном: Рак — це еволюція в мініатюрі</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Montserrat:wght@100;200;300;400&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{width:100%;min-height:100%;background:#edecf3;font-family:'Montserrat',sans-serif;color:rgba(52,58,94,.85);scroll-behavior:smooth}
+body{min-height:100vh;position:relative;overflow-x:hidden}
+canvas{position:fixed;inset:0;z-index:0}
+.nebula{position:fixed;inset:0;z-index:1;pointer-events:none}
+.nebula::before{content:'';position:absolute;width:70vw;height:70vw;top:50%;left:50%;transform:translate(-50%,-50%);background:radial-gradient(ellipse,rgba(120,160,200,.20) 0%,rgba(80,120,180,.12) 35%,transparent 70%);border-radius:50%;animation:breath 8s ease-in-out infinite alternate}
+.nebula::after{content:'';position:absolute;width:40vw;height:60vw;top:30%;left:60%;transform:translate(-50%,-50%);background:radial-gradient(ellipse,rgba(212,175,110,.16) 0%,transparent 60%);border-radius:50%;animation:breath 11s ease-in-out infinite alternate-reverse}
+@keyframes breath{from{transform:translate(-50%,-50%) scale(1)}to{transform:translate(-50%,-50%) scale(1.15)}}
+
+.content{position:relative;z-index:10;max-width:860px;margin:0 auto;padding:60px 32px 100px}
+.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:72px;opacity:0;animation:riseIn 1s .2s ease forwards}
+.back{font-size:11px;font-weight:400;letter-spacing:0.16em;color:rgba(52,58,94,.75);text-transform:uppercase;text-decoration:none;transition:color .4s;padding-bottom:4px;border-bottom:1px solid transparent}
+.back:hover{color:rgba(52,58,94,.9);border-bottom-color:rgba(52,58,94,.3)}
+.page-logo{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:24px;letter-spacing:.15em;color:transparent;background:linear-gradient(135deg,#8ab0ff,#c8d8ff,#fff,#d4af6e);-webkit-background-clip:text;background-clip:text}
+
+.page-title{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(42px,8vw,72px);letter-spacing:.1em;color:transparent;background:linear-gradient(135deg,#8ab0ff 0%,#c8d8ff 30%,#fff 50%,#d4af6e 70%,#c8d8ff 100%);-webkit-background-clip:text;background-clip:text;text-align:center;margin-bottom:16px;opacity:0;animation:riseIn 1.2s .4s ease forwards}
+.page-subtitle{text-align:center;font-size:12px;font-weight:400;letter-spacing:0.16em;color:rgba(52,58,94,.75);text-transform:uppercase;margin-bottom:64px;opacity:0;animation:riseIn 1s .7s ease forwards}
+
+.divider{display:flex;align-items:center;gap:16px;justify-content:center;margin:48px 0}
+.div-dot{width:3px;height:3px;border-radius:50%;background:rgba(52,58,94,.3)}
+.div-dot.big{width:5px;height:5px;background:rgba(52,58,94,.6);box-shadow:0 0 8px rgba(52,58,94,.3)}
+.div-line{width:60px;height:1px;background:linear-gradient(to right,transparent,rgba(52,58,94,.2),transparent)}
+
+.section{opacity:0;animation:riseIn 1s ease forwards;margin-bottom:56px}
+.section-title{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(24px,4vw,32px);letter-spacing:.08em;color:rgba(36,40,68,1);margin-bottom:24px;position:relative;padding-left:20px}
+.section-title::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:6px;height:6px;border-radius:50%;background:#8ab0ff;box-shadow:0 0 12px #8ab0ff}
+.section p{font-size:15px;font-weight:300;line-height:1.85;color:rgba(36,40,68,.9);margin-bottom:16px}
+.section p a{color:#3f4a9e;text-decoration:none;border-bottom:1px solid rgba(138,176,255,.35)}
+.section p a:hover{color:#3f4a9e}
+
+.hero-quote{text-align:center;padding:40px 20px;margin-bottom:24px;position:relative}
+.hero-quote::before,.hero-quote::after{content:'';position:absolute;left:50%;transform:translateX(-50%);width:80px;height:1px;background:linear-gradient(to right,transparent,rgba(212,175,110,.4),transparent)}
+.hero-quote::before{top:0}.hero-quote::after{bottom:0}
+.hero-text{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(22px,3.6vw,32px);line-height:1.4;color:transparent;background:linear-gradient(135deg,#8ab0ff,#c8d8ff,#fff,#d4af6e);-webkit-background-clip:text;background-clip:text;margin-bottom:18px}
+
+.phrases{display:grid;grid-template-columns:1fr;gap:16px;margin-top:20px}
+.phrase{background:rgba(52,58,94,.06);border:1px solid rgba(52,58,94,.14);border-radius:16px;padding:28px;transition:all .4s;position:relative;overflow:hidden;display:flex;gap:22px;align-items:flex-start}
+.phrase::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent);opacity:0;transition:opacity .4s}
+.phrase:hover{background:rgba(52,58,94,.10);border-color:rgba(52,58,94,.25);transform:translateY(-4px)}
+.phrase:hover::before{opacity:1}
+.phrase-icon{font-size:28px;flex-shrink:0;width:36px;text-align:center}
+.phrase-body{flex:1;min-width:0}
+.phrase-said{font-family:'Cormorant Garamond',serif;font-weight:400;font-style:italic;font-size:17px;line-height:1.5;color:rgba(36,40,68,.92);margin-bottom:12px}
+.reply-label{font-size:12px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:#3c6352;margin-bottom:6px}
+.reply-text{font-size:14px;font-weight:300;line-height:1.75;color:rgba(36,40,68,.9)}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;margin-top:20px}
+.card{background:rgba(52,58,94,.06);border:1px solid rgba(52,58,94,.14);border-radius:16px;padding:28px 24px;transition:all .4s;position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent);opacity:0;transition:opacity .4s}
+.card:hover{background:rgba(52,58,94,.10);border-color:rgba(52,58,94,.25);transform:translateY(-4px)}
+.card:hover::before{opacity:1}
+.card-icon{font-size:28px;margin-bottom:14px;display:block}
+.card-title{font-family:'Cormorant Garamond',serif;font-weight:400;font-size:18px;letter-spacing:.05em;color:rgba(36,40,68,.95);margin-bottom:10px}
+.card-text{font-size:14px;font-weight:300;line-height:1.75;color:rgba(36,40,68,.9)}
+
+.highlight{background:linear-gradient(135deg,rgba(138,176,255,.10),rgba(212,175,110,.07));border:1px solid rgba(138,176,255,.20);border-radius:20px;padding:36px 32px;margin-top:20px;position:relative;overflow:hidden}
+.highlight::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent)}
+.highlight p{font-size:15px;font-weight:300;line-height:1.85;color:rgba(36,40,68,.92);margin:0}
+.highlight em{font-style:normal;color:#7a5410}
+
+.warn{background:linear-gradient(135deg,rgba(178,60,46,.10),rgba(200,120,40,.05));border:1px solid rgba(178,60,46,.26);border-radius:20px;padding:32px 30px;margin-top:20px;position:relative;overflow:hidden}
+.warn::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(178,60,46,.4),transparent)}
+.warn p{font-size:15px;font-weight:300;line-height:1.85;color:rgba(96,44,32,.92);margin:0 0 12px}
+.warn p:last-child{margin-bottom:0}
+.warn em{font-style:normal;color:#9c2f22}
+
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
+.col{border-radius:16px;padding:24px;border:1px solid rgba(52,58,94,.14)}
+.col.bad{background:rgba(180,80,120,.06);border-color:rgba(180,80,120,.18)}
+.col.good{background:rgba(138,176,255,.06);border-color:rgba(138,176,255,.18)}
+.col-label{font-size:11px;font-weight:400;letter-spacing:0.16em;text-transform:uppercase;margin-bottom:14px}
+.col.bad .col-label{color:#242844}
+.col.good .col-label{color:#505b71}
+.col-text{font-family:'Montserrat',sans-serif;font-weight:400;font-style:normal;font-size:15px;line-height:1.75;color:rgba(36,40,68,.9)}
+.col-note{font-size:12px;font-weight:200;line-height:1.8;color:rgba(52,58,94,.85);margin-top:10px}
+@media (max-width:600px){.compare{grid-template-columns:1fr}}
+
+.question-card{background:linear-gradient(135deg,rgba(138,176,255,.08),rgba(212,175,110,.05));border:1px solid rgba(52,58,94,.15);border-radius:20px;padding:44px 36px;margin-top:24px;text-align:center;position:relative;overflow:hidden}
+.question-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(212,175,110,.5),transparent)}
+.question-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.3),transparent)}
+.question-label{font-size:11px;font-weight:400;letter-spacing:0.16em;text-transform:uppercase;color:rgba(52,58,94,.85);margin-bottom:18px}
+.question-main{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(22px,3.4vw,30px);color:transparent;background:linear-gradient(135deg,#8ab0ff,#c8d8ff,#fff,#d4af6e);-webkit-background-clip:text;background-clip:text;line-height:1.3}
+
+.final-quote{text-align:center;padding:50px 20px;margin-top:20px;position:relative}
+.final-quote::before,.final-quote::after{content:'';position:absolute;left:50%;transform:translateX(-50%);width:120px;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent)}
+.final-quote::before{top:0}.final-quote::after{bottom:0}
+.final-text{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(18px,2.6vw,24px);line-height:1.6;color:rgba(52,58,94,.88);max-width:620px;margin:0 auto}
+.final-text strong{font-weight:400;color:#7a5410}
+
+@keyframes riseIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.shoot{position:fixed;width:2px;height:2px;background:white;border-radius:50%;z-index:5;pointer-events:none}
+.shoot::after{content:'';position:absolute;top:50%;right:2px;transform:translateY(-50%);width:120px;height:1px;background:linear-gradient(to left,white,transparent)}
+.nav-card.read::after{content:'✓';position:absolute;top:12px;right:12px;width:22px;height:22px;border-radius:50%;background:rgba(212,175,110,.9);color:#080b1a;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;z-index:6;box-shadow:0 0 10px rgba(212,175,110,.5)}
+.read-toggle{display:block;margin:48px auto 0;padding:14px 32px;background:rgba(52,58,94,.06);border:1px solid rgba(52,58,94,.25);border-radius:100px;color:rgba(52,58,94,.8);font-family:'Montserrat',sans-serif;font-size:12px;font-weight:400;letter-spacing:0.14em;text-transform:uppercase;cursor:pointer;transition:all .3s;position:relative;z-index:10}.read-toggle:hover{background:rgba(212,175,110,.1);border-color:rgba(212,175,110,.4);color:rgba(36,40,68,.95)}.read-toggle.active{background:rgba(212,175,110,.18);border-color:rgba(212,175,110,.6);color:#7a5410}
+
+/* sl-light-v1 — світла тема (dark→light) */
+html{color:rgba(52,58,94,.9)!important}
+.page-title,.hero-text,.question-main,.page-logo{background:linear-gradient(135deg,#5261c2,#7a5fbe,#313868,#a9772e,#5f63bd)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
+.section-title{color:#242844!important}
+.section-title::before,.div-dot.big{background:#5261c2!important;box-shadow:0 0 12px rgba(82,97,194,.4)!important}
+.section p a{color:#5a3f9e!important;border-bottom-color:rgba(122,95,190,.45)!important}
+.section p a:hover{color:#3f4a9e!important}
+.highlight em,.final-text strong{color:#7a5410!important}
+.warn em{font-style:normal;color:#9c2f22!important}
+.warn p{color:rgba(96,44,32,.92)!important}
+.card,.phrase{background:rgba(52,58,94,.05)!important;border-color:rgba(52,58,94,.14)!important}
+.card:hover,.phrase:hover{background:rgba(52,58,94,.09)!important;border-color:rgba(52,58,94,.25)!important}
+.card-title{color:#242844!important}.card-text{color:rgba(36,40,68,.9)!important}
+.phrase-icon{color:#7a5410!important}
+.phrase-said{color:#242844!important}
+.reply-text{color:rgba(36,40,68,.92)!important}
+.reply-label{color:#146239!important}
+.highlight{background:linear-gradient(135deg,rgba(82,97,194,.08),rgba(148,103,23,.07))!important;border-color:rgba(52,58,94,.16)!important}
+.highlight p{color:rgba(36,40,68,.9)!important}
+.warn{background:linear-gradient(135deg,rgba(178,60,46,.10),rgba(200,120,40,.05))!important;border-color:rgba(178,60,46,.26)!important}
+.question-card{background:linear-gradient(135deg,rgba(82,97,194,.08),rgba(148,103,23,.06))!important;border-color:rgba(52,58,94,.15)!important}
+.col-label{color:#242844!important}
+.col.bad .col-label{color:#9c2f22!important}
+.col.good .col-label{color:#146239!important}
+.col.good{background:rgba(31,122,77,.07)!important;border-color:rgba(31,122,77,.22)!important}
+.col.bad{background:rgba(178,60,46,.06)!important;border-color:rgba(178,60,46,.20)!important}
+.col-text{color:rgba(36,40,68,.9)!important}
+.col-note{color:rgba(52,58,94,.8)!important}
+.final-text{color:rgba(52,58,94,.9)!important}
+.nebula::before{background:radial-gradient(ellipse,rgba(150,140,220,.16) 0%,rgba(120,150,230,.09) 35%,transparent 70%)!important}
+.nebula::after{background:radial-gradient(ellipse,rgba(220,150,180,.10) 0%,transparent 60%)!important}
+.shoot{background:#7a5fbe!important}
+.shoot::after{background:linear-gradient(to left,#7a5fbe,transparent)!important}
+.read-toggle{color:#4a4f78!important;border-color:rgba(52,58,94,.25)!important}
+.read-toggle:hover{background:rgba(148,103,23,.10)!important;border-color:rgba(148,103,23,.4)!important;color:#2c2c2c!important}
+.read-toggle.active{background:rgba(148,103,23,.16)!important;border-color:rgba(148,103,23,.55)!important;color:#7a5410!important}
+.soft{background:linear-gradient(135deg,rgba(110,200,160,.08),rgba(138,176,255,.05));border:1px solid rgba(110,200,160,.22);border-radius:20px;padding:32px 30px;margin-top:20px;position:relative;overflow:hidden}
+.soft p{font-size:15px;font-weight:300;line-height:1.85;color:#146239;margin:0}
+.soft em{font-style:normal;color:#146239}
+.quote-block{padding:28px 28px;border-left:2px solid rgba(148,103,23,.45);margin:24px 0;background:rgba(212,175,110,.08);border-radius:0 16px 16px 0}
+.quote-block p{font-family:'Cormorant Garamond',serif;font-weight:400;font-style:italic;font-size:18px;line-height:1.6;color:rgba(36,40,68,.94);margin-bottom:10px}
+.qa{font-size:11px;font-weight:400;letter-spacing:0.14em;text-transform:uppercase;color:#7a5410}
+.key-tag{display:inline-block;font-size:9.5px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:#7a5410;background:rgba(212,175,110,.14);border:1px solid rgba(212,175,110,.4);border-radius:100px;padding:3px 10px;margin-left:10px;vertical-align:middle}
+.rule-num{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:15px;color:rgba(52,58,94,.5);margin-right:8px}
+.safin-note{font-size:12.5px;font-weight:300;font-style:italic;color:rgba(52,58,94,.68);margin-top:8px}
+.hero-author{font-size:11px;font-weight:400;letter-spacing:0.18em;text-transform:uppercase;color:rgba(52,58,94,.85);margin-top:18px}
+.reply{margin-top:14px;padding-top:14px;border-top:1px solid rgba(31,122,77,.32)}
+.reply-label{font-family:'Montserrat',sans-serif;font-size:12px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:#146239;margin-bottom:10px}
+.reply-text{font-family:'Montserrat',sans-serif;font-style:normal;font-size:15px;font-weight:400;line-height:1.75;color:rgba(36,40,68,.92)}
+.num-list{display:grid;gap:10px;margin-top:20px}
+.num-row{display:flex;gap:14px;align-items:flex-start;background:rgba(52,58,94,.05);border:1px solid rgba(52,58,94,.13);border-radius:14px;padding:16px 18px}
+.num-badge{flex-shrink:0;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:13px;color:#7a5410;background:rgba(212,175,110,.16);border:1px solid rgba(212,175,110,.45)}
+.num-text{font-size:14.5px;font-weight:300;line-height:1.75;color:rgba(36,40,68,.9)}
+.page-subtitle{text-wrap:balance}
+</style></head>
+<body>
+<canvas id="stars"></canvas>
+<div class="nebula"></div>
+
+<div class="content">
+  <div class="header">
+    <a class="back" href="index.html">Home</a>
+    <span class="page-logo">Starlight</span>
+  </div>
+
+  <h1 class="page-title">Рак — це еволюція в мініатюрі</h1>
+  <p class="page-subtitle">Пухлина мозку, мутації в усіх нас і дитячий лейкоз: чому рак так важко вилікувати</p>
+
+  <!-- Hero -->
+  <div class="section" style="animation-delay:.9s">
+    <div class="hero-quote">
+      <div class="hero-text">Рак майже неможливо вилікувати, бо пухлина — не однорідна купа клітин, а мініатюрна екосистема, де клони еволюціонують за законами Дарвіна.</div>
+      <div class="hero-author">Джеремі Тейлор · «Здоров'я за Дарвіном»</div>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Операція в Кембриджі -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Операція в Кембриджі</h2>
+    <p>О пів на одинадцяту ранку в операційній Аденбрукської лікарні в Кембриджі 55-річного Браяна Фернлі під загальним наркозом переклали на операційний стіл і зафіксували голову в рамці. Колін Уоттс, фахівець з операцій на мозку, виголив смугу на голові від лівого вуха через тім'я й за допомогою комп'ютерної стереотаксії окреслив ділянку розміром із комп'ютерну мишу.</p>
+    <p>Електроніж із вольфрамовим наконечником розрізав шкіру до кістки, Уоттс зняв клапоть скальпа, розкрив череп і тверду мозкову оболонку, і в операційній побачили випнуту на поверхні мозку ґулю завбільшки з невелике куряче яйце, яскраво-червону на тлі блідої здорової тканини. Це гліобластома — найпоширеніша форма раку мозку й найруйнівніша.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Гліобластома -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Гліобластома</h2>
+    <p>Вона виникає в нейроглії — допоміжних клітинах, які утворюють каркас мозку й живлять нейрони. Команда Уоттса оперує 80–100 гліобластом на рік. Прогноз украй поганий: попри операцію, променеву терапію та хіміотерапію темозоломідом, середня виживаність становить менше п'яти місяців, а довше за два роки живе менше чверті пацієнтів.</p>
+    <p>Проблема почасти в тому, що повністю видалити ракову тканину, не пошкодивши мозок, майже неможливо, а гематоенцефалічний бар'єр заважає доставці ліків. Тому рецидиви надзвичайно часті, а повторні операції мозок переносить погано: когнітивні порушення, агональний стан, смерть.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Пітер Фрайатт -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Пітер Фрайатт</h2>
+    <p>На цьому тлі Пітера Фрайатта можна назвати щасливчиком: гліобластому йому видалили в жовтні 2011 року, і він із гордістю показує невеликий рубець. Але операція глибоко інвазивна.</p>
+    <div class="quote-block"><p>«Вони вирізали стільки, скільки було можливо. А разом із частиною мого мозку зникла й частина мене. Але тут нічого не вдієш.» — Пітер Фрайатт</p></div>
+    <p>Мова в нього трохи нечітка, йому важко добирати слова, пам'ять на технічні деталі вже не та, що в менеджера вищої ланки в авіаційній галузі. Перші симптоми були напрочуд неспецифічними: млявість і сонливість, як після грипу, тільки такі, що не минають.</p>
+    <p>Сімейний медик вирішив, що в Пітера цукровий діабет, і виписав ліки. Пітер заперечив і попросив направлення на сканування мозку; медик ухилився (це дорого для Національної служби охорони здоров'я), і тоді Пітер скористався особистою страховкою, бо інтуїція підказувала серйознішу проблему. За два дні йому зателефонували на роботу: «Ми виявили пухлину головного мозку» (завбільшки приблизно з два суглоби пальця).</p>
+    <p>Через два роки після операції йому важко робити багато з того, що раніше він робив, не замислюючись: сили вже не ті, читання вимагає таких зусиль, що він здається й вмикає телевізор, водити йому заборонено. Гірше того, пухлина знову росте: сканування показало два нові утворення завбільшки з ніготь, і йому провели повторний курс темозоломіду.</p>
+    <div class="quote-block"><p>«Півроку тому побачили дві невеликі пухлини. Одну знищили, але інша трохи виросла.» — Пітер Фрайатт</p></div>
+    <p>Медики ухильно відповідають на запитання «скільки мені залишилося?», і сам він гадає, що від одного дня до десяти років.</p>
+    <div class="quote-block"><p>«Я хотів би позбутися цієї пухлини, щоб мені більше не доводилося приймати цю клятущу купу таблеток. Я хочу бути здоровим і сильним, як раніше, багато ходити пішки, грати в гольф. Але медики не кажуть мені, чи це можливо: вони й самі цього не знають.» — Пітер Фрайатт</p></div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Пухлина — не однорідна маса -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Пухлина — не однорідна маса</h2>
+    <p>За кілька годин до операції Браянові ввели 5-амінолевулінову кислоту (5-АЛК). Ракові клітини з прискореним метаболізмом активно її поглинають і під ультрафіолетом світяться яскраво-рожевим, що допомагає відрізнити злоякісну й некротизовану тканину від здорової. Для Уоттса флуоресценція дозволяла ще й чітко бачити межі пухлини та вибірково вирізати крихітні зразки з різних її частин у міру просування вглиб: за годину він вирізав шість зразків і відправив до лабораторії геноміки раку, а потім видалив рештки пухлини.</p>
+    <p>Багато хто думає, що рак — це однорідне скупчення злоякісних клітин, які неконтрольовано ростуть і діляться. Але головна причина агресивності гліобластоми й складності її лікування — значна гетерогенність: пухлина не монолітний блок однакових клітин, а безліч субпопуляцій з різними геномами, типами мутацій і характером активності генів.</p>
+    <p>Досі це майже не вивчали, бо стандартна біопсія бере один зразок, якого замало для всієї генетичної варіабельності. Кембриджські дослідники скористалися тим, що гліобластому видаляють частинами, і взяли зразки з різних ділянок, дослідивши їх усі до найдрібніших деталей.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Рак як еволюція -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Рак як еволюція</h2>
+    <p>Останні двадцять років еволюційна біологія активно проникла в онкологію: науковці розглядають рак як мініатюрну екосистему з міріадів генетично мінливих клітинних організмів — клонів, розподілених по пухлині. Клони борються за виживання, як тварини й рослини: клімат, доступність живлення та інші чинники створюють тиск відбору й зумовлюють диференційоване виживання, тобто стимулюють еволюцію. Ракові клітини змагаються за їжу й кисень і мають різну стійкість до імунної системи та токсичної хіміотерапії; виживають найжиттєздатніші клони й стають домінантним «видом» в екосистемі пухлини.</p>
+    <div class="highlight"><p><strong>Генетична гетерогенність зумовлює агресивність пухлини: що вона вища, то важче пухлину знищити.</strong></p></div>
+    <p>Результати кембриджського дослідження перегукуються з дослідженнями всіх типів раку в світі й наближають до відповідей на запитання:</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">чому взагалі виникає рак;</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">як рак перетворюється з безневинного доброякісного утворення на агресивну злоякісну пухлину;</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">чому пухлина метастазує і чому клітини з деяких первинних осередків віддають перевагу певним органам;</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">чому метастази завжди фатальні.</div></div>
+    </div>
+    <p>Еволюційна медицина вже пропонує й нові підходи до лікування.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Усі ми мутанти -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Усі ми мутанти</h2>
+    <p>Усі ми мутанти: це показують дослідження Мела Гривза з Центру еволюції раку Інституту онкологічних досліджень (Велика Британія). Якщо тобі за сорок, поглянь на шкіру: там безліч родимок і пігментних плям (невусів). Більшість із них безпечні, але генетичний аналіз багатьох знаходить патологічні мутації в онкогені BRAF, здатному запускати неконтрольований ріст. У зразку шкіри літньої людини з «печінковими» плямами є сотні клонів з інактивувальними мутаціями в гені p53 — «шефі клітинної поліції» (у нормі він забезпечує відновлення пошкоджених клітин і змушує гинути ті, що не підлягають ремонту).</p>
+    <div class="quote-block"><p>«Якщо ретельно просканувати тіло будь-якої людини, закладаюся, там знайдеться безліч приводів для тривоги… Особисто я ніколи не погодився б на таке сканування! Чи означає це, що рак є в усіх людей? Так!» — Мел Гривз</p></div>
+    <p>Те саме стосується й мене: якби я раптово помер сьогодні, прискіпливий фахівець під час розтину майже напевно знайшов би в моїй простаті ділянки передракових змін (початковий неінвазивний рак, рак in situ), а також осередки в щитоподібній залозі, легенях, нирках, товстій кишці та підшлунковій залозі.</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">У Данії розтини жінок із вікової групи ризику раку грудей, які померли від інших причин, показали, що у 39 % був безсимптомний початковий неінвазивний рак.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">Навіть у дітей (ризик клінічного раку від 1 до 15 років — близько 1 до 800) у 1 % новонароджених є безсимптомні передракові мутації, здатні дати гострий лімфобластний лейкоз.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">А з урахуванням мутацій, пов'язаних із нейробластомою й раком нирок, прихований передраковий стан є в п'ятої частини новонароджених.</div></div>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Рак як лотерея -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Рак як лотерея</h2>
+    <p>У певному сенсі рак — лотерея. Епітеліальні клітини й кістковий мозок виробляють 10¹¹ клітин на добу, тобто сто мільярдів, і за таких темпів поділу навіть за низької частоти мутацій вони неминуче накопичуються.</p>
+    <p>Сучасний спосіб життя ситуацію загострює: сонячні ванни, надлишок червоного м'яса, алкоголь і куріння. У жінок тканини грудей і яєчників зазнають хронічної дії високих рівнів статевих гормонів через відсутність ранньої та регулярної вагітності й довгого годування груддю. Ці культурні тенденції примножують ризики, що випливають із «похибок нашого дизайну» (еволюційних компромісів), наприклад поєднання світлої шкіри північан і нав'язливої ідеї засмаги; збільшена тривалість життя розширює часовий інтервал для генетичних аварій.</p>
+    <div class="quote-block"><p>«На тлі такого мутагенного безладу справжнє диво, що ми здатні дожити до дев'яноста років, маючи ризик розвитку раку „лише“ один до трьох.» — Мел Гривз</p></div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Між двох вогнів -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Між двох вогнів</h2>
+    <p>Імовірно, стеля захворюваності зумовлена тим, що більшість мутацій нейтральні або нефункціональні: це мутації-«пасажири», а не «водії» пухлини. Навіть мутації в онкогенах і антионкогенах можуть виникати не в тій тканині або не в той час, щоб клони почали експансію; іноді інші гени одразу знищують мутовані клітини, а іноді потрібні ще додаткові мутації.</p>
+    <p>Та передракових уражень більше, ніж пухлин, і спокуса їх ігнорувати небезпечна: з трьох людей один, якщо проживе досить довго, захворіє на рак, а нещодавнє дослідження дає для тих, хто народився після 1960 року, цифру один до двох. Потрібно зрозуміти, чому більша частина передракових змін може тихо сидіти в органах і тканинах десятиліттями й або регресувати, або не завдавати шкоди, тоді як інші раптом оживають і стрімко переростають у небезпечну для життя хворобу.</p>
+    <div class="highlight"><p><strong>Розуміння динаміки еволюції раку може докорінно змінити онкологію.</strong></p></div>
+    <p>Сьогодні лікування опиняється «між двох вогнів»: з одного боку, ризик недостатньої діагностики випадків, що розвиваються з доброякісних уражень, з другого — гіпердіагностика, коли медики оперують чи проводять хіміотерапію за передракових змін зі страху, що ті стануть злоякісними.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Лейкози: простий і складний -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Лейкози: простий і складний</h2>
+    <p>Мел Гривз спеціалізується на лейкозах. Їх останнім часом навчилися лікувати досить успішно, почасти тому, що їхній патогенез простіший (потрібно менше мутацій), ніж у більшості солідних пухлин.</p>
+    <p>Головна історія успіху — хронічний мієлоїдний лейкоз (ХМЛ), одна з найпростіших форм раку: його спричиняє лише одна мутація-драйвер. Він виникає в кістковому мозку, де зі стовбурових клітин утворюються червоні й білі клітини крові, і вражає білі клітини — гранулоцити. Найпоширеніші з них — нейтрофіли, класичні фагоцити: вони мігрують до місця інфекції й поглинають мікробів, а гинуть на місці «битви», утворюючи гній. Далі все відбувається так:</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">1</div><div class="num-text">Під час поділу стовбурових клітин ген ABL із довгого плеча 9-ї хромосоми випадково переміщується в 22-гу (транслокація) і з'єднується з геном BCR, даючи гібридний ген BCR-ABL.</div></div>
+      <div class="num-row"><div class="num-badge">2</div><div class="num-text">Він виробляє мутантний фермент тирозинкіназу, яка в нормі працює як вимикач поділу клітин; гібридний ген залишає вимикач завжди «увімкненим».</div></div>
+      <div class="num-row"><div class="num-badge">3</div><div class="num-text">Клітина не може повністю диференціюватися в зрілий гранулоцит, але й не може перестати ділитися, тож кістковий мозок і селезінка забиваються незрілими клітинами.</div></div>
+    </div>
+    <p>ХМЛ лікують інгібітором тирозинкіназ (іматиніб, «Глівек»): якщо приймати його щодня, «як ти чистиш зуби», хворобу можна тримати під контролем десятиліттями. Але повністю вилікувати її не можна: під дією ліків ракові стовбурові клітини просто «засинають» і миттєво прокинуться, якщо ліки припинити. ХМЛ відзначається високою генетичною стабільністю: одна мутація-драйвер, і всі клітини несуть ідентичну копію, тому таргетна терапія працює, хоча з часом можуть виникати додаткові мутації стійкості.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Гострий лімфобластний лейкоз -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Гострий лімфобластний лейкоз</h2>
+    <p>Гострий лімфобластний лейкоз (ГЛЛ) лікується значно важче й потребує «коктейлю» хіміопрепаратів, хоча сьогодні успіх лікування зазвичай перевищує 90 % (у різних випадках по-різному, відповідно до мутаційної складності). Найпоширеніша форма вражає стовбурові клітини, з яких утворюються В-лімфоцити — ключовий компонент адаптивного імунітету: завдяки майже безмежній варіабельності можна швидко виробити армію клонів, націлених на конкретні антигени.</p>
+    <p>Як і за ХМЛ, подію ініціює злиття двох генів — ETV6 і RUNX1: попередники В-клітин не дозрівають, а швидко й безконтрольно діляться, і їхнє накопичення в кістковому мозку порушує виробництво нормальних клітин крові. Звідси в дітей:</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">втома й анемія (мало червоних клітин);</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">кровотечі та синці без причини (мало тромбоцитів);</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">знижена опірність до інфекцій.</div></div>
+    </div>
+    <p>Гібридний ген не успадковується, а виникає з нових мутацій у будь-який момент від шостого тижня ембріонального розвитку (коли ембріон починає виробляти власну кров) до народження. Оскільки стовбурові клітини кісткового мозку діляться надзвичайно швидко, помилки неминучі, і близько 1 % дітей (одна дитина зі ста) народжується з цим гібридним геном. Але захворюваність на ГЛЛ — лише 1 на 2000, тобто переважна більшість носіїв ніколи не хворіє. Гривз із колегами думають, що наблизилися до розгадки: чому хворіють лише деякі, відповідає дарвінівська еволюція та різке скорочення впливу патогенів на організм порівняно з тим, що було сто років тому й раніше.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Подвійний удар -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Подвійний удар</h2>
+    <p>Як і автоімунні хвороби, ГЛЛ іде слідом за зростанням рівня життя: у західних країнах захворюваність значно зросла з середини минулого століття й далі збільшується приблизно на 1 % на рік. За Гривзом, це хвороба «подвійного удару»:</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">1</div><div class="num-text"><strong>Перший удар</strong> — утворення гібридного гена ще в утробі.</div></div>
+      <div class="num-row"><div class="num-badge">2</div><div class="num-text"><strong>Другий удар</strong> — ненормальна реакція імунної системи на виражену інфекцію в дітей після раннього віку, у якому малюки зазвичай зазнають найінтенсивніших інфекційних атак, що допомагають імунітету тренуватися й дозрівати.</div></div>
+    </div>
+    <p>Якщо імунна система не натренована й розрегульована (як часто в сучасних дітей), «відкладений» другий удар перенапружує клітини кісткового мозку, що розмножуються, і стимулює критичний набір вторинних мутацій. Гіпотеза про «відкладений інфекційний чинник» повністю узгоджується з гігієнічною гіпотезою, за якою сучасні епідемії алергій і автоімунних хвороб зумовлені відсутністю раннього контакту з широким колом паразитів, грибів і бактерій, повсюдних за часів предків.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Як це відбувається -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Як це відбувається</h2>
+    <p>Лейкемія зазвичай розвивається в дітей 2–5 років і рідко після 12. Припускається (достеменно невідомо), що клони попередників В-клітин із гібридним геном через якийсь час після народження вимирають, але Гривз встановив, що іноді вони виживають до приходу відкладеного інфекційного чинника.</p>
+    <p>Гібридний ген вмикає в попередниках В-лімфоцитів молекулу — рецептор еритропоетину, який у нормі активний лише в попередниках червоних клітин, де змушує ділитися й не дає вмирати. Тобто гібридний ген використовує механізм виживання, призначений для іншого типу клітин.</p>
+    <p>Коли через роки дитина потрапляє під дію відкладеної інфекції, імунна система запускає інтенсивну реакцію, і організм виробляє ТФР-бета, який знижує запалення, зупиняючи поділ попередників лімфоцитів і мобілізацію імунних клітин. Але лімфоцити з гібридним геном до ТФР-бета глухі: нормальні лімфоцити гальмуються, а мутантні продовжують активно ділитися й домінують у кістковому мозку. Інфекція прискорює збільшення кількості мутантних клонів коштом нормальних, і це прелюдія до симптоматичної лейкемії.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Недолугий дизайн еволюції -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Недолугий дизайн еволюції</h2>
+    <p>Гривз встановив і те, як лімфоцити з гібридним геном накопичують мутації. Винен процес, який еволюція створила виключно для лімфоїдних клітин і який приховує серйозний дефект. Щоб В-клітини виробляли широку різноманітність антитіл, молекули імуноглобуліну мають гіперваріабельні ділянки, здатні швидко перебудовуватися.</p>
+    <p>Близько 500 мільйонів років тому наші перші хребетні предки обзавелися двома рекомбінантними ферментами — RAG1 і RAG2. Вони цілеспрямовано змушують мутувати гени імуноглобулінів, створюючи незліченні рекомбінації; вони активні лише в лімфоїдних клітинах і в нормі вимикаються, коли клітина перестає ділитися й стає зрілим В-лімфоцитом. Але за наявності гібридного гена клітини продовжують ділитися й не досягають зрілості, RAG1 і RAG2 не вимикаються, їх стає стільки, що генів імуноглобуліну їм не вистачає, і вони «полюють» на інші гени. Точно спрямований мутагенний вплив переростає в рекомбінантний хаос, і кількість додаткових мутацій зростає до десятка й більше.</p>
+    <div class="quote-block"><p>«Еволюція не створює ідеальних механізмів, як нам хотілося б, вона просто обирає оптимальні. І в цьому разі побічним ефектом такого механізму імунного захисту може бути розвиток раку крові в дитячому віці. Це приклад не дуже розумного еволюційного дизайну, коли одна речовина може бути водночас необхідною й небезпечною для життя.» — Мел Гривз</p></div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Докази з епідеміології -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Докази з епідеміології</h2>
+    <p>Остаточних доказів ролі інфекції як «другого ключового чинника» немає через низьку загальну захворюваність. Але дослідження у Великій Британії, Скандинавії та Каліфорнії показали, що відвідування дитячих центрів, де малюки рано зазнають інтенсивнішого й різноманітнішого впливу інфекцій, певною мірою захищає від ГЛЛ.</p>
+    <p>У колишній Східній Німеччині держава заохочувала матерів швидко повертатися до роботи й віддавати дітей до величезних центрів денного перебування, і захворюваність на лейкемію там була втричі нижчою, ніж у Західній Німеччині. Після об'єднання від цього інституту відмовилися на користь домашнього виховання, і захворюваність швидко зрівнялася із західною.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Кластери лейкемії -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Кластери лейкемії</h2>
+    <p>Найбільше переконали дослідників двадцять років вивчення «кластерів лейкемії» — невеликих зон із підвищеною захворюваністю.</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Сіскейл</strong> поруч із підприємством із переробки ядерних відходів Селлафілд (Камбрія, Велика Британія): з 1955 по 1973 рік випадків дитячої лейкемії було вдесятеро більше за очікуване. Спершу звинуватили радіацію, але розслідування показало, що її рівень у містечку недостатній, щоб викликати рак. Епідеміолог Лео Кінлен (Оксфорд) указав на інше: великий приплив будівельників, робітників і фахівців у раніше тихе віддалене село різко збільшив кількість нових інфекцій, яким почали піддаватися діти старші за два роки.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Фаллон</strong> (Невада; Центр бойової підготовки авіації ВМС США): у 1999–2003 роках було 13 випадків дитячої лейкемії за очікуваних менш ніж одного. Мешканці звинувачували розливи канцерогенного пального JP-8 (2000 року використано 34 мільйони галонів), але офіційне розслідування не пов'язало зростання з конкретним забруднювачем. Змінилася чисельність населення: до початку 1990-х було 7500 постійних мешканців, потім близько 20 тисяч, а до 2000 року — 55 тисяч (військовослужбовці, будівельники, обслуговувальний персонал).</div></div>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Школа в Мілані -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Школа в Мілані</h2>
+    <p>Тепер Гривз досліджує кластер в одній початковій школі в Мілані: сім випадків, із них чотири протягом місяця (у школі такого розміру можна очікувати щонайбільше один випадок за п'ятнадцять років). Діти 3–11 років захворіли майже одночасно, тож можливий спільний зовнішній тригер. Кілька місяців тому в школі була епідемія свинячого грипу, і хоча в середньому ним перехворіла одна дитина з трьох, перехворіли всі семеро, хто захворів на лейкемію:</p>
+    <div class="quote-block"><p>«Через малу вибірку статистика не надто переконлива, але вона вказує, що свинячий грип міг слугувати тим самим другим відкладеним чинником.» — Мел Гривз</p></div>
+    <p>Оксфордське дослідження всіх випадків ГЛЛ у Великій Британії за тридцять із лишком років виявило два піки, обидва — через шість місяців після сезонної епідемії грипу.</p>
+    <div class="final-quote">
+      <div class="final-text">Рак не чужий зловмисник, а побічний продукт тих самих законів еволюції, що створили й нас, і саме розуміння цих законів відкриває нові шляхи до лікування.</div>
+    </div>
+  </div>
+
+</div>
+<script>
+const canvas=document.getElementById('stars'),ctx=canvas.getContext('2d');
+let W,H,stars=[],mx=0,my=0;
+function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight}
+resize();window.addEventListener('resize',()=>{resize();build()});
+function rand(a,b){return a+Math.random()*(b-a)}
+function build(){stars=[];const N=Math.floor(W*H/1800);for(let i=0;i<N;i++)stars.push({x:rand(0,W),y:rand(0,H),r:rand(.2,1.6),ts:rand(.004,.018),to:rand(0,Math.PI*2),b:rand(.3,1),col:Math.random()<.15?'#b9b7d6':Math.random()<.1?'#d7c9a4':'#b4bdd8',px:rand(.01,.06)})}
+build();
+document.addEventListener('mousemove',e=>{mx=(e.clientX/W-.5)*2;my=(e.clientY/H-.5)*2});
+let t=0;
+function draw(){ctx.clearRect(0,0,W,H);t+=.016;stars.forEach(s=>{const tw=.5+.5*Math.sin(t*s.ts*60+s.to),a=s.b*(.3+.7*tw),px=s.x+mx*s.px*W*.02,py=s.y+my*s.px*H*.02;ctx.beginPath();ctx.arc(px,py,s.r,0,Math.PI*2);ctx.fillStyle=s.col;ctx.globalAlpha=a;ctx.fill();ctx.globalAlpha=1});requestAnimationFrame(draw)}draw();
+function shootStar(){const el=document.createElement('div');el.className='shoot';const sx=rand(W*.1,W*.9),sy=rand(H*.05,H*.4),ang=rand(15,45),dist=rand(200,400),dur=rand(600,1000);el.style.cssText='left:'+sx+'px;top:'+sy+'px;';document.body.appendChild(el);const rad=ang*Math.PI/180;el.animate([{transform:'translate(0,0)',opacity:1},{transform:'translate('+dist*Math.cos(rad)+'px,'+dist*Math.sin(rad)+'px)',opacity:0}],{duration:dur,easing:'ease-in',fill:'forwards'}).onfinish=()=>el.remove()}
+function sched(){shootStar();setTimeout(sched,rand(4000,12000))}setTimeout(sched,3000);
+</script>
+<script>/*sl-readv2*/(function(){try{if(!localStorage.getItem("sl-migrated-v2")){var rm=[];for(var i=0;i<localStorage.length;i++){var sk=localStorage.key(i);if(sk&&sk.indexOf("sl-read-")===0)rm.push(sk);}rm.forEach(function(sk){localStorage.removeItem(sk)});localStorage.setItem("sl-migrated-v2","1");}document.querySelectorAll("a.nav-card").forEach(function(c){var h=c.getAttribute("href");if(h&&localStorage.getItem("sl-read-"+h))c.classList.add("read");});var k=location.pathname.split("/").pop();if(k&&k!=="index.html"&&k!==""){var content=document.querySelector(".content");if(content){var key="sl-read-"+k;var btn=document.createElement("button");btn.className="read-toggle";var update=function(){var isRead=!!localStorage.getItem(key);btn.textContent=isRead?"✓ Прочитано":"Позначити прочитаним";btn.classList.toggle("active",isRead);};btn.onclick=function(){if(localStorage.getItem(key))localStorage.removeItem(key);else localStorage.setItem(key,Date.now());update();};update();content.appendChild(btn);}}}catch(e){}})();</script>
+<script src="nav-drawer.js" defer></script>
+<script src="lang.js" defer></script>
+</body>
+</html>
