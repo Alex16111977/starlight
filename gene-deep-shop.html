@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<script src="theme.js" data-native="light"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Starlight — Розумний ген: Кухня, магазин і подорожі</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Montserrat:wght@100;200;300;400&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{width:100%;min-height:100%;background:#edecf3;font-family:'Montserrat',sans-serif;color:rgba(52,58,94,.85);scroll-behavior:smooth}
+body{min-height:100vh;position:relative;overflow-x:hidden}
+canvas{position:fixed;inset:0;z-index:0}
+.nebula{position:fixed;inset:0;z-index:1;pointer-events:none}
+.nebula::before{content:'';position:absolute;width:70vw;height:70vw;top:50%;left:50%;transform:translate(-50%,-50%);background:radial-gradient(ellipse,rgba(120,160,200,.20) 0%,rgba(80,120,180,.12) 35%,transparent 70%);border-radius:50%;animation:breath 8s ease-in-out infinite alternate}
+.nebula::after{content:'';position:absolute;width:40vw;height:60vw;top:30%;left:60%;transform:translate(-50%,-50%);background:radial-gradient(ellipse,rgba(212,175,110,.16) 0%,transparent 60%);border-radius:50%;animation:breath 11s ease-in-out infinite alternate-reverse}
+@keyframes breath{from{transform:translate(-50%,-50%) scale(1)}to{transform:translate(-50%,-50%) scale(1.15)}}
+
+.content{position:relative;z-index:10;max-width:860px;margin:0 auto;padding:60px 32px 100px}
+.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:72px;opacity:0;animation:riseIn 1s .2s ease forwards}
+.back{font-size:11px;font-weight:400;letter-spacing:0.16em;color:rgba(52,58,94,.75);text-transform:uppercase;text-decoration:none;transition:color .4s;padding-bottom:4px;border-bottom:1px solid transparent}
+.back:hover{color:rgba(52,58,94,.9);border-bottom-color:rgba(52,58,94,.3)}
+.page-logo{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:24px;letter-spacing:.15em;color:transparent;background:linear-gradient(135deg,#8ab0ff,#c8d8ff,#fff,#d4af6e);-webkit-background-clip:text;background-clip:text}
+
+.page-title{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(42px,8vw,72px);letter-spacing:.1em;color:transparent;background:linear-gradient(135deg,#8ab0ff 0%,#c8d8ff 30%,#fff 50%,#d4af6e 70%,#c8d8ff 100%);-webkit-background-clip:text;background-clip:text;text-align:center;margin-bottom:16px;opacity:0;animation:riseIn 1.2s .4s ease forwards}
+.page-subtitle{text-align:center;font-size:12px;font-weight:400;letter-spacing:0.16em;color:rgba(52,58,94,.75);text-transform:uppercase;margin-bottom:64px;opacity:0;animation:riseIn 1s .7s ease forwards}
+
+.divider{display:flex;align-items:center;gap:16px;justify-content:center;margin:48px 0}
+.div-dot{width:3px;height:3px;border-radius:50%;background:rgba(52,58,94,.3)}
+.div-dot.big{width:5px;height:5px;background:rgba(52,58,94,.6);box-shadow:0 0 8px rgba(52,58,94,.3)}
+.div-line{width:60px;height:1px;background:linear-gradient(to right,transparent,rgba(52,58,94,.2),transparent)}
+
+.section{opacity:0;animation:riseIn 1s ease forwards;margin-bottom:56px}
+.section-title{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(24px,4vw,32px);letter-spacing:.08em;color:rgba(36,40,68,1);margin-bottom:24px;position:relative;padding-left:20px}
+.section-title::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:6px;height:6px;border-radius:50%;background:#8ab0ff;box-shadow:0 0 12px #8ab0ff}
+.section p{font-size:15px;font-weight:300;line-height:1.85;color:rgba(36,40,68,.9);margin-bottom:16px}
+.section p a{color:#3f4a9e;text-decoration:none;border-bottom:1px solid rgba(138,176,255,.35)}
+.section p a:hover{color:#3f4a9e}
+
+.hero-quote{text-align:center;padding:40px 20px;margin-bottom:24px;position:relative}
+.hero-quote::before,.hero-quote::after{content:'';position:absolute;left:50%;transform:translateX(-50%);width:80px;height:1px;background:linear-gradient(to right,transparent,rgba(212,175,110,.4),transparent)}
+.hero-quote::before{top:0}.hero-quote::after{bottom:0}
+.hero-text{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(22px,3.6vw,32px);line-height:1.4;color:transparent;background:linear-gradient(135deg,#8ab0ff,#c8d8ff,#fff,#d4af6e);-webkit-background-clip:text;background-clip:text;margin-bottom:18px}
+
+.phrases{display:grid;grid-template-columns:1fr;gap:16px;margin-top:20px}
+.phrase{background:rgba(52,58,94,.06);border:1px solid rgba(52,58,94,.14);border-radius:16px;padding:28px;transition:all .4s;position:relative;overflow:hidden;display:flex;gap:22px;align-items:flex-start}
+.phrase::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent);opacity:0;transition:opacity .4s}
+.phrase:hover{background:rgba(52,58,94,.10);border-color:rgba(52,58,94,.25);transform:translateY(-4px)}
+.phrase:hover::before{opacity:1}
+.phrase-icon{font-size:28px;flex-shrink:0;width:36px;text-align:center}
+.phrase-body{flex:1;min-width:0}
+.phrase-said{font-family:'Cormorant Garamond',serif;font-weight:400;font-style:italic;font-size:17px;line-height:1.5;color:rgba(36,40,68,.92);margin-bottom:12px}
+.reply-label{font-size:12px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:#3c6352;margin-bottom:6px}
+.reply-text{font-size:14px;font-weight:300;line-height:1.75;color:rgba(36,40,68,.9)}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;margin-top:20px}
+.card{background:rgba(52,58,94,.06);border:1px solid rgba(52,58,94,.14);border-radius:16px;padding:28px 24px;transition:all .4s;position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent);opacity:0;transition:opacity .4s}
+.card:hover{background:rgba(52,58,94,.10);border-color:rgba(52,58,94,.25);transform:translateY(-4px)}
+.card:hover::before{opacity:1}
+.card-icon{font-size:28px;margin-bottom:14px;display:block}
+.card-title{font-family:'Cormorant Garamond',serif;font-weight:400;font-size:18px;letter-spacing:.05em;color:rgba(36,40,68,.95);margin-bottom:10px}
+.card-text{font-size:14px;font-weight:300;line-height:1.75;color:rgba(36,40,68,.9)}
+
+.highlight{background:linear-gradient(135deg,rgba(138,176,255,.10),rgba(212,175,110,.07));border:1px solid rgba(138,176,255,.20);border-radius:20px;padding:36px 32px;margin-top:20px;position:relative;overflow:hidden}
+.highlight::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent)}
+.highlight p{font-size:15px;font-weight:300;line-height:1.85;color:rgba(36,40,68,.92);margin:0}
+.highlight em{font-style:normal;color:#7a5410}
+
+.warn{background:linear-gradient(135deg,rgba(178,60,46,.10),rgba(200,120,40,.05));border:1px solid rgba(178,60,46,.26);border-radius:20px;padding:32px 30px;margin-top:20px;position:relative;overflow:hidden}
+.warn::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(178,60,46,.4),transparent)}
+.warn p{font-size:15px;font-weight:300;line-height:1.85;color:rgba(96,44,32,.92);margin:0 0 12px}
+.warn p:last-child{margin-bottom:0}
+.warn em{font-style:normal;color:#9c2f22}
+
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
+.col{border-radius:16px;padding:24px;border:1px solid rgba(52,58,94,.14)}
+.col.bad{background:rgba(180,80,120,.06);border-color:rgba(180,80,120,.18)}
+.col.good{background:rgba(138,176,255,.06);border-color:rgba(138,176,255,.18)}
+.col-label{font-size:11px;font-weight:400;letter-spacing:0.16em;text-transform:uppercase;margin-bottom:14px}
+.col.bad .col-label{color:#242844}
+.col.good .col-label{color:#505b71}
+.col-text{font-family:'Montserrat',sans-serif;font-weight:400;font-style:normal;font-size:15px;line-height:1.75;color:rgba(36,40,68,.9)}
+.col-note{font-size:12px;font-weight:200;line-height:1.8;color:rgba(52,58,94,.85);margin-top:10px}
+@media (max-width:600px){.compare{grid-template-columns:1fr}}
+
+.question-card{background:linear-gradient(135deg,rgba(138,176,255,.08),rgba(212,175,110,.05));border:1px solid rgba(52,58,94,.15);border-radius:20px;padding:44px 36px;margin-top:24px;text-align:center;position:relative;overflow:hidden}
+.question-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(212,175,110,.5),transparent)}
+.question-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.3),transparent)}
+.question-label{font-size:11px;font-weight:400;letter-spacing:0.16em;text-transform:uppercase;color:rgba(52,58,94,.85);margin-bottom:18px}
+.question-main{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(22px,3.4vw,30px);color:transparent;background:linear-gradient(135deg,#8ab0ff,#c8d8ff,#fff,#d4af6e);-webkit-background-clip:text;background-clip:text;line-height:1.3}
+
+.final-quote{text-align:center;padding:50px 20px;margin-top:20px;position:relative}
+.final-quote::before,.final-quote::after{content:'';position:absolute;left:50%;transform:translateX(-50%);width:120px;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent)}
+.final-quote::before{top:0}.final-quote::after{bottom:0}
+.final-text{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(18px,2.6vw,24px);line-height:1.6;color:rgba(52,58,94,.88);max-width:620px;margin:0 auto}
+.final-text strong{font-weight:400;color:#7a5410}
+
+@keyframes riseIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.shoot{position:fixed;width:2px;height:2px;background:white;border-radius:50%;z-index:5;pointer-events:none}
+.shoot::after{content:'';position:absolute;top:50%;right:2px;transform:translateY(-50%);width:120px;height:1px;background:linear-gradient(to left,white,transparent)}
+.nav-card.read::after{content:'✓';position:absolute;top:12px;right:12px;width:22px;height:22px;border-radius:50%;background:rgba(212,175,110,.9);color:#080b1a;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;z-index:6;box-shadow:0 0 10px rgba(212,175,110,.5)}
+.read-toggle{display:block;margin:48px auto 0;padding:14px 32px;background:rgba(52,58,94,.06);border:1px solid rgba(52,58,94,.25);border-radius:100px;color:rgba(52,58,94,.8);font-family:'Montserrat',sans-serif;font-size:12px;font-weight:400;letter-spacing:0.14em;text-transform:uppercase;cursor:pointer;transition:all .3s;position:relative;z-index:10}.read-toggle:hover{background:rgba(212,175,110,.1);border-color:rgba(212,175,110,.4);color:rgba(36,40,68,.95)}.read-toggle.active{background:rgba(212,175,110,.18);border-color:rgba(212,175,110,.6);color:#7a5410}
+
+/* sl-light-v1 — світла тема (dark→light) */
+html{color:rgba(52,58,94,.9)!important}
+.page-title,.hero-text,.question-main,.page-logo{background:linear-gradient(135deg,#5261c2,#7a5fbe,#313868,#a9772e,#5f63bd)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
+.section-title{color:#242844!important}
+.section-title::before,.div-dot.big{background:#5261c2!important;box-shadow:0 0 12px rgba(82,97,194,.4)!important}
+.section p a{color:#5a3f9e!important;border-bottom-color:rgba(122,95,190,.45)!important}
+.section p a:hover{color:#3f4a9e!important}
+.highlight em,.final-text strong{color:#7a5410!important}
+.warn em{font-style:normal;color:#9c2f22!important}
+.warn p{color:rgba(96,44,32,.92)!important}
+.card,.phrase{background:rgba(52,58,94,.05)!important;border-color:rgba(52,58,94,.14)!important}
+.card:hover,.phrase:hover{background:rgba(52,58,94,.09)!important;border-color:rgba(52,58,94,.25)!important}
+.card-title{color:#242844!important}.card-text{color:rgba(36,40,68,.9)!important}
+.phrase-icon{color:#7a5410!important}
+.phrase-said{color:#242844!important}
+.reply-text{color:rgba(36,40,68,.92)!important}
+.reply-label{color:#146239!important}
+.highlight{background:linear-gradient(135deg,rgba(82,97,194,.08),rgba(148,103,23,.07))!important;border-color:rgba(52,58,94,.16)!important}
+.highlight p{color:rgba(36,40,68,.9)!important}
+.warn{background:linear-gradient(135deg,rgba(178,60,46,.10),rgba(200,120,40,.05))!important;border-color:rgba(178,60,46,.26)!important}
+.question-card{background:linear-gradient(135deg,rgba(82,97,194,.08),rgba(148,103,23,.06))!important;border-color:rgba(52,58,94,.15)!important}
+.col-label{color:#242844!important}
+.col.bad .col-label{color:#9c2f22!important}
+.col.good .col-label{color:#146239!important}
+.col.good{background:rgba(31,122,77,.07)!important;border-color:rgba(31,122,77,.22)!important}
+.col.bad{background:rgba(178,60,46,.06)!important;border-color:rgba(178,60,46,.20)!important}
+.col-text{color:rgba(36,40,68,.9)!important}
+.col-note{color:rgba(52,58,94,.8)!important}
+.final-text{color:rgba(52,58,94,.9)!important}
+.nebula::before{background:radial-gradient(ellipse,rgba(150,140,220,.16) 0%,rgba(120,150,230,.09) 35%,transparent 70%)!important}
+.nebula::after{background:radial-gradient(ellipse,rgba(220,150,180,.10) 0%,transparent 60%)!important}
+.shoot{background:#7a5fbe!important}
+.shoot::after{background:linear-gradient(to left,#7a5fbe,transparent)!important}
+.read-toggle{color:#4a4f78!important;border-color:rgba(52,58,94,.25)!important}
+.read-toggle:hover{background:rgba(148,103,23,.10)!important;border-color:rgba(148,103,23,.4)!important;color:#2c2c2c!important}
+.read-toggle.active{background:rgba(148,103,23,.16)!important;border-color:rgba(148,103,23,.55)!important;color:#7a5410!important}
+.soft{background:linear-gradient(135deg,rgba(110,200,160,.08),rgba(138,176,255,.05));border:1px solid rgba(110,200,160,.22);border-radius:20px;padding:32px 30px;margin-top:20px;position:relative;overflow:hidden}
+.soft p{font-size:15px;font-weight:300;line-height:1.85;color:#146239;margin:0}
+.soft em{font-style:normal;color:#146239}
+.quote-block{padding:28px 28px;border-left:2px solid rgba(148,103,23,.45);margin:24px 0;background:rgba(212,175,110,.08);border-radius:0 16px 16px 0}
+.quote-block p{font-family:'Cormorant Garamond',serif;font-weight:400;font-style:italic;font-size:18px;line-height:1.6;color:rgba(36,40,68,.94);margin-bottom:10px}
+.qa{font-size:11px;font-weight:400;letter-spacing:0.14em;text-transform:uppercase;color:#7a5410}
+.key-tag{display:inline-block;font-size:9.5px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:#7a5410;background:rgba(212,175,110,.14);border:1px solid rgba(212,175,110,.4);border-radius:100px;padding:3px 10px;margin-left:10px;vertical-align:middle}
+.rule-num{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:15px;color:rgba(52,58,94,.5);margin-right:8px}
+.safin-note{font-size:12.5px;font-weight:300;font-style:italic;color:rgba(52,58,94,.68);margin-top:8px}
+.hero-author{font-size:11px;font-weight:400;letter-spacing:0.18em;text-transform:uppercase;color:rgba(52,58,94,.85);margin-top:18px}
+.reply{margin-top:14px;padding-top:14px;border-top:1px solid rgba(31,122,77,.32)}
+.reply-label{font-family:'Montserrat',sans-serif;font-size:12px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:#146239;margin-bottom:10px}
+.reply-text{font-family:'Montserrat',sans-serif;font-style:normal;font-size:15px;font-weight:400;line-height:1.75;color:rgba(36,40,68,.92)}
+.num-list{display:grid;gap:10px;margin-top:20px}
+.num-row{display:flex;gap:14px;align-items:flex-start;background:rgba(52,58,94,.05);border:1px solid rgba(52,58,94,.13);border-radius:14px;padding:16px 18px}
+.num-badge{flex-shrink:0;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:13px;color:#7a5410;background:rgba(212,175,110,.16);border:1px solid rgba(212,175,110,.45)}
+.num-text{font-size:14.5px;font-weight:300;line-height:1.75;color:rgba(36,40,68,.9)}
+.page-subtitle{text-wrap:balance}
+</style></head>
+<body>
+<canvas id="stars"></canvas>
+<div class="nebula"></div>
+
+<div class="content">
+  <div class="header">
+    <a class="back" href="index.html">Home</a>
+    <span class="page-logo">Starlight</span>
+  </div>
+
+  <h1 class="page-title">Кухня, магазин і подорожі</h1>
+  <p class="page-subtitle">Детоксикація кухні, план покупок, добавки, ресторани, діти й що робити, коли не виходить</p>
+
+  <!-- Hero -->
+  <div class="section" style="animation-delay:.9s">
+    <div class="hero-quote">
+      <div class="hero-text">«Слідуй плану. Смачного!» — а детоксикація кухні починається зі смітника.</div>
+      <div class="hero-author">Кетрін і Люк Шенахан · «Розумний ген»</div>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Детоксикація кухні й десерти -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Детоксикація кухні й десерти</h2>
+    <p>Якщо ти ще цього не зробив, настав час перебрати все на кухні й викинути все, де рослинна олія входить у перші шість пунктів списку інгредієнтів: «Тобі навіть сподобається. Позбудься всього того сміття, що псує тобі здоров'я». Єдиним винятком може стати майонез — поки не навчився робити його сам. Коли кухня звільнилася, пора в магазин.</p>
+    <p>А як же десерти? Деякі люди легко «котяться під укіс», і якщо доводиться боротися з інстинктом ласуна, краще взагалі не їсти десертів перші кілька місяців. Коли тяга до солодкого мине, ти краще контролюєш порції, і невеликий шматочок гіркого шоколаду чи келих десертного вина стануть добрим завершенням вечора.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Плануємо тиждень і йдемо в магазин -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Плануємо тиждень і йдемо в магазин</h2>
+    <p>У мене є список «основних» продуктів, що зберігаються довго: коли встановиться графік готування, перед кожним походом у магазин достатньо перевіряти запаси, як перевіряють мило чи губки. Свіжі продукти тиждень не тримаються, тому (принаймні спочатку) треба складати список усіх страв на тиждень — пізніше, ставши експертом, ти змінюватимеш плани під те, що знайдеш на ринку. До магазину раджу ходити один-два рази на тиждень: рідше — не вистачить свіжої їжі, частіше — значить, ти неефективно плануєш.</p>
+    <p>Розрахунок покупок простий: спершу обери одну-дві «бази» на тиждень (наприклад, йогурт у будні й яйця на вихідні — скоропортні, тож купуй рівно стільки, скільки з'їдять, виходячи з кількості їдців і розміру порції); потім варіації — для парфе горіхи й насіння (свіжі, ваговими чи упаковками), трохи свіжих фруктів; для омлету — чедар (зберігається близько місяця), гриби, болгарський перець і жир для смаження (частіше вершкове масло чи жир від бекону). Для обідів родини із чотирьох — м'ясні нарізки на три дні (вони зберігаються близько тижня), сирна нарізка, за бажання фрукти, морква, солоний огірок; на решту днів — «швидкий суп». Бульйон — домашній чи купований; домашній зберігається в морозилці місяцями, як і закриті упаковки купованого, тож запас завжди має бути під рукою. Вечері: м'ясо (під цим словом я маю на увазі будь-яку плоть тварин — рибу й морепродукти, птицю, свинину, яловичину, баранину) — найдорожча покупка, тому закупатися зі знижкою добре. Ми з Люком чотири дні на тиждень готуємо дуже великі салати, а в решту — овочі на парі; якщо в головній страві багато овочів, салат роблять меншим або взагалі без нього.</p>
+    <p>Нове місце потребує практики й часу, щоб познайомитися з магазинами, м'ясними крамницями, ринками, особливо щоб знайти якісні тваринні продукти (наприклад, молоко від корів вільного випасу). Покупки в незнайомих магазинах можуть бути стресом, але це пригода; доведеться читати багато етикеток. Ось п'ять правил пошуку якісної їжі:</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">1</div><div class="num-text">натуральна: якщо щось неможливо було приготувати років 200 тому, не купуй;</div></div>
+      <div class="num-row"><div class="num-badge">2</div><div class="num-text">різноманітна: якщо всі кури, яйця, помідори однакового розміру й форми, це поганий знак;</div></div>
+      <div class="num-row"><div class="num-badge">3</div><div class="num-text">смачна: якщо продукт має слабкий власний смак, і його доповнюють глутаматом натрію, гідролізованими білками чи цукром, більше не купуй;</div></div>
+      <div class="num-row"><div class="num-badge">4</div><div class="num-text">сезонна: не зловживай замороженим і консервованим;</div></div>
+      <div class="num-row"><div class="num-badge">5</div><div class="num-text">місцева: на упаковці має бути вказана країна-виробник.</div></div>
+    </div>
+    <p>Дещо доведеться замовляти через інтернет (пророщені горіхи й насіння, якісні олії й оцет, морепродукти, капустяні чипси, зелень і спеції, кефірні грибки, ферментовані овочі); якщо ходиш у магазин раз на тиждень, наприкінці тижня м'ясо краще заморожувати або готувати скоропортне на початку тижня.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Вітамінні добавки -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Вітамінні добавки</h2>
+    <p>Навіщо вони, якщо їси традиційно? З двох причин: більшість із нас отримує менше фізичного навантаження, ніж предки, їмо ми менше й рідко отримуємо повний комплект вітамінів і мінералів; а ґрунти багатьох регіонів бідні на мінерали — рослинам потрібні мінерали, щоб виробляти вітаміни, і сучасна їжа бідніша і на мінерали, і на речовини, які рослина могла б виробити. Я не раджу нічого, крім вітамінів і мінералів, без конкретної причини й аналізу раціону.</p>
+    <p>Для всіх: вітамін D (більше — якщо мало сонця), магній, цинк і стандартний мультивітамінний комплекс. Тим, хто не їсть червоного м'яса й печінки, — препарати із висушеної печінки; тим, хто не їсть молочних продуктів, рибу з кістками й м'ясний бульйон на кісточці, — цитрат кальцію; тим, у кого немає молочного жиру від корів вільного випасу, — вітамін К2; омега-3 я волію отримувати зі свіжомелених насінин льону; вегетаріанцям — залізо; веганам — йод із водоростей дульсе.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- У ресторані й у подорожі -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">У ресторані й у подорожі</h2>
+    <p>Байдуже, «Макдональдс» це чи п'ятизірковий ресторан — власники рахують копійки й годують тебе рослинною олією замість натуральних жирів. Якщо ти вже давно уникаєш токсичних олій, велика порція може викликати печію й помітне погіршення самопочуття: організм уже не підготовлений до їх захисту, а ти почуваєшся настільки краще, що погіршення помітніше. Два головні джерела — смажене (особливо у фритюрі) й салатні заправки: проси оливкову олію й оцет — уникнеш щонайменше половини дози. У справжньому ресторані можна домовитися з офіціантом: скажи, що любиш вершкове масло, вершки й оливкову олію, спитай, які страви можна з ними приготувати, і зачекай, поки він проконсультується з шеф-кухарем — «ти чогось навчаєш персонал, і колись вони, можливо, замислляться, чи така корисна рослинна олія».</p>
+    <p>У подорожах я за можливості вожу з собою заморожене молоко й вершки й обираю готелі поруч із продуктовими магазинами. Улюблені стратегії: качанчик салату з апельсином, авокадо й копченою рибою; хліб на заквасці зі свіжим помідором і сиром брі чи манчего; суп у доброму готелі, де шеф-кухар сам варить бульйон; у поганому готелі — яйця, риба чи найменш масляна страва й салатна зелень із м'ясом, фруктами, овочами (без заправки); пропускати десерти, смажене й безкоштовний хліб без справжнього масла; при сендвічі прибрати хліб і їсти начинку виделкою й ножем. Екстрена їжа: рибні консерви (тунець в оливковій олії, сардини з гірчицею, копчені устриці), капустяні чипси, горіхи, сир, шоколад, морква, солоні огірки; в аеропорту — суші, круто зварені яйця, салат «Кобб» без заправки: підходить будь-яка страва без рослинних олій і з малою кількістю вуглеводів.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Діти: як змінювати звички -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Діти: як змінювати звички</h2>
+    <p>Дієти й харчові алергії стають дедалі поширенішими, і дедалі менше родин можуть просто сісти за стіл і поділити одну страву. Найкращу пораду я чула від мудрої бабусі, яка не тримала вдома ні печива, ні солодощів для своїх тринадцяти онуків: батьки дивувалися, коли після кількох тижнів у бабусі діти просили вдома солоні огірки, помідори із сіллю й селеру з арахісовим маслом.</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">подавай особистий приклад;</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">нову їжу спочатку давай спробувати маленьким шматочком;</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">не примушуй доїдати;</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">будь м'яким, але послідовним (іноді дитині потрібно кілька десятків спроб, щоб розпробувати нове);</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">не використовуй їжу й напої, особливо солодкі, як винагороду за добру поведінку.</div></div>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Коли щось іде не так -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Коли щось іде не так</h2>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Хочеться їсти між прийомами їжі.</strong> Якщо напади голоду строго в той самий час щодня, це гарна новина: якщо немає симптомів гіпоглікемії (головних болів, тремтіння, дратівливості, проблем із концентрацією), це просто «звичний» голод — рефлекс, запрограмований у циркадних ритмах (як собака гавкає на листоношу); його можна перевчити, але потрібна послідовність — нагорода солодощами закріплює шкідливу звичку. Якщо ж голод супроводжується такими симптомами, проблема, можливо, в метаболізмі: найшвидший спосіб — зменшити вуглеводи й/або білки на сніданок. Надлишок вуглеводів (чи білків за малої кількості жиру) на сніданок змушує організм виділяти багато інсуліну, цукор у крові падає, починається енергетична криза й «режим паніки» з викидом адреналіну. Рішення — снідати жирнішою їжею.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Мені погано на цій дієті.</strong> При відмові від вуглеводів організму багато чого доводиться перебудовувати; найчастіші причини поганого самопочуття — зневоднення або нестача натрію (солі), кальцію, калію, магнію: люди часто п'ють замало й/або їдять замало солі.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Мені нудно.</strong> Головна причина нудьги — недостатньо різноманітні інгредієнти, тож треба купувати більше різних продуктів, шукати рецепти в інтернеті.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Мені бракує вуглеводів на сніданок.</strong> Якщо немає сильного голоду, перепадів енергії й проблем із вагою, вуглеводи можна їсти й на сніданок, але головною стравою вони бути не повинні, бо малопоживні. Варіанти: хліб із пророщеного зерна чи на заквасці з яйцями; вівсяна каша, вимочена звечора в молоці чи пророщена, з горіхами, насінням і фруктами замість цукру чи меду. Традиційні каші, пластівці, маффіни їли непідсолодженими, їх покращували пророщуванням і/або ферментацією — вони зменшують вміст антинутрієнтів, покращують смак і поживність.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>М'ясо внутрішніх органів здається мені огидним.</strong> Сильні смаки іноді неапетитні й мені; ми з Люком використовуємо дві хитрості — готуємо з соєвим соусом чи духмяними спеціями. «Чудова печінка від Сенді» (яловича печінка з соєвим соусом; той самий рецепт годиться для курячої); паштет чи ліверна ковбаса з гірчицею чи хроном і крекерами без рослинної олії; куряча печінка з індійськими спеціями у воку на арахісовій олії. Смажений кістковий мозок настільки маслянистий, що смак перебивати не потрібно, — його намазують на хліб чи їдять із демігласом. Приготування внутрішніх органів можна довірити професіоналу: місцевий заклад, де м'ясо готують «від вух до хвоста», або в'єтнамський і філіппінський ресторани. Останній варіант — їсти більше яєць: жовтки за складом нагадують печінку.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Невже самі супи?</strong> Одна з улюблених страв родини — біфштекс із демігласом; демігляс можна зробити ще густішим, додавши ру, він добрий із карамелізованою цибулею й грибами; на бульйоні можна варити рис, готувати різото.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Мене пригнічує кількість інформації.</strong> Починай зі сніданку; коли новий сніданок стане звичним, освоюй новий обід, потім додай вечерю й повністю перейди на спосіб життя «Глибокого харчування» — так, на досвіді моїх пацієнтів, найкраще.</div></div>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Добірка рецептів -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Добірка рецептів</h2>
+    <p>Подробиці — у кулінарних книгах; тут лише перелік і головні прийоми.</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Дзадзіки:</strong> тертий огірок без зайвої води, часник, оливкова олія, лимонний сік, оцет, червона цибуля, проціджений йогурт (коров'ячий, овечий чи козячий), зелень; що довше проціджуєш йогурт, то щільніший.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Гаспачо:</strong> огірки, багато томатів, часник, перцевий оцет, халапеньйо, червона цибуля, томатна паста, свіжа зелень (базилік, м'ята, петрушка, кінза), хрін, лимонний і лаймовий сік; настоюється ніч, потім пюрується.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Печінка з цибулею:</strong> печінка, обварена окропом і обвалена в суміші борошна, солі й перцю, обсмажена й подана з цибулевим соусом — карамелізована цибуля, бульйон, червоне вино, бальзамічний оцет, петрушка; секрет — не пересмажити печінку.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>«Чудова печінка від Сенді»:</strong> медсестра Сенді, з якою я багато років працювала в клініці на Кауаї, вигадала страву в стилі філіппінського адобо — печінка кубиками, багато часнику, перець, натуральний соєвий соус, швидко обсмажити й дати постояти під кришкою; діти обожнюють, і смачна навіть наступного дня.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Домашній курячий бульйон:</strong> курячі кістки (можна половину замінити курячими лапками — добре джерело колагену), морква, селера, порей, цибуля, біле вино (кислота витягує з кісток більше мінералів), лавр, сіль, перець, петрушка; спершу бланшувати кістки, потім варити близько чотирьох годин, знімаючи піну, швидко охолодити й процідити; зберігається в холодильнику до трьох днів, у морозилці — до трьох місяців.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Коричневий яловичий бульйон:</strong> яловичі кістки із суглобами й сухожиллями, натерті олією з томатною пастою, запекти до темно-коричневого кольору (не передержати — гірчить), варити багато годин, не доводячи до кипіння, потім додати запечену супову суміш і прянощі, процідити, охолодити; за великої кількості хрящів бульйон застигає в желе — при нагріванні знову стає рідким.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Квашена капуста:</strong> великий глиняний горщик, нашаткована дуже тонкими «ниточками» білокачанна й/або червонокачанна капуста, морська сіль, мікробна культура (розсіл від попередньої партії капусти чи солоних огірків); утрамбовувати кулаком, притиснути тарілкою й банкою води, накрити рушником і поставити в найхолодніше (але не замерзаюче) місце, перевіряти раз на тиждень, цвіль обережно прибирати, коли достатньо кисло — в банку й у холодильник. Роби капусту трохи солонішою, ніж здається потрібним.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Десятихвилинний італійський соус:</strong> оливкова олія, бальзамічний оцет, крапля кунжутної олії, гірчиця, італійські трави, перець, добра сіль — струсити в банці. <strong>Заправка з пахти:</strong> пахта (джерело пробіотиків і кальцію), майонез на оливковій олії, лимонний чи лаймовий сік, сушені трави, перець, сіль, зелена цибуля.</div></div>
+    </div>
+    <p>Чому люди не люблять салат? Часта відповідь — їм не подобається, чим він заправлений.</p>
+    <div class="final-quote">
+      <div class="final-text">Поки ти освоюєш нові навички, думай не про те, від чого відмовився, а про те, що в розпорядку з'явиться час для різноманітніших справ.</div>
+    </div>
+  </div>
+
+</div>
+<script>
+const canvas=document.getElementById('stars'),ctx=canvas.getContext('2d');
+let W,H,stars=[],mx=0,my=0;
+function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight}
+resize();window.addEventListener('resize',()=>{resize();build()});
+function rand(a,b){return a+Math.random()*(b-a)}
+function build(){stars=[];const N=Math.floor(W*H/1800);for(let i=0;i<N;i++)stars.push({x:rand(0,W),y:rand(0,H),r:rand(.2,1.6),ts:rand(.004,.018),to:rand(0,Math.PI*2),b:rand(.3,1),col:Math.random()<.15?'#b9b7d6':Math.random()<.1?'#d7c9a4':'#b4bdd8',px:rand(.01,.06)})}
+build();
+document.addEventListener('mousemove',e=>{mx=(e.clientX/W-.5)*2;my=(e.clientY/H-.5)*2});
+let t=0;
+function draw(){ctx.clearRect(0,0,W,H);t+=.016;stars.forEach(s=>{const tw=.5+.5*Math.sin(t*s.ts*60+s.to),a=s.b*(.3+.7*tw),px=s.x+mx*s.px*W*.02,py=s.y+my*s.px*H*.02;ctx.beginPath();ctx.arc(px,py,s.r,0,Math.PI*2);ctx.fillStyle=s.col;ctx.globalAlpha=a;ctx.fill();ctx.globalAlpha=1});requestAnimationFrame(draw)}draw();
+function shootStar(){const el=document.createElement('div');el.className='shoot';const sx=rand(W*.1,W*.9),sy=rand(H*.05,H*.4),ang=rand(15,45),dist=rand(200,400),dur=rand(600,1000);el.style.cssText='left:'+sx+'px;top:'+sy+'px;';document.body.appendChild(el);const rad=ang*Math.PI/180;el.animate([{transform:'translate(0,0)',opacity:1},{transform:'translate('+dist*Math.cos(rad)+'px,'+dist*Math.sin(rad)+'px)',opacity:0}],{duration:dur,easing:'ease-in',fill:'forwards'}).onfinish=()=>el.remove()}
+function sched(){shootStar();setTimeout(sched,rand(4000,12000))}setTimeout(sched,3000);
+</script>
+<script>/*sl-readv2*/(function(){try{if(!localStorage.getItem("sl-migrated-v2")){var rm=[];for(var i=0;i<localStorage.length;i++){var sk=localStorage.key(i);if(sk&&sk.indexOf("sl-read-")===0)rm.push(sk);}rm.forEach(function(sk){localStorage.removeItem(sk)});localStorage.setItem("sl-migrated-v2","1");}document.querySelectorAll("a.nav-card").forEach(function(c){var h=c.getAttribute("href");if(h&&localStorage.getItem("sl-read-"+h))c.classList.add("read");});var k=location.pathname.split("/").pop();if(k&&k!=="index.html"&&k!==""){var content=document.querySelector(".content");if(content){var key="sl-read-"+k;var btn=document.createElement("button");btn.className="read-toggle";var update=function(){var isRead=!!localStorage.getItem(key);btn.textContent=isRead?"✓ Прочитано":"Позначити прочитаним";btn.classList.toggle("active",isRead);};btn.onclick=function(){if(localStorage.getItem(key))localStorage.removeItem(key);else localStorage.setItem(key,Date.now());update();};update();content.appendChild(btn);}}}catch(e){}})();</script>
+<script src="nav-drawer.js" defer></script>
+</body>
+</html>
