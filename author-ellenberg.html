@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<script src="theme.js" data-native="light"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Starlight — Як не помилятися</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Montserrat:wght@100;200;300;400&display=swap" rel="stylesheet">
+<style>
+html{width:100%;min-height:100%;background:#edecf3;font-family:'Montserrat',sans-serif;scroll-behavior:smooth}
+*{margin:0;padding:0;box-sizing:border-box}
+body{min-height:100vh;position:relative;overflow-x:hidden}
+canvas{position:fixed;inset:0;z-index:0}
+.nebula{position:fixed;inset:0;z-index:1;pointer-events:none}
+.nebula::before{content:'';position:absolute;width:70vw;height:70vw;top:50%;left:50%;transform:translate(-50%,-50%);background:radial-gradient(ellipse,rgba(80,60,180,.28) 0%,rgba(40,80,200,.16) 35%,transparent 70%);border-radius:50%;animation:breath 8s ease-in-out infinite alternate}
+.nebula::after{content:'';position:absolute;width:40vw;height:60vw;top:30%;left:60%;transform:translate(-50%,-50%);background:radial-gradient(ellipse,rgba(180,80,120,.16) 0%,transparent 60%);border-radius:50%;animation:breath 11s ease-in-out infinite alternate-reverse}
+@keyframes breath{from{transform:translate(-50%,-50%) scale(1)}to{transform:translate(-50%,-50%) scale(1.15)}}
+.nav-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px}
+.nav-card{background:rgba(52,58,94,.10);border:1px solid rgba(52,58,94,.22);border-radius:20px;padding:32px 28px;text-decoration:none;transition:all .4s;position:relative;overflow:hidden;display:flex;flex-direction:column;gap:12px;opacity:0;animation:riseIn .8s ease forwards;box-shadow:0 4px 24px rgba(0,0,0,.3),inset 0 1px 0 rgba(52,58,94,.08)}
+.nav-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.5),transparent);opacity:1;transition:opacity .4s}
+.nav-card:hover{background:rgba(52,58,94,.16);border-color:rgba(52,58,94,.35);transform:translateY(-6px);box-shadow:0 8px 32px rgba(0,0,0,.4),0 0 20px rgba(138,176,255,.08),inset 0 1px 0 rgba(52,58,94,.12)}
+.nav-card:hover::before{opacity:1}
+.nav-card:hover .nav-card-title{color:#fff}
+.nav-card:hover .nav-card-arrow{opacity:1;transform:translateX(4px)}
+.nav-card:nth-child(1){animation-delay:.05s}
+.nav-card:nth-child(2){animation-delay:.1s}
+.nav-card:nth-child(3){animation-delay:.15s}
+.nav-card:nth-child(4){animation-delay:.2s}
+.nav-card:nth-child(5){animation-delay:.25s}
+.nav-card:nth-child(6){animation-delay:.3s}
+.nav-card:nth-child(7){animation-delay:.35s}
+.nav-card:nth-child(8){animation-delay:.4s}
+.nav-card:nth-child(9){animation-delay:.45s}
+.nav-card:nth-child(10){animation-delay:.5s}
+.nav-card:nth-child(n+11){animation-delay:.55s}
+.nav-card-emoji{font-size:32px;margin-bottom:4px}
+.nav-card-top{display:flex;align-items:center;justify-content:space-between}
+.nav-card-title{font-family:'Cormorant Garamond',serif;font-weight:400;font-size:22px;letter-spacing:.05em;color:#fff;transition:color .4s}
+.nav-card-arrow{font-size:14px;color:rgba(52,58,94,.85);opacity:.5;transition:all .4s;font-weight:200}
+.nav-card-desc{font-size:12px;font-weight:300;line-height:1.7;color:rgba(52,58,94,.75)}
+.nav-card-more{align-self:flex-start;margin-top:2px;padding:5px 13px;border-radius:100px;background:rgba(122,95,190,.10);border:1px solid rgba(122,95,190,.28);font-size:11px;font-weight:400;letter-spacing:0.16em;text-transform:uppercase;color:#3f4a9e;transition:all .4s}
+.nav-card:hover .nav-card-more{background:rgba(122,95,190,.18);border-color:rgba(122,95,190,.5)}
+/* Divider */
+.divider{display:flex;align-items:center;gap:16px;justify-content:center;margin:48px 0}
+.div-dot{width:3px;height:3px;border-radius:50%;background:rgba(52,58,94,.3)}
+.div-dot.big{width:5px;height:5px;background:rgba(52,58,94,.6);box-shadow:0 0 8px rgba(52,58,94,.3)}
+.div-line{width:60px;height:1px;background:linear-gradient(to right,transparent,rgba(52,58,94,.2),transparent)}
+/* Footer */
+.sig{text-align:center;padding:40px 0 60px;position:relative;z-index:10;display:flex;align-items:center;gap:16px;justify-content:center}
+.sig-line{width:40px;height:1px;background:rgba(52,58,94,.15)}
+.sig-text{font-size:11px;font-weight:400;letter-spacing:0.16em;color:#242844;text-transform:uppercase;white-space:nowrap}
+@keyframes riseIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.shoot{position:fixed;width:2px;height:2px;background:white;border-radius:50%;z-index:5;pointer-events:none}
+.shoot::after{content:'';position:absolute;top:50%;right:2px;transform:translateY(-50%);width:120px;height:1px;background:linear-gradient(to left,white,transparent)}
+.nav-card.read::after{content:'✓';position:absolute;top:12px;right:12px;width:22px;height:22px;border-radius:50%;background:rgba(212,175,110,.9);color:#080b1a;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;z-index:6;box-shadow:0 0 10px rgba(212,175,110,.5)}
+/* sl-light-v1 — світла тема */
+html{color:rgba(52,58,94,.9)!important}
+.nav-card-title,.nav-card:hover .nav-card-title{color:#242844!important}
+.nav-card-arrow{color:rgba(52,58,94,.85)!important}
+.nebula::before{background:radial-gradient(ellipse,rgba(150,140,220,.16) 0%,rgba(120,150,230,.09) 35%,transparent 70%)!important}
+.nebula::after{background:radial-gradient(ellipse,rgba(220,150,180,.10) 0%,transparent 60%)!important}
+.shoot{background:#7a5fbe!important}.shoot::after{background:linear-gradient(to left,#7a5fbe,transparent)!important}
+.content{position:relative;z-index:10;max-width:960px;margin:0 auto;padding:60px 32px 100px}
+.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:72px;opacity:0;animation:riseIn 1s .2s ease forwards}
+.back{font-size:11px;font-weight:400;letter-spacing:0.16em;color:rgba(52,58,94,.75);text-transform:uppercase;text-decoration:none;transition:color .4s;padding-bottom:4px;border-bottom:1px solid transparent}
+.back:hover{color:rgba(52,58,94,.9);border-bottom-color:rgba(52,58,94,.3)}
+.page-logo{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:24px;letter-spacing:.15em;color:transparent;background:linear-gradient(135deg,#8ab0ff,#c8d8ff,#fff,#d4af6e);-webkit-background-clip:text;background-clip:text}
+.page-title{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(42px,8vw,72px);letter-spacing:.1em;color:transparent;background:linear-gradient(135deg,#8ab0ff 0%,#c8d8ff 30%,#fff 50%,#d4af6e 70%,#c8d8ff 100%);-webkit-background-clip:text;background-clip:text;text-align:center;margin-bottom:16px;opacity:0;animation:riseIn 1.2s .4s ease forwards}
+.page-subtitle{text-align:center;font-size:12px;font-weight:400;letter-spacing:0.16em;color:rgba(52,58,94,.75);text-transform:uppercase;margin-bottom:64px;opacity:0;animation:riseIn 1s .7s ease forwards}
+.intro{opacity:0;animation:riseIn 1s .9s ease forwards;margin-bottom:64px;text-align:center;max-width:680px;margin-left:auto;margin-right:auto}
+.intro p{font-size:14px;font-weight:200;line-height:1.9;color:rgba(52,58,94,.82);margin-bottom:14px}
+.page-title,.hero-text,.question-main,.page-logo{background:linear-gradient(135deg,#5261c2,#7a5fbe,#313868,#a9772e,#5f63bd)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
+.section{margin-bottom:8px}
+.section-title{font-family:'Cormorant Garamond',serif;font-weight:400;font-style:italic;font-size:clamp(24px,4vw,32px);letter-spacing:.06em;color:#242844;margin-bottom:6px;position:relative;padding-left:20px;line-height:1.25}
+.section-title::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:6px;height:6px;border-radius:50%;background:#5261c2;box-shadow:0 0 12px rgba(82,97,194,.4)}
+.category-label{font-size:11px;font-weight:400;letter-spacing:.16em;color:rgba(52,58,94,.78);text-transform:uppercase;margin:0 0 20px 20px;line-height:1.7}
+.section .nav-grid{margin-top:0}
+.jump{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 auto 48px;max-width:820px}
+.jump a{font-size:12px;font-weight:400;letter-spacing:.04em;color:#3f4a9e;text-decoration:none;padding:6px 14px;border-radius:100px;background:rgba(122,95,190,.10);border:1px solid rgba(122,95,190,.28);transition:all .3s}
+.jump a:hover{background:rgba(122,95,190,.18);border-color:rgba(122,95,190,.5)}
+@media(max-width:560px){.content{padding:40px 20px 80px}.header{margin-bottom:48px}.category-label{margin-left:0}.section-title{padding-left:16px}.jump{margin-bottom:36px}}
+</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+<div class="nebula"></div>
+
+<div class="content">
+  <div class="header">
+    <a class="back" href="index.html">Home</a>
+    <span class="page-logo">Starlight</span>
+  </div>
+
+  <h1 class="page-title">Як не помилятися</h1>
+  <p class="page-subtitle">Математика здорового глузду: лінія й крива, висновок, очікування, регресія, вибори й логіка</p>
+
+  <div class="intro">
+    <p>Шістдесят дев'ять сторінок про те, як математика допомагає думати без помилок: коли пряма лінія обманює, чому випадкові збіги не доводять нічого, що таке очікувана цінність і ризик, як працюють регресія до середнього й кореляція, чому громадської думки не існує, як Гільберт і Гедель шукали основи логіки та навіщо вчитися невпевненості. За мотивами книжки Джордана Елленберга «Як не помилятися».</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <div class="section" id="b1">
+    <h2 class="section-title"><span class="sl-emo">✈️</span> Вступ і лінійність</h2>
+    <p class="category-label">Куди ставити броню, коли лінія обманює, небезпека екстраполяції й відсотки</p>
+    <div class="nav-grid">
+      <a class="nav-card" href="math-wald.html">
+        <div class="nav-card-emoji">✈️</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Куди поставити броню?</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Як математика допомагає не помилятися: історія Абрахама Вальда й броні для літаків, помилка вижилого у фондах і чому математика — це здоровий глузд, оформлений інакше</div>
+      </a>
+      <a class="nav-card" href="math-sweden.html">
+        <div class="nav-card-emoji">📈</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Чи варто бути схожими на Швецію?</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Пряма проти горба: чому «чим більше, тим краще» часто хибне, що таке лінійне й нелінійне мислення і чому крива Лаффера доводить, що оптимум лежить посередині</div>
+      </a>
+      <a class="nav-card" href="math-calculus.html">
+        <div class="nav-card-emoji">🔍</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Локально пряма, глобально крива</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Як Архімед вичерпував круг, Ньютон «збільшував» криві до прямих, Зенон не міг дійти до крамниці і чому 0,999… = 1 — суть математичного аналізу без формул</div>
+      </a>
+      <a class="nav-card" href="math-regression.html">
+        <div class="nav-card-emoji">🚀</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Регресія й небезпека екстраполяції</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Як лінійна регресія допомагає і зводить на манівці: ракета, що «вилітає» в стратосферу, Міссісіпі Марка Твена і прогноз, що перетнув 100 %</div>
+      </a>
+      <a class="nav-card" href="math-large-numbers.html">
+        <div class="nav-card-emoji">🪙</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Закон великих чисел і малі вибірки</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Чому найкращі й найгірші результати дають малі групи: монети, штати й школи, закон великих чисел, корінь із числа спроб і хибний «закон середніх»</div>
+      </a>
+      <a class="nav-card" href="math-percent.html">
+        <div class="nav-card-emoji">🥧</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Коли пиріг більший за тарілку</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Як відсотки обманюють, коли величини можуть бути від'ємними: чому 98 % перетворюється на 175 %, а частки в сумі перевищують 100 %</div>
+      </a>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <div class="section" id="b2">
+    <h2 class="section-title"><span class="sl-emo">📬</span> Висновок: від брокера до малоймовірного</h2>
+    <p class="category-label">Біблійний код, мертвий лосось, нульова гіпотеза, p-значення й доказ від малоймовірного</p>
+    <div class="nav-grid">
+      <a class="nav-card" href="math-broker.html">
+        <div class="nav-card-emoji">📬</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Біблійний код і брокер із Балтімора</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Як брокер із Балтімора робить із розсилки «геніального прогнозиста», чому «біблійний код» нічого не доводить і чому рідкісні збіги трапляються постійно</div>
+      </a>
+      <a class="nav-card" href="math-dead-fish.html">
+        <div class="nav-card-emoji">🐟</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Мертвий лосось і алгебра навпаки</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Мертва риба в томографі «реагує» на людські емоції: чому множинні порівняння дають фальшиві відкриття і чому алгебра — це обчислення навпаки</div>
+      </a>
+      <a class="nav-card" href="math-null.html">
+        <div class="nav-card-emoji">🎯</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Нульова гіпотеза й p-значення</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Як працює перевірка нульової гіпотези Фішера: p-значення, поріг 0,05, телекінез проти сходу сонця й чому цей метод давно критикують</div>
+      </a>
+      <a class="nav-card" href="math-significance.html">
+        <div class="nav-card-emoji">🔭</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Значущість — не те саме, що важливість</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Чому «статистично значущий» не означає «важливий», як слабкий тест не помічає реального ефекту й чому «щасливу руку» в баскетболі вперто не знаходять</div>
+      </a>
+      <a class="nav-card" href="math-improbable.html">
+        <div class="nav-card-emoji">✨</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Доказ від малоймовірного</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Математичне дзюдо й Плеяди: чому «дуже малоймовірно» не доводить хибність гіпотези, і чому прості числа, хоч і не випадкові, поводяться так, ніби випадкові</div>
+      </a>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <div class="section" id="b3">
+    <h2 class="section-title"><span class="sl-emo">🐑</span> Гаруспіція й правило Байєса</h2>
+    <p class="category-label">Журнал гаруспіції, хаос і червоний список, правило Байєса</p>
+    <div class="nav-grid">
+      <a class="nav-card" href="math-haruspicy.html">
+        <div class="nav-card-emoji">🐑</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Міжнародний журнал гаруспіції</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Як гаруспіки, генетика й «прокляття переможця» показують, чому більшість відкриттів не відтворюються: архівна шухляда, p-хакінг і довірчі інтервали замість «значущо / не значущо»</div>
+      </a>
+      <a class="nav-card" href="math-red-list.html">
+        <div class="nav-card-emoji">🚩</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Хаос, алгоритми й червоний список</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Чому погоду не передбачиш далі ніж на два тижні і чому «точний» алгоритм-детектор із червоним списком майже завжди звинувачує невинних: умовні ймовірності на пальцях</div>
+      </a>
+      <a class="nav-card" href="math-bayes.html">
+        <div class="nav-card-emoji">🎲</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Правило Байєса</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Як правило Байєса оновлює упевненість: рулетка з трьома теоріями, чому апріорна оцінка важлива, чому п'ять червоних поспіль здаються «невипадковими» і як працюють теорії змови</div>
+      </a>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <div class="section" id="b4">
+    <h2 class="section-title"><span class="sl-emo">🎟️</span> Очікування: лотерея, літаки й корисність</h2>
+    <p class="category-label">Очікувана цінність, студенти проти лотереї, голка Бюффона, парі Паскаля й парадокс Еллсберга</p>
+    <div class="nav-grid">
+      <a class="nav-card" href="math-expected-value.html">
+        <div class="nav-card-emoji">🎟️</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Очікувана цінність і лотерея</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Чому лотерея — «податок на дурість» і що таке очікувана цінність: хибний висновок Адама Сміта, пожиттєві ренти Галлея та Powerball, порахований на пальцях</div>
+      </a>
+      <a class="nav-card" href="math-winfall.html">
+        <div class="nav-card-emoji">🎓</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Студенти, що обіграли лотерею</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Як лотерея помилково стала вигідною: перерозподіл призового фонду, студенти MIT, додавання очікуваних цінностей і Вольтер, що обіграв державу в Парижі</div>
+      </a>
+      <a class="nav-card" href="math-needle.html">
+        <div class="nav-card-emoji">🪡</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Голка Бюффона</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Як π з'являється в задачі про голку, кинуту на підлогу, і чому додавання очікуваних цінностей розв'язує те, що не піддається обчисленням: доказ Барб'є й образ моря та каменя</div>
+      </a>
+      <a class="nav-card" href="math-airplanes.html">
+        <div class="nav-card-emoji">✈️</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Частіше запізнюйся на літак</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Чому «ніколи не запізнювався на літак» означає, що ти витрачаєш забагато часу: ютилі, оптимум Стіглера і розумна ціна марнотратства</div>
+      </a>
+      <a class="nav-card" href="math-pascal.html">
+        <div class="nav-card-emoji">🎲</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Парі Паскаля</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Парі Паскаля як гра з нескінченною очікуваною цінністю: чому воно не доказ, чого не помітив Вольтер і як «вдавай, доки не станеш таким» працює для будь-яких звичок</div>
+      </a>
+      <a class="nav-card" href="math-utility.html">
+        <div class="nav-card-emoji">🪙</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Корисність грошей і парадокс подвоєння</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Як гра з монетою, що подвоює виграш, привела до корисності грошей: розв'язок Бернуллі, дві людини з різними кривими й принцип очікуваної корисності</div>
+      </a>
+      <a class="nav-card" href="math-ellsberg.html">
+        <div class="nav-card-emoji">🏺</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Парадокс Еллсберга</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Урна з трьома кольорами кульок і парадокс, що ставить під сумнів ютилі: чим ризик відрізняється від невизначеності й де закінчується теорія корисності</div>
+      </a>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <div class="section" id="b5">
+    <h2 class="section-title"><span class="sl-emo">🚂</span> Ризик, коди й геометрія</h2>
+    <p class="category-label">Скільки ризикувати, де перетинаються паралельні лінії, коди без помилок і лотерея без ризику</p>
+    <div class="nav-grid">
+      <a class="nav-card" href="math-variance.html">
+        <div class="nav-card-emoji">🎰</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Скільки можна ризикувати</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Чому парі з однаковою очікуваною цінністю не однакові для багатого й бідного: корисність, ризик, дисперсія й диверсифікація</div>
+      </a>
+      <a class="nav-card" href="math-quickpick.html">
+        <div class="nav-card-emoji">🎫</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Однакові квитки й комбінаторний вибух</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Чому квитки Селбі повторювалися, а студенти вибирали числа вручну: дисперсія, парадокс днів народження, лотерея з семи чисел і комбінаторний вибух</div>
+      </a>
+      <a class="nav-card" href="math-perspective.html">
+        <div class="nav-card-emoji">🚂</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Де перетинаються паралельні лінії</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Як художники Відродження відкрили точку сходу і як проективна площина та мініатюрна геометрія Фано розв'язали задачу про сім квитків</div>
+      </a>
+      <a class="nav-card" href="math-codes.html">
+        <div class="nav-card-emoji">🛰️</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Коди, що самі виправляють помилки</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Як супутник виправляє помилки в сигналі: код Геммінга, прихований у площині Фано, і чому «повторити тричі» гірше за геометрію</div>
+      </a>
+      <a class="nav-card" href="math-distance.html">
+        <div class="nav-card-emoji">📏</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Відстань Геммінга й мови без помилок</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Відстань Геммінга як кількість змінених бітів: чому гарний код тримає слова далеко одне від одного, і що це означає для мов від Ро до ложбану</div>
+      </a>
+      <a class="nav-card" href="math-spheres.html">
+        <div class="nav-card-emoji">🍊</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Апельсини, кулі й кінець математики</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Задача Кеплера про упаковку куль: гранатове дерево, ґратка Ліча у 24 вимірах і доказ Гейлса, що поставив питання, чи довіряти комп'ютерам у математиці</div>
+      </a>
+      <a class="nav-card" href="math-denniston.html">
+        <div class="nav-card-emoji">🎯</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Шеннон, Деннистон і лотерея без ризику</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Чому випадковий код майже завжди добрий і навіщо потрібна структура: теорема Шеннона, система Деннистона і лотерея, в якій студенти ризикували нічим</div>
+      </a>
+      <a class="nav-card" href="math-lottery-why.html">
+        <div class="nav-card-emoji">🎡</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Чому люди все одно грають у лотерею</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Чому очікувана цінність не пояснює лотерею: хвиляста крива корисності, теорія перспектив, лотерея як розвага і стартап як лотерея</div>
+      </a>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <div class="section" id="b6">
+    <h2 class="section-title"><span class="sl-emo">📉</span> Тріумф посередності</h2>
+    <p class="category-label">Бізнес, зріст і хоумран-дербі: регресія до середнього й чому вона не закон природи</p>
+    <div class="nav-grid">
+      <a class="nav-card" href="math-secrist.html">
+        <div class="nav-card-emoji">📉</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Тріумф посередності в бізнесі</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Чому дані про компанії показали, що найкращі з часом скочуються до середнього, і чому професор Секрист вигадав для цього помилкове пояснення</div>
+      </a>
+      <a class="nav-card" href="math-galton.html">
+        <div class="nav-card-emoji">📏</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Регресія до середнього: Гальтон і зріст</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Як Гальтон відкрив регресію до середнього на зрості батьків і дітей і чому так само падають дієти, другі альбоми й топові гравці</div>
+      </a>
+      <a class="nav-card" href="math-baseball.html">
+        <div class="nav-card-emoji">⚾</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Прокляття хоумран-дербі</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Чому лідер бейсбольного сезону не побиває рекорд і чому «прокляття хоумран-дербі» насправді регресія до середнього, а не сила, що скидає зірок</div>
+      </a>
+      <a class="nav-card" href="math-hotelling.html">
+        <div class="nav-card-emoji">🕰️</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Хоттелінг проти Секриста</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Як Хоттелінг довів, що регресія до середнього працює й назад у часі, чому Секрист не зрозумів і як та сама помилка вбила програму «Налякані до виправлення»</div>
+      </a>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <div class="section" id="b7">
+    <h2 class="section-title"><span class="sl-emo">🥚</span> Еліпс Гальтона й кореляція</h2>
+    <p class="category-label">Діаграма розсіювання, відбитки, погода й кут між векторами</p>
+    <div class="nav-grid">
+      <a class="nav-card" href="math-ellipse.html">
+        <div class="nav-card-emoji">🥚</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Діаграма розсіювання й еліпс Гальтона</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Як Гальтон винайшов діаграму розсіювання й кореляцію: чому хмара точок про зріст батьків і синів має форму еліпса і чому еліпси скрізь у науці</div>
+      </a>
+      <a class="nav-card" href="math-bertillon.html">
+        <div class="nav-card-emoji">🪪</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Бертільйонаж, відбитки й кореляція</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Як картотека злочинців привела до відбитків пальців і коду Парсонса: чому корельовані параметри несуть менше інформації і як це робить можливим стиснення</div>
+      </a>
+      <a class="nav-card" href="math-weather.html">
+        <div class="nav-card-emoji">🌡️</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Тріумф посередності в погоді</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Чому температура теж повертається до середнього: Вісконсін проти Каліфорнії, сигнал і завади та урок, чому математика не рятує від усіх помилок</div>
+      </a>
+      <a class="nav-card" href="math-vectors.html">
+        <div class="nav-card-emoji">🧭</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Кореляція як кут між векторами</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Чому кореляція не означає причини і як вона виглядає в геометрії: десять температур як вектор у десяти вимірах, косинус кута і слово «ортогональний»</div>
+      </a>
+      <a class="nav-card" href="math-nontransitive.html">
+        <div class="nav-card-emoji">🧬</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Кореляція не транзитивна</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Чому з А корелює Б і з Б корелює В, а А з В зовсім не пов'язане: багаті штати й багаті виборці, портфелі трьох інвесторів, ЛВЩ, ніацин і гормони</div>
+      </a>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <div class="section" id="b8">
+    <h2 class="section-title"><span class="sl-emo">🚬</span> Кореляція й причина</h2>
+    <p class="category-label">Нульова кореляція, причинність, «чи рак змушує курити» і помилка, що не помилка</p>
+    <div class="nav-grid">
+      <a class="nav-card" href="math-no-correlation.html">
+        <div class="nav-card-emoji">💗</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Нульова кореляція й форма серця</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Чому нульова кореляція не означає, що зв'язку немає: графік у формі серця, де поінформовані виборці поляризуються, а кореляція цього не бачить</div>
+      </a>
+      <a class="nav-card" href="math-binary.html">
+        <div class="nav-card-emoji">🔀</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Кореляція й причина: умовний спосіб</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Чому «якщо людина курить» і «якби людина курила» означають різне: кореляція двох так/ні змінних, нульова гіпотеза і сурогатні кінцеві точки</div>
+      </a>
+      <a class="nav-card" href="math-smoking.html">
+        <div class="nav-card-emoji">🚬</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Чи рак змушує курити?</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Чи може рак змушувати курити: дані Долла й Гілла, скепсис Фішера, близнюки і те, як сукупність доказів перетворила кореляцію на причину</div>
+      </a>
+      <a class="nav-card" href="math-wrong-ok.html">
+        <div class="nav-card-emoji">⚖️</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Коли помилитися — не помилка</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Чому очікувана цінність виправдовує рекомендації, які бувають хибними: тютюн, гормональні препарати, свинячий грип і умовна кампанія проти баклажанів</div>
+      </a>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <div class="section" id="b9">
+    <h2 class="section-title"><span class="sl-emo">🗳️</span> Громадської думки не існує</h2>
+    <p class="category-label">Помилка Берксона, опитування, вибори з багатьма варіантами, метод Борда й парадокс Кондорсе</p>
+    <div class="nav-grid">
+      <a class="nav-card" href="math-berkson.html">
+        <div class="nav-card-emoji">🏥</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Помилка Берксона</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Як відбір створює зв'язки, яких немає: клінічна вибірка з тиском і діабетом, трикутник прийнятних людей і чому популярні романи здаються жахливими</div>
+      </a>
+      <a class="nav-card" href="math-polls.html">
+        <div class="nav-card-emoji">📊</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Громадської думки не існує</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Чому опитування про бюджет суперечать самі собі: люди хочуть скоротити витрати, але зберегти програми, і чому кожен виборець при цьому міркує розумно</div>
+      </a>
+      <a class="nav-card" href="math-three-options.html">
+        <div class="nav-card-emoji">🗳️</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Коли варіантів більше двох</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Чому принцип більшості ламається, коли варіантів три: опитування про реформу, вибори з трьома кандидатами і хід губернатора, що перекладає неприємне рішення на інших</div>
+      </a>
+      <a class="nav-card" href="math-cruel.html">
+        <div class="nav-card-emoji">🏛️</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Як суд підраховує громадську думку</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Як суд з'ясовує, чого хоче народ: «жорстоке покарання», стандарти доброчесності й чому 18 штатів із 38 — не те саме, що 30 із 50</div>
+      </a>
+      <a class="nav-card" href="math-slime-mold.html">
+        <div class="nav-card-emoji">🧫</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Слизовик і сторонні альтернативи</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Як слизовик без мозку обирає між кучками вівса і чому третій, гірший варіант змінює його вибір: незалежність від сторонніх альтернатив</div>
+      </a>
+      <a class="nav-card" href="math-spoiler.html">
+        <div class="nav-card-emoji">🗳️</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Спойлер на виборах і метод Борда</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Чому кандидат без шансів змінює переможця: сторонні альтернативи на виборах, «вся корова» і метод Борда з очками за місця</div>
+      </a>
+      <a class="nav-card" href="math-slime-borda.html">
+        <div class="nav-card-emoji">🧠</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Слизовик голосує за методом Борда</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Як слизовик голосує ядрами за методом Борда, чому гірша третя опція підсилює сусідню і як це пояснює ірраціональність людей</div>
+      </a>
+      <a class="nav-card" href="math-runoff.html">
+        <div class="nav-card-emoji">🔁</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Преференційне голосування й вибори мера</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Як працює австралійське голосування з вибуттям і чому на виборах мера центрист, якого поважає більшість, вилітає в першому раунді</div>
+      </a>
+      <a class="nav-card" href="math-condorcet.html">
+        <div class="nav-card-emoji">🐑</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Парадокс Кондорсе</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Три кандидати, що перемагають один одного по колу: парадокс Кондорсе і «збожеволілий баранець», що вірив у соціальну математику</div>
+      </a>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <div class="section" id="b10">
+    <h2 class="section-title"><span class="sl-emo">📐</span> Існування: аксіоми, геометрія й Гільберт</h2>
+    <p class="category-label">Теорема про журі, аксіоми, дивний новий світ геометрії, програма Гільберта, Рассел і Гедель</p>
+    <div class="nav-grid">
+      <a class="nav-card" href="math-jury.html">
+        <div class="nav-card-emoji">👥</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Теорема Кондорсе про журі</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Теорема Кондорсе про журі: чому велика група з незначною схильністю до правди майже напевно права, і як це сприйняли Джефферсон, Адамс і Вольтер</div>
+      </a>
+      <a class="nav-card" href="math-axiom.html">
+        <div class="nav-card-emoji">📐</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Аксіоми Кондорсе й Евкліда</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Аксіома Кондорсе про вибір народу, п'ять аксіом Евкліда і Банах — Тарський: що буває, коли аксіоми суперечать одна одній</div>
+      </a>
+      <a class="nav-card" href="math-strange-world.html">
+        <div class="nav-card-emoji">🌌</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Дивний новий світ із нічого</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Істина чи процедура, пляма п'ятої аксіоми Евкліда і лист Фаркаша Бойяї синові: як Янош створив «дивний новий світ із нічого»</div>
+      </a>
+      <a class="nav-card" href="math-sphere-geometry.html">
+        <div class="nav-card-emoji">🌍</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Геометрія на сфері</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Геометрія сфери за Ріманом: точки як пари антиподів, прямі як великі кола, і доведення, що п'яту аксіому з перших чотирьох не вивести</div>
+      </a>
+      <a class="nav-card" href="math-formalism.html">
+        <div class="nav-card-emoji">♟️</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Формалізм у геометрії й виборах</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Формалізм Гарді в математиці, на виборах і в суді: що вважати перемогою, якщо значення має лише позначка на бюлетені</div>
+      </a>
+      <a class="nav-card" href="math-umpire.html">
+        <div class="nav-card-emoji">⚾</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Арбітр, суддя й буква закону</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Арбітр, що оголошує хоумран, суддя між аксіомами й прагматикою і наука з її p = 0,03: чому навіть формалісти відступають від правил</div>
+      </a>
+      <a class="nav-card" href="math-hilbert.html">
+        <div class="nav-card-emoji">🧮</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Гільберт, його проблеми й програма</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Двадцять три проблеми Гільберта, його десята помилка, друга проблема про несуперечність і формалістська мрія про математику без протиріч</div>
+      </a>
+      <a class="nav-card" href="math-russell.html">
+        <div class="nav-card-emoji">🐍</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Парадокс Рассела й лист до Фреге</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Парадокс Рассела: як множина всіх неуроборичних множин зруйнувала теорію множин Фреге, і лист, який зіпсував працю всього життя</div>
+      </a>
+      <a class="nav-card" href="math-godel.html">
+        <div class="nav-card-emoji">🧱</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Гедель і доля програми Гільберта</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Теорема Геделя про неповноту, кінець формалістської програми Гільберта і чому математик залишається платоніком у будні й формалістом у неділю</div>
+      </a>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <div class="section" id="b11">
+    <h2 class="section-title"><span class="sl-emo">✨</span> Геній, політика й Ерроу</h2>
+    <p class="category-label">Хто насправді геніальний, політична логіка Гільберта й Геделя та теорема Ерроу</p>
+    <div class="nav-grid">
+      <a class="nav-card" href="math-genius.html">
+        <div class="nav-card-emoji">✨</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Геніальна не людина, а її справа</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Геніальна не людина, а те, що вона робить: Рамануджан і Гільберт, культ геніальності, що шкодить студентам, і математика як колективна справа</div>
+      </a>
+      <a class="nav-card" href="math-political-logic.html">
+        <div class="nav-card-emoji">📜</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Політична логіка Гільберта й Геделя</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Іспит Геделя на громадянство, відмова Гільберта підписати звернення, його слова про лазню й розмова з вигнаним учнем: логіка поза математикою</div>
+      </a>
+      <a class="nav-card" href="math-arrow.html">
+        <div class="nav-card-emoji">🏁</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Теорема Ерроу й кінець Кондорсе</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Теорема Ерроу про неможливість ідеальних виборів, спроби Кондорсе розв'язати цикли й його «Ескіз» про прогрес розуму перед загибеллю</div>
+      </a>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <div class="section" id="b12">
+    <h2 class="section-title"><span class="sl-emo">🏁</span> Як бути правим</h2>
+    <p class="category-label">Прогноз без чесної невизначеності, критик, гідний поваги, точність і нічне спростування</p>
+    <div class="nav-grid">
+      <a class="nav-card" href="math-forecast-2050.html">
+        <div class="nav-card-emoji">📈</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Прогноз туберкульозу на 2050 рік</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Прогноз туберкульозу на 2050 рік: чому невизначеності моделі підсилюють одна одну, шум заглушає сигнал, а начальник усе одно просить число</div>
+      </a>
+      <a class="nav-card" href="math-critic.html">
+        <div class="nav-card-emoji">🏟️</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Критик, гідний поваги</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Промова про людину на арені, Кондорсе в бібліотеці, Вальд як критик, гідний поваги, і чому невпевненість теж може бути дією</div>
+      </a>
+      <a class="nav-card" href="math-silver.html">
+        <div class="nav-card-emoji">📊</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Прогноз, що чесно визнає невизначеність</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Прогноз виборів без перестраховки: ймовірнісний розподіл замість «хто переможе», очікувана кількість помилкових штатів і принцип Куайна</div>
+      </a>
+      <a class="nav-card" href="math-precision.html">
+        <div class="nav-card-emoji">🪙</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Надмірна точність і монета</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Чому «73,1%» вводить в оману, коли вибори краще вирішити монетою і чому число π більше за його цифри: де закінчується потрібна точність</div>
+      </a>
+      <a class="nav-card" href="math-explosion.html">
+        <div class="nav-card-emoji">💥</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Принцип вибуху й нічне спростування</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Принцип вибуху в логіці, здатність тримати в голові дві протилежні ідеї й порада доводити теорему вдень, а спростовувати вночі</div>
+      </a>
+      <a class="nav-card" href="math-when-useful.html">
+        <div class="nav-card-emoji">🧭</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Коли це мені знадобиться</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Що математика насправді дає: творчість, а не божевілля, уроки без чисел і продовження здорового глузду іншими засобами</div>
+      </a>
+    </div>
+  </div>
+</div>
+
+<div class="sig"><div class="sig-line"></div><span class="sig-text">Est. 2026</span><div class="sig-line"></div></div>
+
+<script>
+const canvas=document.getElementById('stars'),ctx=canvas.getContext('2d');
+let W,H,stars=[],mx=0,my=0;
+function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight}
+resize();window.addEventListener('resize',()=>{resize();build()});
+function rand(a,b){return a+Math.random()*(b-a)}
+function build(){stars=[];const N=Math.floor(W*H/1800);for(let i=0;i<N;i++)stars.push({x:rand(0,W),y:rand(0,H),r:rand(.2,1.6),ts:rand(.004,.018),to:rand(0,Math.PI*2),b:rand(.3,1),col:Math.random()<.15?'#b9b7d6':Math.random()<.1?'#d7c9a4':'#b4bdd8',px:rand(.01,.06)})}
+build();
+document.addEventListener('mousemove',e=>{mx=(e.clientX/W-.5)*2;my=(e.clientY/H-.5)*2});
+let t=0;
+function draw(){ctx.clearRect(0,0,W,H);t+=.016;stars.forEach(s=>{const tw=.5+.5*Math.sin(t*s.ts*60+s.to),a=s.b*(.3+.7*tw),px=s.x+mx*s.px*W*.02,py=s.y+my*s.px*H*.02;ctx.beginPath();ctx.arc(px,py,s.r,0,Math.PI*2);ctx.fillStyle=s.col;ctx.globalAlpha=a;ctx.fill();ctx.globalAlpha=1});requestAnimationFrame(draw)}draw();
+function shootStar(){const el=document.createElement('div');el.className='shoot';const sx=rand(W*.1,W*.9),sy=rand(H*.05,H*.4),ang=rand(15,45),dist=rand(200,400),dur=rand(600,1000);el.style.cssText='left:'+sx+'px;top:'+sy+'px;';document.body.appendChild(el);const rad=ang*Math.PI/180;el.animate([{transform:'translate(0,0)',opacity:1},{transform:'translate('+dist*Math.cos(rad)+'px,'+dist*Math.sin(rad)+'px)',opacity:0}],{duration:dur,easing:'ease-in',fill:'forwards'}).onfinish=()=>el.remove()}
+function sched(){shootStar();setTimeout(sched,rand(4000,12000))}setTimeout(sched,3000);
+
+/* Animate cards on scroll */
+const observer=new IntersectionObserver((entries)=>{entries.forEach(e=>{if(e.isIntersecting){e.target.style.animationPlayState='running'}})},{threshold:.1});
+document.querySelectorAll('.nav-card').forEach(el=>{el.style.animationPlayState='paused';observer.observe(el)});
+</script>
+<script>/*sl-readv2*/(function(){try{if(!localStorage.getItem("sl-migrated-v2")){var rm=[];for(var i=0;i<localStorage.length;i++){var sk=localStorage.key(i);if(sk&&sk.indexOf("sl-read-")===0)rm.push(sk);}rm.forEach(function(sk){localStorage.removeItem(sk)});localStorage.setItem("sl-migrated-v2","1");}document.querySelectorAll("a.nav-card").forEach(function(c){var h=c.getAttribute("href");if(h&&localStorage.getItem("sl-read-"+h))c.classList.add("read");});}catch(e){}})();</script>
+<script src="nav-drawer.js" defer></script>
+</body>
+</html>
