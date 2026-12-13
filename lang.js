@@ -223,8 +223,8 @@
       /* German words are long: let them hyphenate and never push the page sideways */
       'html[lang="de"] .page{hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word}' +
       'html[lang="de"] .page-title{font-size:clamp(33px,7.2vw,64px);overflow-wrap:anywhere;hyphens:auto;-webkit-hyphens:auto}' +
-      /* the narration is Ukrainian */
-      'html[lang="de"] .audio-player{display:none}';
+      /* the narration is Ukrainian, unless the player has a German file (.has-de) */
+      'html[lang="de"] .audio-player:not(.has-de){display:none}';
     document.head.appendChild(st);
   }
 
