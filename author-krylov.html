@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<script src="theme.js" data-native="light"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Starlight — Psychologie – der große Überblick</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Montserrat:wght@100;200;300;400&display=swap" rel="stylesheet">
+<style>
+html{width:100%;min-height:100%;background:#edecf3;font-family:'Montserrat',sans-serif;scroll-behavior:smooth}
+*{margin:0;padding:0;box-sizing:border-box}
+body{min-height:100vh;position:relative;overflow-x:hidden}
+canvas{position:fixed;inset:0;z-index:0}
+.nebula{position:fixed;inset:0;z-index:1;pointer-events:none}
+.nebula::before{content:'';position:absolute;width:70vw;height:70vw;top:50%;left:50%;transform:translate(-50%,-50%);background:radial-gradient(ellipse,rgba(80,60,180,.28) 0%,rgba(40,80,200,.16) 35%,transparent 70%);border-radius:50%;animation:breath 8s ease-in-out infinite alternate}
+.nebula::after{content:'';position:absolute;width:40vw;height:60vw;top:30%;left:60%;transform:translate(-50%,-50%);background:radial-gradient(ellipse,rgba(180,80,120,.16) 0%,transparent 60%);border-radius:50%;animation:breath 11s ease-in-out infinite alternate-reverse}
+@keyframes breath{from{transform:translate(-50%,-50%) scale(1)}to{transform:translate(-50%,-50%) scale(1.15)}}
+.nav-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px}
+.nav-card{background:rgba(52,58,94,.10);border:1px solid rgba(52,58,94,.22);border-radius:20px;padding:32px 28px;text-decoration:none;transition:all .4s;position:relative;overflow:hidden;display:flex;flex-direction:column;gap:12px;opacity:0;animation:riseIn .8s ease forwards;box-shadow:0 4px 24px rgba(0,0,0,.3),inset 0 1px 0 rgba(52,58,94,.08)}
+.nav-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.5),transparent);opacity:1;transition:opacity .4s}
+.nav-card:hover{background:rgba(52,58,94,.16);border-color:rgba(52,58,94,.35);transform:translateY(-6px);box-shadow:0 8px 32px rgba(0,0,0,.4),0 0 20px rgba(138,176,255,.08),inset 0 1px 0 rgba(52,58,94,.12)}
+.nav-card:hover::before{opacity:1}
+.nav-card:hover .nav-card-title{color:#fff}
+.nav-card:hover .nav-card-arrow{opacity:1;transform:translateX(4px)}
+.nav-card:nth-child(1){animation-delay:.05s}
+.nav-card:nth-child(2){animation-delay:.1s}
+.nav-card:nth-child(3){animation-delay:.15s}
+.nav-card:nth-child(4){animation-delay:.2s}
+.nav-card:nth-child(5){animation-delay:.25s}
+.nav-card:nth-child(6){animation-delay:.3s}
+.nav-card:nth-child(7){animation-delay:.35s}
+.nav-card:nth-child(8){animation-delay:.4s}
+.nav-card:nth-child(9){animation-delay:.45s}
+.nav-card:nth-child(10){animation-delay:.5s}
+.nav-card:nth-child(n+11){animation-delay:.55s}
+.nav-card-emoji{font-size:32px;margin-bottom:4px}
+.nav-card-top{display:flex;align-items:center;justify-content:space-between}
+.nav-card-title{font-family:'Cormorant Garamond',serif;font-weight:400;font-size:22px;letter-spacing:.05em;color:#fff;transition:color .4s}
+.nav-card-arrow{font-size:14px;color:rgba(52,58,94,.85);opacity:.5;transition:all .4s;font-weight:200}
+.nav-card-desc{font-size:12px;font-weight:300;line-height:1.7;color:rgba(52,58,94,.75)}
+.nav-card-more{align-self:flex-start;margin-top:2px;padding:5px 13px;border-radius:100px;background:rgba(122,95,190,.10);border:1px solid rgba(122,95,190,.28);font-size:11px;font-weight:400;letter-spacing:0.16em;text-transform:uppercase;color:#3f4a9e;transition:all .4s}
+.nav-card:hover .nav-card-more{background:rgba(122,95,190,.18);border-color:rgba(122,95,190,.5)}
+/* Divider */
+.divider{display:flex;align-items:center;gap:16px;justify-content:center;margin:48px 0}
+.div-dot{width:3px;height:3px;border-radius:50%;background:rgba(52,58,94,.3)}
+.div-dot.big{width:5px;height:5px;background:rgba(52,58,94,.6);box-shadow:0 0 8px rgba(52,58,94,.3)}
+.div-line{width:60px;height:1px;background:linear-gradient(to right,transparent,rgba(52,58,94,.2),transparent)}
+/* Footer */
+.sig{text-align:center;padding:40px 0 60px;position:relative;z-index:10;display:flex;align-items:center;gap:16px;justify-content:center}
+.sig-line{width:40px;height:1px;background:rgba(52,58,94,.15)}
+.sig-text{font-size:11px;font-weight:400;letter-spacing:0.16em;color:#242844;text-transform:uppercase;white-space:nowrap}
+@keyframes riseIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.shoot{position:fixed;width:2px;height:2px;background:white;border-radius:50%;z-index:5;pointer-events:none}
+.shoot::after{content:'';position:absolute;top:50%;right:2px;transform:translateY(-50%);width:120px;height:1px;background:linear-gradient(to left,white,transparent)}
+.nav-card.read::after{content:'✓';position:absolute;top:12px;right:12px;width:22px;height:22px;border-radius:50%;background:rgba(212,175,110,.9);color:#080b1a;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;z-index:6;box-shadow:0 0 10px rgba(212,175,110,.5)}
+/* sl-light-v1 — світла тема */
+html{color:rgba(52,58,94,.9)!important}
+.nav-card-title,.nav-card:hover .nav-card-title{color:#242844!important}
+.nav-card-arrow{color:rgba(52,58,94,.85)!important}
+.nebula::before{background:radial-gradient(ellipse,rgba(150,140,220,.16) 0%,rgba(120,150,230,.09) 35%,transparent 70%)!important}
+.nebula::after{background:radial-gradient(ellipse,rgba(220,150,180,.10) 0%,transparent 60%)!important}
+.shoot{background:#7a5fbe!important}.shoot::after{background:linear-gradient(to left,#7a5fbe,transparent)!important}
+.content{position:relative;z-index:10;max-width:960px;margin:0 auto;padding:60px 32px 100px}
+.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:72px;opacity:0;animation:riseIn 1s .2s ease forwards}
+.back{font-size:11px;font-weight:400;letter-spacing:0.16em;color:rgba(52,58,94,.75);text-transform:uppercase;text-decoration:none;transition:color .4s;padding-bottom:4px;border-bottom:1px solid transparent}
+.back:hover{color:rgba(52,58,94,.9);border-bottom-color:rgba(52,58,94,.3)}
+.page-logo{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:24px;letter-spacing:.15em;color:transparent;background:linear-gradient(135deg,#8ab0ff,#c8d8ff,#fff,#d4af6e);-webkit-background-clip:text;background-clip:text}
+.page-title{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(42px,8vw,72px);letter-spacing:.1em;color:transparent;background:linear-gradient(135deg,#8ab0ff 0%,#c8d8ff 30%,#fff 50%,#d4af6e 70%,#c8d8ff 100%);-webkit-background-clip:text;background-clip:text;text-align:center;margin-bottom:16px;opacity:0;animation:riseIn 1.2s .4s ease forwards}
+.page-subtitle{text-align:center;font-size:12px;font-weight:400;letter-spacing:0.16em;color:rgba(52,58,94,.75);text-transform:uppercase;margin-bottom:64px;opacity:0;animation:riseIn 1s .7s ease forwards}
+.intro{opacity:0;animation:riseIn 1s .9s ease forwards;margin-bottom:64px;text-align:center;max-width:680px;margin-left:auto;margin-right:auto}
+.intro p{font-size:14px;font-weight:200;line-height:1.9;color:rgba(52,58,94,.82);margin-bottom:14px}
+.page-title,.hero-text,.question-main,.page-logo{background:linear-gradient(135deg,#5261c2,#7a5fbe,#313868,#a9772e,#5f63bd)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
+.section{margin-bottom:8px}
+.section-title{font-family:'Cormorant Garamond',serif;font-weight:400;font-style:italic;font-size:clamp(24px,4vw,32px);letter-spacing:.06em;color:#242844;margin-bottom:6px;position:relative;padding-left:20px;line-height:1.25}
+.section-title::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:6px;height:6px;border-radius:50%;background:#5261c2;box-shadow:0 0 12px rgba(82,97,194,.4)}
+.category-label{font-size:11px;font-weight:400;letter-spacing:.16em;color:rgba(52,58,94,.78);text-transform:uppercase;margin:0 0 20px 20px;line-height:1.7}
+.section .nav-grid{margin-top:0}
+.jump{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 auto 48px;max-width:820px}
+.jump a{font-size:12px;font-weight:400;letter-spacing:.04em;color:#3f4a9e;text-decoration:none;padding:6px 14px;border-radius:100px;background:rgba(122,95,190,.10);border:1px solid rgba(122,95,190,.28);transition:all .3s}
+.jump a:hover{background:rgba(122,95,190,.18);border-color:rgba(122,95,190,.5)}
+@media(max-width:560px){.content{padding:40px 20px 80px}.header{margin-bottom:48px}.category-label{margin-left:0}.section-title{padding-left:16px}.jump{margin-bottom:36px}}
+</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+<div class="nebula"></div>
+
+<div class="content">
+  <div class="header">
+    <a class="back" href="index.html">Home</a>
+    <span class="page-logo">Starlight</span>
+  </div>
+
+  <h1 class="page-title">Psychologie – der große Überblick</h1>
+  <p class="page-subtitle">Vom Nervensystem bis zum Geld: Persönlichkeit, Gefühle, Lebensalter, Gruppen, Konflikte, Stress, Arbeit und Gesellschaft</p>
+
+  <div class="intro">
+    <p>Fünfundvierzig Seiten Psychologie von Grund auf: wie Nervensystem und Wahrnehmung arbeiten, was Persönlichkeit, Temperament und Charakter ausmacht, wie Gefühle, Denken und Wille funktionieren, wie sich der Mensch im Lauf des Lebens entwickelt, warum Gruppen, Rollen und Konflikte so stark wirken, wie Stress und Abwehrmechanismen Körper und Seele beeinflussen und wie Arbeit, Politik, Geld und Lernen uns prägen. Nach dem Lehrbuch „Psychologie“, herausgegeben von A. A. Krylov.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <div class="section" id="b1">
+    <h2 class="section-title"><span class="sl-emo">🔬</span> Grundlagen: Geschichte, Gehirn, Messen</h2>
+    <p class="category-label">Von Hippokrates bis Wundt, der Mensch als Forschungsgegenstand, Nervensystem, Psychophysiologie und Psychophysik</p>
+    <div class="nav-grid">
+      <a class="nav-card" href="psy-history.html">
+        <div class="nav-card-emoji">🏛️</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Von Hippokrates bis Wundt</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Von den vier Temperamenten des Hippokrates über Wundts Leipziger Labor 1879 bis zu den Paradigmen der modernen Psychologie</div>
+      </a>
+      <a class="nav-card" href="psy-human-subject.html">
+        <div class="nav-card-emoji">🧩</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Der Mensch als Gegenstand der Erkenntnis</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Vom Systemansatz über Seele und Lebensweg bis zur Enkulturation: wie die Psychologie den Menschen als Ganzheit erforscht</div>
+      </a>
+      <a class="nav-card" href="psy-nervous-system.html">
+        <div class="nav-card-emoji">🧠</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Das Nervensystem – vom Neuron zur Psyche</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Vom Neuron über Gehirn und Reflexe bis zu Dominante und funktionellem System: Wie das Nervensystem die Psyche steuert</div>
+      </a>
+      <a class="nav-card" href="psy-psychophysiology.html">
+        <div class="nav-card-emoji">⚡</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Wie das Gehirn wahrnimmt, lernt und fühlt</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Was im Gehirn hinter Wahrnehmung, Schlaf, Lernen, Gedächtnis, Emotionen, Sprechen und Temperament steckt</div>
+      </a>
+      <a class="nav-card" href="psy-psychophysics.html">
+        <div class="nav-card-emoji">📏</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Psychophysik – von der Schwelle zur Skala</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Wie Fechner die Empfindung messbar machte – und welche Frage die Psychophysik bis heute offen lässt</div>
+      </a>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <div class="section" id="b2">
+    <h2 class="section-title"><span class="sl-emo">🪪</span> Persönlichkeit und Gesellschaft</h2>
+    <p class="category-label">Charakter, Temperament, Bedürfnisse, Sozialisation, Werte, Volk und Religion</p>
+    <div class="nav-grid">
+      <a class="nav-card" href="psy-personality.html">
+        <div class="nav-card-emoji">🪪</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Wer bin ich? Persönlichkeit und Individualität</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Vier Seiten des Menschen, drei Welten, Lebensweg, Charakter und Temperament: Wie aus Persönlichkeit Individualität wird</div>
+      </a>
+      <a class="nav-card" href="psy-mind-needs.html">
+        <div class="nav-card-emoji">💡</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Verstand, Bedürfnisse und Motive</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Von den Dimensionen des Verstandes über Maslows Bedürfnisstufen bis zu sozialen Motiven und der Frage, was ein Interesse ausmacht</div>
+      </a>
+      <a class="nav-card" href="psy-socialization.html">
+        <div class="nav-card-emoji">🌱</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Wie wir in die Gesellschaft hineinwachsen</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Warum Sozialisation Individualität nicht einebnet, was Selbstkonzept und Selbstbewertung steuern, wie Verantwortung wächst und warum die Familie so wichtig bleibt</div>
+      </a>
+      <a class="nav-card" href="psy-social-person.html">
+        <div class="nav-card-emoji">🤝</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Werte, Normen und sozialer Charakter</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Von terminalen und instrumentellen Werten über Normen, Rituale und Stereotype bis zu Fromms sozialem Charakter und der sozialen Intelligenz</div>
+      </a>
+      <a class="nav-card" href="psy-ethnic.html">
+        <div class="nav-card-emoji">🌍</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Wo wir dazugehören – Ethnos und Identität</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Wie Gruppenzugehörigkeit Identität formt, welche Typen ethnischer Identität es gibt, wie Kulturen Werte ordnen und was ein Ethnos zusammenhält</div>
+      </a>
+      <a class="nav-card" href="psy-religion.html">
+        <div class="nav-card-emoji">🕊️</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Glaube, Sinn und destruktive Kulte</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Religion als Kern ethnischer Traditionen, religiöse Erfahrung und Sinnsuche, Glaube im System der Werte und die Psychologie destruktiver Kulte</div>
+      </a>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <div class="section" id="b3">
+    <h2 class="section-title"><span class="sl-emo">🔮</span> Bewusstsein, Denken und Gefühle</h2>
+    <p class="category-label">Wahrnehmung, Gedächtnis, Sprache, Denken, psychische Zustände und Emotionen</p>
+    <div class="nav-grid">
+      <a class="nav-card" href="psy-consciousness.html">
+        <div class="nav-card-emoji">🔮</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Rätsel Bewusstsein – Wahrnehmen und Erinnern</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Wie sich das Bewusstsein erforschen lässt, wie Figur und Hintergrund die Wahrnehmung ordnen und welche Gesetze das Erinnern bestimmen</div>
+      </a>
+      <a class="nav-card" href="psy-cognition.html">
+        <div class="nav-card-emoji">🔍</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Verstehen, Aha-Erlebnis, Bewusstsein</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Wie Menschen Zeichen deuten, Aufgaben lösen und was Bewusstsein ist: vom Aha-Erlebnis über Freuds Eisberg bis zum Koma</div>
+      </a>
+      <a class="nav-card" href="psy-speech-thinking.html">
+        <div class="nav-card-emoji">💬</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Sprache, Sprechen und Denken</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Wie Sprache und Sprechen funktionieren, wie Kinder sprechen lernen und was Denken, Intelligenz und Medien mit Sprache zu tun haben</div>
+      </a>
+      <a class="nav-card" href="psy-states.html">
+        <div class="nav-card-emoji">🌊</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Psychische Zustände und ihre Arten</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Was ein psychischer Zustand ist, wie man Zustände nach Dauer, Aktivität und Gefühlen ordnet und warum sie für Leistung und Arbeit zählen</div>
+      </a>
+      <a class="nav-card" href="psy-emotions.html">
+        <div class="nav-card-emoji">🎭</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Emotionen, Mimik und höhere Gefühle</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Wie Emotionen entstehen, wie man sie im Gesicht liest, was emotionale Intelligenz ausmacht und welche höheren Gefühle es gibt</div>
+      </a>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <div class="section" id="b4">
+    <h2 class="section-title"><span class="sl-emo">👶</span> Lebensalter</h2>
+    <p class="category-label">Vom Säugling bis ins hohe Alter und der Alltag unter Gleichaltrigen</p>
+    <div class="nav-grid">
+      <a class="nav-card" href="psy-early-life.html">
+        <div class="nav-card-emoji">👶</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Vom Neugeborenen zum Vorschulkind</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Wie man Lebensalter in Perioden einteilt und wie sich die Psyche vom Neugeborenen über das Säuglingsalter bis zum Vorschulkind entwickelt</div>
+      </a>
+      <a class="nav-card" href="psy-later-life.html">
+        <div class="nav-card-emoji">🧓</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Vom Schulalter bis ins hohe Alter</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Von den Schul- und Jugendjahren über die Reifezeit bis zum Altern: Wie sich Denken, Selbstbewertung und Persönlichkeit in jeder Lebensetappe entwickeln</div>
+      </a>
+      <a class="nav-card" href="psy-infants.html">
+        <div class="nav-card-emoji">🍼</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Säuglinge, Bindung und Frühförderung</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Wie Säuglinge Gefühle zeigen, wie die Bindung an die Mutter entsteht und wie Programme der Frühförderung Familien unterstützen</div>
+      </a>
+      <a class="nav-card" href="psy-peers.html">
+        <div class="nav-card-emoji">🧒</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Kinder unter sich – Spiele, Reime, Mutproben</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Wie Kinder einander erziehen: Abzählreime, Spottverse, Gruselgeschichten und Mutproben als Schule für Zusammenspiel und Selbstbeherrschung</div>
+      </a>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <div class="section" id="b5">
+    <h2 class="section-title"><span class="sl-emo">🌟</span> Selbstverwirklichung, Gruppen und Kommunikation</h2>
+    <p class="category-label">Selbstwert, Leadership, soziale Rollen, Gruppen und das Gespräch zwischen Menschen</p>
+    <div class="nav-grid">
+      <a class="nav-card" href="psy-self-realization.html">
+        <div class="nav-card-emoji">🌟</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Sich selbst verwirklichen: der eigene Weg</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Selbstkonzept und Selbstwertgefühl, Leadership, Image und kommunikative Kompetenz: Wie Menschen ihren eigenen Lebensweg finden und verwirklichen</div>
+      </a>
+      <a class="nav-card" href="psy-roles.html">
+        <div class="nav-card-emoji">🪞</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Rollen, Normen, Bezugsgruppen</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Soziale Rollen, Rollenkonflikte, Gruppennormen und Konformität: Wie Rolle und Bezugsgruppe das Verhalten der Persönlichkeit formen</div>
+      </a>
+      <a class="nav-card" href="psy-groups.html">
+        <div class="nav-card-emoji">👥</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Wie Gruppen funktionieren</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Von primären und sekundären Gruppen über Kompatibilität und Gruppenentscheidungen bis zu Gruppenklima, Leadership und Führungsstilen</div>
+      </a>
+      <a class="nav-card" href="psy-communication.html">
+        <div class="nav-card-emoji">🗣️</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Kommunikation: reden, wirken, verstehen</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Wozu wir kommunizieren, wie Einfluss funktioniert, wie wir andere Menschen erkennen und wie Smalltalk, Fragen und aktives Zuhören gelingen</div>
+      </a>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <div class="section" id="b6">
+    <h2 class="section-title"><span class="sl-emo">🌪️</span> Krisen und Konflikte</h2>
+    <p class="category-label">Lebenskrisen, innere Konflikte und Streit zwischen Menschen</p>
+    <div class="nav-grid">
+      <a class="nav-card" href="psy-crises.html">
+        <div class="nav-card-emoji">🌪️</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Krisen: Wendepunkte im Leben</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Wie Stress, Konflikt und Krise zusammenhängen, welche Krisen Erikson in den Lebensaltern beschreibt und warum jede Krise zugleich Risiko und Chance ist</div>
+      </a>
+      <a class="nav-card" href="psy-inner-conflicts.html">
+        <div class="nav-card-emoji">🧭</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Der Kampf in uns: innere Konflikte</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Welche Arten innerer Konflikte es gibt, was die großen Fragen der Existenz sind und wie man Konflikte und Krisen konstruktiv bewältigt</div>
+      </a>
+      <a class="nav-card" href="psy-conflicts.html">
+        <div class="nav-card-emoji">🔥</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Konflikte zwischen Menschen: Wege zur Lösung</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Von Wertekonflikten bis zum Streit um Ressourcen: wie zwischenmenschliche Konflikte entstehen, welche Strategien es gibt und wie Dialog gelingt</div>
+      </a>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <div class="section" id="b7">
+    <h2 class="section-title"><span class="sl-emo">💪</span> Wille und Verhalten</h2>
+    <p class="category-label">Wille, Selbstkontrolle und riskantes Verhalten</p>
+    <div class="nav-grid">
+      <a class="nav-card" href="psy-will.html">
+        <div class="nav-card-emoji">💪</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Wille: das Verhalten selbst steuern</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Wie der Wille das Verhalten steuert, woraus ein Willensakt besteht, welche Willenseigenschaften es gibt und wie sie in der Kindheit wachsen</div>
+      </a>
+      <a class="nav-card" href="psy-self-control.html">
+        <div class="nav-card-emoji">🎛️</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Selbstkontrolle: der innere Prüfer</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Wozu Selbstkontrolle da ist, welche Arten es gibt, wie sie in Wahrnehmung, Gedächtnis und Bewegung wirkt und wie sie sich mit dem Alter entwickelt</div>
+      </a>
+      <a class="nav-card" href="psy-behavior.html">
+        <div class="nav-card-emoji">🚦</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Verhalten – vom Bedürfnis bis zum Risiko</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Vom Bedürfnis über Motivation und Auslöser bis zur Handlung – und was riskantes, abweichendes und asoziales Verhalten ausmacht</div>
+      </a>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <div class="section" id="b8">
+    <h2 class="section-title"><span class="sl-emo">🌿</span> Norm, Stress, Abwehr und seelische Gesundheit</h2>
+    <p class="category-label">Wo die Grenze der Norm liegt, wie Stress den Körper trifft, wie sich der Mensch schützt und was seelisch gesund hält</p>
+    <div class="nav-grid">
+      <a class="nav-card" href="psy-norm-limits.html">
+        <div class="nav-card-emoji">⚖️</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Zwischen Norm und Krankheit</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Wo die psychische Norm endet: Akzentuierungen, neurotische Entwicklung, vorkrankhafte Zustände und die ersten Anzeichen seelischer Erkrankungen</div>
+      </a>
+      <a class="nav-card" href="psy-stress.html">
+        <div class="nav-card-emoji">🌡️</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Wenn Stress den Körper krank macht</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Wie emotionaler Stress Herz, Blutdruck, Darm und Atmung krank machen kann – und wie man ihm vorbeugt</div>
+      </a>
+      <a class="nav-card" href="psy-defenses-body.html">
+        <div class="nav-card-emoji">🛡️</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Schutzbarrieren von der Zelle bis zur Psyche</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Von Haut, Immunsystem und Zellmembran über Denkabwehr bis zu Freuds Abwehrmechanismen: wie der Mensch sich schützt</div>
+      </a>
+      <a class="nav-card" href="psy-defenses-mind.html">
+        <div class="nav-card-emoji">🧱</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Mauern im Kopf – Abwehr von klein auf</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Wie Rationalisierung und Intellektualisierung zur Festung werden und wie sich Abwehrmechanismen in Kindheit und Jugend entwickeln</div>
+      </a>
+      <a class="nav-card" href="psy-mental-health.html">
+        <div class="nav-card-emoji">🌿</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Was die Psyche gesund hält</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Woran man psychische Gesundheit erkennt, wie Selbststeuerung sie schützt und was Menschen hilft, gesund alt zu werden</div>
+      </a>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <div class="section" id="b9">
+    <h2 class="section-title"><span class="sl-emo">🛠️</span> Arbeit und Beruf</h2>
+    <p class="category-label">Anpassung an die Arbeit, Belastung, Burnout, Zuverlässigkeit, psychische Reserven und Management</p>
+    <div class="nav-grid">
+      <a class="nav-card" href="psy-work-adaptation.html">
+        <div class="nav-card-emoji">🛠️</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Arbeit, die zum Menschen passt</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Wie Menschen auf die Arbeit vorbereitet werden, wie Geräte und Bedienelemente passen und wie Klima, Druck und Strahlung den Körper fordern</div>
+      </a>
+      <a class="nav-card" href="psy-work-stress.html">
+        <div class="nav-card-emoji">🚨</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Wenn die Arbeit extrem wird</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Was extreme Arbeit mit Körper und Psyche macht und wie Auswahl, Training, Begleitung und Rehabilitation Fachkräfte in Notfällen stützen</div>
+      </a>
+      <a class="nav-card" href="psy-burnout.html">
+        <div class="nav-card-emoji">🔋</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Vom Leistungshoch zum Burnout</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Von den Phasen der Leistungsfähigkeit über die Prägung durch den Beruf bis zum Burnout in helfenden Berufen</div>
+      </a>
+      <a class="nav-card" href="psy-reliability.html">
+        <div class="nav-card-emoji">✅</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Wenn auf den Menschen Verlass ist</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Wie Selbstkontrolle, Redundanz und Reserven die Zuverlässigkeit sichern und warum Verantwortung und Pflichtgefühl zählen</div>
+      </a>
+      <a class="nav-card" href="psy-reserves.html">
+        <div class="nav-card-emoji">🔓</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Verborgene Reserven der Psyche</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Wie Reserven der Psyche entstehen, wie man sie weckt und wie autogenes Training Körper und Emotionen beruhigt</div>
+      </a>
+      <a class="nav-card" href="psy-management.html">
+        <div class="nav-card-emoji">📋</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Wie Management gelingt</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Von den Anfängen in Ägypten bis zum japanischen Modell: Eignung und Ausbildung, Motivation, Qualität und ein langes Berufsleben im Management</div>
+      </a>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <div class="section" id="b10">
+    <h2 class="section-title"><span class="sl-emo">🏙️</span> Politik, Wirtschaft und Bildung</h2>
+    <p class="category-label">Der Mensch in der Politik und in Massen, Wirtschaft und Geld, Schule und Lernen</p>
+    <div class="nav-grid">
+      <a class="nav-card" href="psy-politics.html">
+        <div class="nav-card-emoji">🗳️</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Politik, Macht und Massen</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Vom Dreieck Mensch – Politik – Macht zu Team, Parlament, Revolution, Aufstand und Verschwörung: wie Gruppen Politik ausführen, formen, befolgen und verbreiten</div>
+      </a>
+      <a class="nav-card" href="psy-economy.html">
+        <div class="nav-card-emoji">💼</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Der Mensch in der Wirtschaft</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Wie sich wirtschaftliche Beziehungen im Kopf spiegeln: wirtschaftliches Bewusstsein und Verhalten, Motive und das Bild von Unternehmerinnen und Unternehmern</div>
+      </a>
+      <a class="nav-card" href="psy-money.html">
+        <div class="nav-card-emoji">💰</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Geld, Schulden, Anpassung</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Wofür Geld steht, wie Menschen Schulden bewerten und wer sich an neue wirtschaftliche Verhältnisse anpasst: Psychologie von Geld, Schulden und Armut</div>
+      </a>
+      <a class="nav-card" href="psy-education.html">
+        <div class="nav-card-emoji">🎓</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Der Mensch im Bildungssystem</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Von der Entwicklung der Persönlichkeit als Ziel der Schule über Lernmotivation und Schülerverhalten bis zu Lewins Führungsstilen und kreativen Lehrkräften</div>
+      </a>
+    </div>
+  </div>
+</div>
+
+<div class="sig"><div class="sig-line"></div><span class="sig-text">Est. 2026</span><div class="sig-line"></div></div>
+
+<script>
+const canvas=document.getElementById('stars'),ctx=canvas.getContext('2d');
+let W,H,stars=[],mx=0,my=0;
+function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight}
+resize();window.addEventListener('resize',()=>{resize();build()});
+function rand(a,b){return a+Math.random()*(b-a)}
+function build(){stars=[];const N=Math.floor(W*H/1800);for(let i=0;i<N;i++)stars.push({x:rand(0,W),y:rand(0,H),r:rand(.2,1.6),ts:rand(.004,.018),to:rand(0,Math.PI*2),b:rand(.3,1),col:Math.random()<.15?'#b9b7d6':Math.random()<.1?'#d7c9a4':'#b4bdd8',px:rand(.01,.06)})}
+build();
+document.addEventListener('mousemove',e=>{mx=(e.clientX/W-.5)*2;my=(e.clientY/H-.5)*2});
+let t=0;
+function draw(){ctx.clearRect(0,0,W,H);t+=.016;stars.forEach(s=>{const tw=.5+.5*Math.sin(t*s.ts*60+s.to),a=s.b*(.3+.7*tw),px=s.x+mx*s.px*W*.02,py=s.y+my*s.px*H*.02;ctx.beginPath();ctx.arc(px,py,s.r,0,Math.PI*2);ctx.fillStyle=s.col;ctx.globalAlpha=a;ctx.fill();ctx.globalAlpha=1});requestAnimationFrame(draw)}draw();
+function shootStar(){const el=document.createElement('div');el.className='shoot';const sx=rand(W*.1,W*.9),sy=rand(H*.05,H*.4),ang=rand(15,45),dist=rand(200,400),dur=rand(600,1000);el.style.cssText='left:'+sx+'px;top:'+sy+'px;';document.body.appendChild(el);const rad=ang*Math.PI/180;el.animate([{transform:'translate(0,0)',opacity:1},{transform:'translate('+dist*Math.cos(rad)+'px,'+dist*Math.sin(rad)+'px)',opacity:0}],{duration:dur,easing:'ease-in',fill:'forwards'}).onfinish=()=>el.remove()}
+function sched(){shootStar();setTimeout(sched,rand(4000,12000))}setTimeout(sched,3000);
+
+/* Animate cards on scroll */
+const observer=new IntersectionObserver((entries)=>{entries.forEach(e=>{if(e.isIntersecting){e.target.style.animationPlayState='running'}})},{threshold:.1});
+document.querySelectorAll('.nav-card').forEach(el=>{el.style.animationPlayState='paused';observer.observe(el)});
+</script>
+<script>/*sl-readv2*/(function(){try{if(!localStorage.getItem("sl-migrated-v2")){var rm=[];for(var i=0;i<localStorage.length;i++){var sk=localStorage.key(i);if(sk&&sk.indexOf("sl-read-")===0)rm.push(sk);}rm.forEach(function(sk){localStorage.removeItem(sk)});localStorage.setItem("sl-migrated-v2","1");}document.querySelectorAll("a.nav-card").forEach(function(c){var h=c.getAttribute("href");if(h&&localStorage.getItem("sl-read-"+h))c.classList.add("read");});}catch(e){}})();</script>
+<script src="nav-drawer.js" defer></script>
+</body>
+</html>

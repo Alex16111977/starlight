@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<script src="theme.js" data-native="light"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Starlight — Weise Gedanken: Parteien, Dichter, Politiker und Laster</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Montserrat:wght@100;200;300;400&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{width:100%;min-height:100%;background:#edecf3;font-family:'Montserrat',sans-serif;color:rgba(52,58,94,.85);scroll-behavior:smooth}
+body{min-height:100vh;position:relative;overflow-x:hidden}
+canvas{position:fixed;inset:0;z-index:0}
+.nebula{position:fixed;inset:0;z-index:1;pointer-events:none}
+.nebula::before{content:'';position:absolute;width:70vw;height:70vw;top:50%;left:50%;transform:translate(-50%,-50%);background:radial-gradient(ellipse,rgba(120,160,200,.20) 0%,rgba(80,120,180,.12) 35%,transparent 70%);border-radius:50%;animation:breath 8s ease-in-out infinite alternate}
+.nebula::after{content:'';position:absolute;width:40vw;height:60vw;top:30%;left:60%;transform:translate(-50%,-50%);background:radial-gradient(ellipse,rgba(212,175,110,.16) 0%,transparent 60%);border-radius:50%;animation:breath 11s ease-in-out infinite alternate-reverse}
+@keyframes breath{from{transform:translate(-50%,-50%) scale(1)}to{transform:translate(-50%,-50%) scale(1.15)}}
+
+.content{position:relative;z-index:10;max-width:860px;margin:0 auto;padding:60px 32px 100px}
+.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:72px;opacity:0;animation:riseIn 1s .2s ease forwards}
+.back{font-size:11px;font-weight:400;letter-spacing:0.16em;color:rgba(52,58,94,.75);text-transform:uppercase;text-decoration:none;transition:color .4s;padding-bottom:4px;border-bottom:1px solid transparent}
+.back:hover{color:rgba(52,58,94,.9);border-bottom-color:rgba(52,58,94,.3)}
+.page-logo{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:24px;letter-spacing:.15em;color:transparent;background:linear-gradient(135deg,#8ab0ff,#c8d8ff,#fff,#d4af6e);-webkit-background-clip:text;background-clip:text}
+
+.page-title{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(42px,8vw,72px);letter-spacing:.1em;color:transparent;background:linear-gradient(135deg,#8ab0ff 0%,#c8d8ff 30%,#fff 50%,#d4af6e 70%,#c8d8ff 100%);-webkit-background-clip:text;background-clip:text;text-align:center;margin-bottom:16px;opacity:0;animation:riseIn 1.2s .4s ease forwards}
+.page-subtitle{text-align:center;font-size:12px;font-weight:400;letter-spacing:0.16em;color:rgba(52,58,94,.75);text-transform:uppercase;margin-bottom:64px;opacity:0;animation:riseIn 1s .7s ease forwards}
+
+.divider{display:flex;align-items:center;gap:16px;justify-content:center;margin:48px 0}
+.div-dot{width:3px;height:3px;border-radius:50%;background:rgba(52,58,94,.3)}
+.div-dot.big{width:5px;height:5px;background:rgba(52,58,94,.6);box-shadow:0 0 8px rgba(52,58,94,.3)}
+.div-line{width:60px;height:1px;background:linear-gradient(to right,transparent,rgba(52,58,94,.2),transparent)}
+
+.section{opacity:0;animation:riseIn 1s ease forwards;margin-bottom:56px}
+.section-title{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(24px,4vw,32px);letter-spacing:.08em;color:rgba(36,40,68,1);margin-bottom:24px;position:relative;padding-left:20px}
+.section-title::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:6px;height:6px;border-radius:50%;background:#8ab0ff;box-shadow:0 0 12px #8ab0ff}
+.section p{font-size:15px;font-weight:300;line-height:1.85;color:rgba(36,40,68,.9);margin-bottom:16px}
+.section p a{color:#3f4a9e;text-decoration:none;border-bottom:1px solid rgba(138,176,255,.35)}
+.section p a:hover{color:#3f4a9e}
+
+.hero-quote{text-align:center;padding:40px 20px;margin-bottom:24px;position:relative}
+.hero-quote::before,.hero-quote::after{content:'';position:absolute;left:50%;transform:translateX(-50%);width:80px;height:1px;background:linear-gradient(to right,transparent,rgba(212,175,110,.4),transparent)}
+.hero-quote::before{top:0}.hero-quote::after{bottom:0}
+.hero-text{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(22px,3.6vw,32px);line-height:1.4;color:transparent;background:linear-gradient(135deg,#8ab0ff,#c8d8ff,#fff,#d4af6e);-webkit-background-clip:text;background-clip:text;margin-bottom:18px}
+
+.phrases{display:grid;grid-template-columns:1fr;gap:16px;margin-top:20px}
+.phrase{background:rgba(52,58,94,.06);border:1px solid rgba(52,58,94,.14);border-radius:16px;padding:28px;transition:all .4s;position:relative;overflow:hidden;display:flex;gap:22px;align-items:flex-start}
+.phrase::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent);opacity:0;transition:opacity .4s}
+.phrase:hover{background:rgba(52,58,94,.10);border-color:rgba(52,58,94,.25);transform:translateY(-4px)}
+.phrase:hover::before{opacity:1}
+.phrase-icon{font-size:28px;flex-shrink:0;width:36px;text-align:center}
+.phrase-body{flex:1;min-width:0}
+.phrase-said{font-family:'Cormorant Garamond',serif;font-weight:400;font-style:italic;font-size:17px;line-height:1.5;color:rgba(36,40,68,.92);margin-bottom:12px}
+.reply-label{font-size:12px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:#3c6352;margin-bottom:6px}
+.reply-text{font-size:14px;font-weight:300;line-height:1.75;color:rgba(36,40,68,.9)}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;margin-top:20px}
+.card{background:rgba(52,58,94,.06);border:1px solid rgba(52,58,94,.14);border-radius:16px;padding:28px 24px;transition:all .4s;position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent);opacity:0;transition:opacity .4s}
+.card:hover{background:rgba(52,58,94,.10);border-color:rgba(52,58,94,.25);transform:translateY(-4px)}
+.card:hover::before{opacity:1}
+.card-icon{font-size:28px;margin-bottom:14px;display:block}
+.card-title{font-family:'Cormorant Garamond',serif;font-weight:400;font-size:18px;letter-spacing:.05em;color:rgba(36,40,68,.95);margin-bottom:10px}
+.card-text{font-size:14px;font-weight:300;line-height:1.75;color:rgba(36,40,68,.9)}
+
+.highlight{background:linear-gradient(135deg,rgba(138,176,255,.10),rgba(212,175,110,.07));border:1px solid rgba(138,176,255,.20);border-radius:20px;padding:36px 32px;margin-top:20px;position:relative;overflow:hidden}
+.highlight::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent)}
+.highlight p{font-size:15px;font-weight:300;line-height:1.85;color:rgba(36,40,68,.92);margin:0}
+.highlight em{font-style:normal;color:#7a5410}
+
+.warn{background:linear-gradient(135deg,rgba(178,60,46,.10),rgba(200,120,40,.05));border:1px solid rgba(178,60,46,.26);border-radius:20px;padding:32px 30px;margin-top:20px;position:relative;overflow:hidden}
+.warn::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(178,60,46,.4),transparent)}
+.warn p{font-size:15px;font-weight:300;line-height:1.85;color:rgba(96,44,32,.92);margin:0 0 12px}
+.warn p:last-child{margin-bottom:0}
+.warn em{font-style:normal;color:#9c2f22}
+
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
+.col{border-radius:16px;padding:24px;border:1px solid rgba(52,58,94,.14)}
+.col.bad{background:rgba(180,80,120,.06);border-color:rgba(180,80,120,.18)}
+.col.good{background:rgba(138,176,255,.06);border-color:rgba(138,176,255,.18)}
+.col-label{font-size:11px;font-weight:400;letter-spacing:0.16em;text-transform:uppercase;margin-bottom:14px}
+.col.bad .col-label{color:#242844}
+.col.good .col-label{color:#505b71}
+.col-text{font-family:'Montserrat',sans-serif;font-weight:400;font-style:normal;font-size:15px;line-height:1.75;color:rgba(36,40,68,.9)}
+.col-note{font-size:12px;font-weight:200;line-height:1.8;color:rgba(52,58,94,.85);margin-top:10px}
+@media (max-width:600px){.compare{grid-template-columns:1fr}}
+
+.question-card{background:linear-gradient(135deg,rgba(138,176,255,.08),rgba(212,175,110,.05));border:1px solid rgba(52,58,94,.15);border-radius:20px;padding:44px 36px;margin-top:24px;text-align:center;position:relative;overflow:hidden}
+.question-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(212,175,110,.5),transparent)}
+.question-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.3),transparent)}
+.question-label{font-size:11px;font-weight:400;letter-spacing:0.16em;text-transform:uppercase;color:rgba(52,58,94,.85);margin-bottom:18px}
+.question-main{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(22px,3.4vw,30px);color:transparent;background:linear-gradient(135deg,#8ab0ff,#c8d8ff,#fff,#d4af6e);-webkit-background-clip:text;background-clip:text;line-height:1.3}
+
+.final-quote{text-align:center;padding:50px 20px;margin-top:20px;position:relative}
+.final-quote::before,.final-quote::after{content:'';position:absolute;left:50%;transform:translateX(-50%);width:120px;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent)}
+.final-quote::before{top:0}.final-quote::after{bottom:0}
+.final-text{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(18px,2.6vw,24px);line-height:1.6;color:rgba(52,58,94,.88);max-width:620px;margin:0 auto}
+.final-text strong{font-weight:400;color:#7a5410}
+
+@keyframes riseIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.shoot{position:fixed;width:2px;height:2px;background:white;border-radius:50%;z-index:5;pointer-events:none}
+.shoot::after{content:'';position:absolute;top:50%;right:2px;transform:translateY(-50%);width:120px;height:1px;background:linear-gradient(to left,white,transparent)}
+.nav-card.read::after{content:'✓';position:absolute;top:12px;right:12px;width:22px;height:22px;border-radius:50%;background:rgba(212,175,110,.9);color:#080b1a;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;z-index:6;box-shadow:0 0 10px rgba(212,175,110,.5)}
+.read-toggle{display:block;margin:48px auto 0;padding:14px 32px;background:rgba(52,58,94,.06);border:1px solid rgba(52,58,94,.25);border-radius:100px;color:rgba(52,58,94,.8);font-family:'Montserrat',sans-serif;font-size:12px;font-weight:400;letter-spacing:0.14em;text-transform:uppercase;cursor:pointer;transition:all .3s;position:relative;z-index:10}.read-toggle:hover{background:rgba(212,175,110,.1);border-color:rgba(212,175,110,.4);color:rgba(36,40,68,.95)}.read-toggle.active{background:rgba(212,175,110,.18);border-color:rgba(212,175,110,.6);color:#7a5410}
+
+/* sl-light-v1 — світла тема (dark→light) */
+html{color:rgba(52,58,94,.9)!important}
+.page-title,.hero-text,.question-main,.page-logo{background:linear-gradient(135deg,#5261c2,#7a5fbe,#313868,#a9772e,#5f63bd)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
+.section-title{color:#242844!important}
+.section-title::before,.div-dot.big{background:#5261c2!important;box-shadow:0 0 12px rgba(82,97,194,.4)!important}
+.section p a{color:#5a3f9e!important;border-bottom-color:rgba(122,95,190,.45)!important}
+.section p a:hover{color:#3f4a9e!important}
+.highlight em,.final-text strong{color:#7a5410!important}
+.warn em{font-style:normal;color:#9c2f22!important}
+.warn p{color:rgba(96,44,32,.92)!important}
+.card,.phrase{background:rgba(52,58,94,.05)!important;border-color:rgba(52,58,94,.14)!important}
+.card:hover,.phrase:hover{background:rgba(52,58,94,.09)!important;border-color:rgba(52,58,94,.25)!important}
+.card-title{color:#242844!important}.card-text{color:rgba(36,40,68,.9)!important}
+.phrase-icon{color:#7a5410!important}
+.phrase-said{color:#242844!important}
+.reply-text{color:rgba(36,40,68,.92)!important}
+.reply-label{color:#146239!important}
+.highlight{background:linear-gradient(135deg,rgba(82,97,194,.08),rgba(148,103,23,.07))!important;border-color:rgba(52,58,94,.16)!important}
+.highlight p{color:rgba(36,40,68,.9)!important}
+.warn{background:linear-gradient(135deg,rgba(178,60,46,.10),rgba(200,120,40,.05))!important;border-color:rgba(178,60,46,.26)!important}
+.question-card{background:linear-gradient(135deg,rgba(82,97,194,.08),rgba(148,103,23,.06))!important;border-color:rgba(52,58,94,.15)!important}
+.col-label{color:#242844!important}
+.col.bad .col-label{color:#9c2f22!important}
+.col.good .col-label{color:#146239!important}
+.col.good{background:rgba(31,122,77,.07)!important;border-color:rgba(31,122,77,.22)!important}
+.col.bad{background:rgba(178,60,46,.06)!important;border-color:rgba(178,60,46,.20)!important}
+.col-text{color:rgba(36,40,68,.9)!important}
+.col-note{color:rgba(52,58,94,.8)!important}
+.final-text{color:rgba(52,58,94,.9)!important}
+.nebula::before{background:radial-gradient(ellipse,rgba(150,140,220,.16) 0%,rgba(120,150,230,.09) 35%,transparent 70%)!important}
+.nebula::after{background:radial-gradient(ellipse,rgba(220,150,180,.10) 0%,transparent 60%)!important}
+.shoot{background:#7a5fbe!important}
+.shoot::after{background:linear-gradient(to left,#7a5fbe,transparent)!important}
+.read-toggle{color:#4a4f78!important;border-color:rgba(52,58,94,.25)!important}
+.read-toggle:hover{background:rgba(148,103,23,.10)!important;border-color:rgba(148,103,23,.4)!important;color:#2c2c2c!important}
+.read-toggle.active{background:rgba(148,103,23,.16)!important;border-color:rgba(148,103,23,.55)!important;color:#7a5410!important}
+.soft{background:linear-gradient(135deg,rgba(110,200,160,.08),rgba(138,176,255,.05));border:1px solid rgba(110,200,160,.22);border-radius:20px;padding:32px 30px;margin-top:20px;position:relative;overflow:hidden}
+.soft p{font-size:15px;font-weight:300;line-height:1.85;color:#146239;margin:0}
+.soft em{font-style:normal;color:#146239}
+.quote-block{padding:28px 28px;border-left:2px solid rgba(148,103,23,.45);margin:24px 0;background:rgba(212,175,110,.08);border-radius:0 16px 16px 0}
+.quote-block p{font-family:'Cormorant Garamond',serif;font-weight:400;font-style:italic;font-size:18px;line-height:1.6;color:rgba(36,40,68,.94);margin-bottom:10px}
+.qa{font-size:11px;font-weight:400;letter-spacing:0.14em;text-transform:uppercase;color:#7a5410}
+.key-tag{display:inline-block;font-size:9.5px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:#7a5410;background:rgba(212,175,110,.14);border:1px solid rgba(212,175,110,.4);border-radius:100px;padding:3px 10px;margin-left:10px;vertical-align:middle}
+.rule-num{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:15px;color:rgba(52,58,94,.5);margin-right:8px}
+.safin-note{font-size:12.5px;font-weight:300;font-style:italic;color:rgba(52,58,94,.68);margin-top:8px}
+.hero-author{font-size:11px;font-weight:400;letter-spacing:0.18em;text-transform:uppercase;color:rgba(52,58,94,.85);margin-top:18px}
+.reply{margin-top:14px;padding-top:14px;border-top:1px solid rgba(31,122,77,.32)}
+.reply-label{font-family:'Montserrat',sans-serif;font-size:12px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:#146239;margin-bottom:10px}
+.reply-text{font-family:'Montserrat',sans-serif;font-style:normal;font-size:15px;font-weight:400;line-height:1.75;color:rgba(36,40,68,.92)}
+.num-list{display:grid;gap:10px;margin-top:20px}
+.num-row{display:flex;gap:14px;align-items:flex-start;background:rgba(52,58,94,.05);border:1px solid rgba(52,58,94,.13);border-radius:14px;padding:16px 18px}
+.num-badge{flex-shrink:0;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:13px;color:#7a5410;background:rgba(212,175,110,.16);border:1px solid rgba(212,175,110,.45)}
+.num-text{font-size:14.5px;font-weight:300;line-height:1.75;color:rgba(36,40,68,.9)}
+.page-subtitle{text-wrap:balance}
+</style></head>
+<body>
+<canvas id="stars"></canvas>
+<div class="nebula"></div>
+
+<div class="content">
+  <div class="header">
+    <a class="back" href="index.html">Home</a>
+    <span class="page-logo">Starlight</span>
+  </div>
+
+  <h1 class="page-title">Parteien, Dichter, Politiker und Laster</h1>
+  <p class="page-subtitle">Parteien, Dichter, Politiker, Laster, Regierung, Natur und Trinken – kurze Sätze mit Biss</p>
+
+  <!-- Hero -->
+  <div class="section" style="animation-delay:.9s">
+    <div class="hero-quote">
+      <div class="hero-text">Eine Partei ist eine Herde mit einem verlockenden Namen: Man folgt dem Namen und läuft dann einfach mit.</div>
+      <div class="hero-author">Genrich Schtscherbakow · „Weise Gedanken für jeden Tag“</div>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Parteien und Opposition -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Parteien und Opposition</h2>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>In der Minderheit wird man verprügelt, in der Mehrheit für einen Kretin gehalten.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Jede Partei hat ihre fest angestellten Schwätzer.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Weitsichtige treten in die Partei des Präsidenten ein.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Die Zahl der Parteien zeigt: Nichts verbindet die Menschen so sehr wie Dummheiten.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Wozu denken, wenn man im Gleichschritt mit der Regierungspartei marschieren kann?</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Eine Partei ist eine Herde mit einem verlockenden Namen.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Die gefütterte Opposition ist „die Nebelwand für Schlachten, die es gar nicht gibt“.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Ohne Lakaien und Opportunisten würden sich die Reihen der Regierungspartei lichten.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>„Ich bin für die, die am lautesten schreien.“</strong></div></div>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Patriotismus -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Patriotismus</h2>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Jeder Hund liebt seine Hütte.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Heldentaten kommen öfter aus Dummheit als aus Patriotismus.</strong></div></div>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Veränderungen -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Veränderungen</h2>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Alle wollen Veränderungen, aber gute – und die gibt es nicht.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Sogar in der Schule gibt es Veränderungen – dort heißen sie Pause.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Lauf nicht voraus – in den Rücken trifft man leichter.</strong></div></div>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Kummer und Freude -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Kummer und Freude</h2>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Lieber in einer Welt der Illusionen leben als in der Gefangenschaft des Kummers.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Kummer gehört untrennbar zu einer mitfühlenden Seele.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Freude bringt Gesundheit, Kummer nimmt einem das Letzte.</strong></div></div>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Schriftsteller, Prosa, Dichter und Poesie -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Schriftsteller, Prosa, Dichter und Poesie</h2>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Die große Dummheit eines großen Mannes wird zur Dummheit aller.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>In der Poesie zählen nicht Wörter, sondern Bilder.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>In die Prosa gehört viel Poesie, in die Verse lass keine Prosa.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Fülle erst dich selbst, dann schütte es aufs Papier.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Ein bis zum letzten Buchstaben ausgefeilter Satz nervt: Es braucht „liebenswerte Fehler“.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Puschkins Seele lebt in seinen Werken.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Würde man für Reime bezahlen, würden die Romanschreiber in Versen reden.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Hat ein Schriftsteller seinen Helden satt, bringt er ihn um.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Aus Eitelkeit fängt man an zu schreiben, aus Stolz hört man auf.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Natürliche Wörter ohne Schwulst wecken Begeisterung.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Die Menge der Schriftsteller ist in schlechte Qualität umgeschlagen.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Der Dichter holt seine Verse vom Himmel.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Leichte Gedanken verflüchtigen sich von den Seiten.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>„Meine Gedichte sind groß geworden und leben jetzt auf eigenen Füßen.“</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>„Uns bringt man das Schweigen bei, doch wer bringt uns bei, nicht zu schreiben?“</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Viele lassen etwas ungesagt, weil sie nichts zu sagen haben.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>„Mit der Feder hat er besser gearbeitet als mit dem Kopf.“</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Poesie ist das Lied ungezähmter Gefühle, Wahnsinn in Form, erhabene Empfindung, Magie, Offenbarung der Seele – sie verschiebt die Grenzen.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Der Schriftsteller ist „ein Pfarrer ohne Soutane“.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Für ein Massenpublikum klug zu schreiben ist dumm.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Lies schlechte Schriftsteller, um zu wissen, wie man nicht schreiben soll.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Der Dichter ist Philosoph, Trommler und Komponist in einer Person.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Der Dichter weckt die Seele, der Philosoph den Verstand.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Seine Flügel auszubreiten, dazu kam er nicht mehr.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Dichter leben nicht länger als ein Jahr.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>In ein kluges, aber langweiliges Werk gehört eine Dummheit, damit das Auge irgendwo hängen bleibt.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Prosa ist der Bass, Poesie sind die hohen Töne; Prosa ohne Poesie ist ein Himmel ohne Sterne.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Der Prosaschreiber arbeitet mit Wörtern, der Dichter mit Bildern.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Die Wörter im Gedicht schwingen im Einklang mit dem Herzen; den Rhythmus gibt das Herz vor.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Der Schreibende springt öfter aus den Seiten heraus, als dass er sich dahinter versteckt.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Gedichte schreibt man für die Seele, Prosa für den Verstand.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Ein allzu durchdachtes Werk verliert seine Natürlichkeit.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Tragödien schreibt man vom Leben ab, Komödien nimmt man aus dem Kopf.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Große Werke haben ihr eigenes langes Leben.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Gute Poesie ist der Maßstab für erhabene Gefühle.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Ein guter Krimi ist ein Labyrinth: leicht hinein, schwer hinaus.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Ein guter Schriftsteller bleibt sichtbar, ein schlechter geht verloren.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Ein schlechter Schreiber spricht sich mit der Feder selbst das Urteil.</strong></div></div>
+    </div>
+    <div class="highlight"><p>Ein klarer Verstand schreibt gute Sachen, ein wahnsinniger große. Für das wirklich Große gehört offenbar ein Funke Wahnsinn dazu.</p></div>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Viele nehmen ein Pseudonym, um den eigenen Namen nicht zu beflecken.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Ins leichte Lesefutter mischt man „die Gewürze berühmter Köche“.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Gefühle sind das Gerüst der Gedichte, Gedanken das der Romane.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Ein Essay ist die nach außen gestülpte Seele dessen, der ihn schreibt.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>„Ich weiß nicht, wie man für Kinder schreibt, aber ich weiß genau: nicht wie Herr Oster.“</strong> Eine ganz persönliche Abneigung gegen einen bestimmten Schriftsteller.</div></div>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Sieg -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Sieg</h2>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Wer bereit ist, die Freiheit mit seinem Leben zu verteidigen, ist nicht zu besiegen.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Der Sieg macht schlaff und führt in die Niederlage.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Im Kampf mit sich selbst gibt es keine Sieger.</strong></div></div>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Weinen und Tränen -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Weinen und Tränen</h2>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Die Tränen ausgeweint – und die Gewitter in der Seele werden still.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Tränen waschen die Augen und machen das Unglück kleiner.</strong></div></div>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Wetter -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Wetter</h2>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Bei Regen hat man wenigstens Gesprächsstoff.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Manchmal trifft die Vorhersage tatsächlich ein.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Das Wetter macht sich über uns lustig – und niemand wirft es ihm vor.</strong></div></div>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Politiker -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Politiker</h2>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Kluge Politiker lassen die Wahrheit aus.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Ein Kosmopolit ist ein heimatloses Wesen, das den Kosmos für sein Zuhause hält.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Es gibt mehr Politiker als Pflüger.</strong> Ein Zeichen von Zerfall.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Ein Politiker, der den Leuten keinen Sand in die Augen streuen kann, ist ein Emporkömmling.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Einen wahrhaftigen Politiker gibt es nicht.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Politik ist ein schmutziges Geschäft ohne Moral, wie ein Gespenst im Rücken.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Politiker sind die Dirigenten der öffentlichen Meinung.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Hinter schönen Phrasen stecken gemeine Gesichter.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Nur Politikern gelingt es, die Rolle zu wechseln und dabei dasselbe Gesicht zu behalten.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Man braucht den Biss eines Bullterriers, die Geschmeidigkeit einer Schlange und die Frechheit eines Schakals.</strong></div></div>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Laster und Schwächen -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Laster und Schwächen</h2>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Alle Laster sind miteinander verwandt.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Die Tugend ist eine Freundin – die Laster dagegen sind der Herr.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Tugenden müssen sich ihren Weg mühsam bahnen, Laster haben es leicht.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Einem schlechten Menschen macht das Schlechte nichts aus – er ist daran gewöhnt; einen Schlechten bessert man nicht, so wenig wie man einen krummen Baum geradebiegt; ein Lasterhafter lässt es nie bei einer einzigen Gemeinheit.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Schwächen halten wir für Vorzüge.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Hochmut ist die Zugabe zu Dummheit und Eitelkeit.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Drogensucht, das sind „Spritzen mit Trauermelodien“.</strong> Gemeint ist eine Warnung.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Spott ist Quälerei.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Schurken tragen die Maske der Tugend.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Neue Zeiten, neue Laster.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Ein Rohling ist ein ganzer Strauß von Lastern.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Versuch doch mal, einen Tag ohne Heuchelei und Schmeichelei auszukommen.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Laster zu Laster – und fertig ist der Schuft.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Laster gibt es viele, jeder wählt nach seinem Geschmack.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Das Recht auf Leben haben alle, sogar die Laster.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Müßiggang und Faulheit treiben die Jungen zu den Lastern.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Die Gerissenen suchen immer die Hintertür.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Die Wege zum Laster lassen sich mühelos bewältigen.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Selbstüberschätzung ist die Schwester der Dummheit.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Beim Lasterhaften treten Versuchungen an die Stelle der Wünsche.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Mit dem Menschen wachsen auch seine Laster.</strong></div></div>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Taten und Verhalten -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Taten und Verhalten</h2>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Wer die Verantwortung loswerden will, sagt „wir“.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Wer nicht rechtzeitig die Zähne zeigt, verliert sie.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Vor dem Hinausgehen muss man das Gewissen in ein Kästchen legen und die rosarote Brille aufsetzen.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Man will nicht auf die Nase fallen.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Taten sind die Fortsetzung der Wünsche.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>„Vom Gefieder des großen Vogels schütteln kleine Leutchen die Flaumfedern ab.“</strong> Neid richtet sich gern auf die Berühmten.</div></div>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Fortschritt und Evolution -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Fortschritt und Evolution</h2>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Der Fortschritt duldet keine Trägheit.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Propheten sagen das Glück der ganzen Welt voraus, aber der Zusammenbruch kommt der Wahrheit näher.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Das Schiff kippt mal nach links, mal nach rechts – so kommt es nicht voran.</strong></div></div>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Regierung und Präsident -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Regierung und Präsident</h2>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>In der Regierung ist jeder für irgendetwas verantwortlich, alle zusammen für nichts.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Ein Minister braucht einen Tisch, einen Sessel und Hirn.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Regierende bauen aus Versprechen Luftschlösser.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Der Präsident verspricht, aber jedes Mal etwas anderes; er weiß sogar, was er nicht weiß; er urteilt nach seinem engsten Umfeld; seine Botschaft ist eine „Verführung“, in der er sagt, was man hören will.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Für die Wiederwahl findet er immer einen Anlass.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Sein Team dementiert, was noch gar nicht passiert ist.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Der blinde König weiß es am besten.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>„Ein kluger Präsident gehört ins Reich der Fantasie.“</strong> Er denkt nicht nach, sondern trifft Entscheidungen.</div></div>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Verbrechen, Privilegien, Problem, Gewohnheit -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Verbrechen, Privilegien, Problem, Gewohnheit</h2>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Jedes Verbrechen ist ein Vorwurf an die Obrigkeit.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Die Armut der einen treibt sie zu Verbrechen, die der anderen in die Verzweiflung.</strong> Die Mahnung: Armut hat ihren Preis.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Das Privileg ist der Feind von Freiheit, Gleichheit und Gerechtigkeit.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Dumme schaffen Probleme, Kluge lösen sie; jedes Problem hat seinen eigenen Schlüssel.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Der Mensch tut das Böse aus Gewohnheit, das Gute aus Zwang.</strong></div></div>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Natur -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Natur</h2>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Die Natur heilt sich selbst.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Ein Vulkan ist ein lebendiges Wesen.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Die Naturgewalten haben ihre Launen und ihren Charakter.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Die Natur ist zerbrechlich, aber ewig; der Mensch ist das schwache Glied.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Sie ist weise, schön und gibt sich ganz hin, ohne eine Antwort zu bekommen.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Sie ist immer bei der Arbeit: Berge werden zu Steinen, Steine zu Sand.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Wir passen uns ihr an: Sie sagt uns, wann man sät und wann man den Pelz anzieht.</strong></div></div>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Weg und Straße -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Weg und Straße</h2>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Straßen führen manchmal ins Nichts; auch eine gerade kann in der Sackgasse enden.</strong></div></div>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Trunkenheit -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Trunkenheit</h2>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Wein setzt auch dem Klugen die Narrenkappe auf.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Der Gentleman trinkt aus dem Schnapsglas, der Kerl aus dem Wasserglas, der Säufer aus der Flasche.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Hundert Gramm Schnaps ersetzen dem Alkoholiker die Morgengymnastik.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Nach dem ersten Glas aufzuhören ist leicht, nach dem zweiten schwer, nach dem dritten unmöglich.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>„Der Teufel hat mich geritten“ – das ist die Ausrede.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Er trank auf die Gesundheit – und man betete für die Ruhe seiner Seele.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Mit dem Schnapsglas fing er an, mit dem Wasserglas hörte er auf.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Er „legt sich in Spiritus ein“, um die Freude zu bewahren.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Wer ein Teufel werden will, trinkt, bis er Teufelchen sieht.</strong></div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Einen Anlass zum Trinken findet man immer.</strong></div></div>
+    </div>
+    <div class="final-quote">
+      <div class="final-text">Einen Anlass zum Trinken findet man immer: Wer trinken will, braucht keinen guten Grund – irgendeiner genügt.</div>
+    </div>
+  </div>
+
+</div>
+<script>
+const canvas=document.getElementById('stars'),ctx=canvas.getContext('2d');
+let W,H,stars=[],mx=0,my=0;
+function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight}
+resize();window.addEventListener('resize',()=>{resize();build()});
+function rand(a,b){return a+Math.random()*(b-a)}
+function build(){stars=[];const N=Math.floor(W*H/1800);for(let i=0;i<N;i++)stars.push({x:rand(0,W),y:rand(0,H),r:rand(.2,1.6),ts:rand(.004,.018),to:rand(0,Math.PI*2),b:rand(.3,1),col:Math.random()<.15?'#b9b7d6':Math.random()<.1?'#d7c9a4':'#b4bdd8',px:rand(.01,.06)})}
+build();
+document.addEventListener('mousemove',e=>{mx=(e.clientX/W-.5)*2;my=(e.clientY/H-.5)*2});
+let t=0;
+function draw(){ctx.clearRect(0,0,W,H);t+=.016;stars.forEach(s=>{const tw=.5+.5*Math.sin(t*s.ts*60+s.to),a=s.b*(.3+.7*tw),px=s.x+mx*s.px*W*.02,py=s.y+my*s.px*H*.02;ctx.beginPath();ctx.arc(px,py,s.r,0,Math.PI*2);ctx.fillStyle=s.col;ctx.globalAlpha=a;ctx.fill();ctx.globalAlpha=1});requestAnimationFrame(draw)}draw();
+function shootStar(){const el=document.createElement('div');el.className='shoot';const sx=rand(W*.1,W*.9),sy=rand(H*.05,H*.4),ang=rand(15,45),dist=rand(200,400),dur=rand(600,1000);el.style.cssText='left:'+sx+'px;top:'+sy+'px;';document.body.appendChild(el);const rad=ang*Math.PI/180;el.animate([{transform:'translate(0,0)',opacity:1},{transform:'translate('+dist*Math.cos(rad)+'px,'+dist*Math.sin(rad)+'px)',opacity:0}],{duration:dur,easing:'ease-in',fill:'forwards'}).onfinish=()=>el.remove()}
+function sched(){shootStar();setTimeout(sched,rand(4000,12000))}setTimeout(sched,3000);
+</script>
+<script>/*sl-readv2*/(function(){try{if(!localStorage.getItem("sl-migrated-v2")){var rm=[];for(var i=0;i<localStorage.length;i++){var sk=localStorage.key(i);if(sk&&sk.indexOf("sl-read-")===0)rm.push(sk);}rm.forEach(function(sk){localStorage.removeItem(sk)});localStorage.setItem("sl-migrated-v2","1");}document.querySelectorAll("a.nav-card").forEach(function(c){var h=c.getAttribute("href");if(h&&localStorage.getItem("sl-read-"+h))c.classList.add("read");});var k=location.pathname.split("/").pop();if(k&&k!=="index.html"&&k!==""){var content=document.querySelector(".content");if(content){var key="sl-read-"+k;var btn=document.createElement("button");btn.className="read-toggle";var update=function(){var isRead=!!localStorage.getItem(key);btn.textContent=isRead?"✓ Gelesen":"Als gelesen markieren";btn.classList.toggle("active",isRead);};btn.onclick=function(){if(localStorage.getItem(key))localStorage.removeItem(key);else localStorage.setItem(key,Date.now());update();};update();content.appendChild(btn);}}}catch(e){}})();</script>
+<script src="nav-drawer.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<script src="theme.js" data-native="light"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Starlight — Herrscher: Napoleon, Richelieu, Pitt und Robespierre</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Montserrat:wght@100;200;300;400&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{width:100%;min-height:100%;background:#edecf3;font-family:'Montserrat',sans-serif;color:rgba(52,58,94,.85);scroll-behavior:smooth}
+body{min-height:100vh;position:relative;overflow-x:hidden}
+canvas{position:fixed;inset:0;z-index:0}
+.nebula{position:fixed;inset:0;z-index:1;pointer-events:none}
+.nebula::before{content:'';position:absolute;width:70vw;height:70vw;top:50%;left:50%;transform:translate(-50%,-50%);background:radial-gradient(ellipse,rgba(120,160,200,.20) 0%,rgba(80,120,180,.12) 35%,transparent 70%);border-radius:50%;animation:breath 8s ease-in-out infinite alternate}
+.nebula::after{content:'';position:absolute;width:40vw;height:60vw;top:30%;left:60%;transform:translate(-50%,-50%);background:radial-gradient(ellipse,rgba(212,175,110,.16) 0%,transparent 60%);border-radius:50%;animation:breath 11s ease-in-out infinite alternate-reverse}
+@keyframes breath{from{transform:translate(-50%,-50%) scale(1)}to{transform:translate(-50%,-50%) scale(1.15)}}
+
+.content{position:relative;z-index:10;max-width:860px;margin:0 auto;padding:60px 32px 100px}
+.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:72px;opacity:0;animation:riseIn 1s .2s ease forwards}
+.back{font-size:11px;font-weight:400;letter-spacing:0.16em;color:rgba(52,58,94,.75);text-transform:uppercase;text-decoration:none;transition:color .4s;padding-bottom:4px;border-bottom:1px solid transparent}
+.back:hover{color:rgba(52,58,94,.9);border-bottom-color:rgba(52,58,94,.3)}
+.page-logo{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:24px;letter-spacing:.15em;color:transparent;background:linear-gradient(135deg,#8ab0ff,#c8d8ff,#fff,#d4af6e);-webkit-background-clip:text;background-clip:text}
+
+.page-title{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(42px,8vw,72px);letter-spacing:.1em;color:transparent;background:linear-gradient(135deg,#8ab0ff 0%,#c8d8ff 30%,#fff 50%,#d4af6e 70%,#c8d8ff 100%);-webkit-background-clip:text;background-clip:text;text-align:center;margin-bottom:16px;opacity:0;animation:riseIn 1.2s .4s ease forwards}
+.page-subtitle{text-align:center;font-size:12px;font-weight:400;letter-spacing:0.16em;color:rgba(52,58,94,.75);text-transform:uppercase;margin-bottom:64px;opacity:0;animation:riseIn 1s .7s ease forwards}
+
+.divider{display:flex;align-items:center;gap:16px;justify-content:center;margin:48px 0}
+.div-dot{width:3px;height:3px;border-radius:50%;background:rgba(52,58,94,.3)}
+.div-dot.big{width:5px;height:5px;background:rgba(52,58,94,.6);box-shadow:0 0 8px rgba(52,58,94,.3)}
+.div-line{width:60px;height:1px;background:linear-gradient(to right,transparent,rgba(52,58,94,.2),transparent)}
+
+.section{opacity:0;animation:riseIn 1s ease forwards;margin-bottom:56px}
+.section-title{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(24px,4vw,32px);letter-spacing:.08em;color:rgba(36,40,68,1);margin-bottom:24px;position:relative;padding-left:20px}
+.section-title::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:6px;height:6px;border-radius:50%;background:#8ab0ff;box-shadow:0 0 12px #8ab0ff}
+.section p{font-size:15px;font-weight:300;line-height:1.85;color:rgba(36,40,68,.9);margin-bottom:16px}
+.section p a{color:#3f4a9e;text-decoration:none;border-bottom:1px solid rgba(138,176,255,.35)}
+.section p a:hover{color:#3f4a9e}
+
+.hero-quote{text-align:center;padding:40px 20px;margin-bottom:24px;position:relative}
+.hero-quote::before,.hero-quote::after{content:'';position:absolute;left:50%;transform:translateX(-50%);width:80px;height:1px;background:linear-gradient(to right,transparent,rgba(212,175,110,.4),transparent)}
+.hero-quote::before{top:0}.hero-quote::after{bottom:0}
+.hero-text{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(22px,3.6vw,32px);line-height:1.4;color:transparent;background:linear-gradient(135deg,#8ab0ff,#c8d8ff,#fff,#d4af6e);-webkit-background-clip:text;background-clip:text;margin-bottom:18px}
+
+.phrases{display:grid;grid-template-columns:1fr;gap:16px;margin-top:20px}
+.phrase{background:rgba(52,58,94,.06);border:1px solid rgba(52,58,94,.14);border-radius:16px;padding:28px;transition:all .4s;position:relative;overflow:hidden;display:flex;gap:22px;align-items:flex-start}
+.phrase::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent);opacity:0;transition:opacity .4s}
+.phrase:hover{background:rgba(52,58,94,.10);border-color:rgba(52,58,94,.25);transform:translateY(-4px)}
+.phrase:hover::before{opacity:1}
+.phrase-icon{font-size:28px;flex-shrink:0;width:36px;text-align:center}
+.phrase-body{flex:1;min-width:0}
+.phrase-said{font-family:'Cormorant Garamond',serif;font-weight:400;font-style:italic;font-size:17px;line-height:1.5;color:rgba(36,40,68,.92);margin-bottom:12px}
+.reply-label{font-size:12px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:#3c6352;margin-bottom:6px}
+.reply-text{font-size:14px;font-weight:300;line-height:1.75;color:rgba(36,40,68,.9)}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;margin-top:20px}
+.card{background:rgba(52,58,94,.06);border:1px solid rgba(52,58,94,.14);border-radius:16px;padding:28px 24px;transition:all .4s;position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent);opacity:0;transition:opacity .4s}
+.card:hover{background:rgba(52,58,94,.10);border-color:rgba(52,58,94,.25);transform:translateY(-4px)}
+.card:hover::before{opacity:1}
+.card-icon{font-size:28px;margin-bottom:14px;display:block}
+.card-title{font-family:'Cormorant Garamond',serif;font-weight:400;font-size:18px;letter-spacing:.05em;color:rgba(36,40,68,.95);margin-bottom:10px}
+.card-text{font-size:14px;font-weight:300;line-height:1.75;color:rgba(36,40,68,.9)}
+
+.highlight{background:linear-gradient(135deg,rgba(138,176,255,.10),rgba(212,175,110,.07));border:1px solid rgba(138,176,255,.20);border-radius:20px;padding:36px 32px;margin-top:20px;position:relative;overflow:hidden}
+.highlight::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent)}
+.highlight p{font-size:15px;font-weight:300;line-height:1.85;color:rgba(36,40,68,.92);margin:0}
+.highlight em{font-style:normal;color:#7a5410}
+
+.warn{background:linear-gradient(135deg,rgba(178,60,46,.10),rgba(200,120,40,.05));border:1px solid rgba(178,60,46,.26);border-radius:20px;padding:32px 30px;margin-top:20px;position:relative;overflow:hidden}
+.warn::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(178,60,46,.4),transparent)}
+.warn p{font-size:15px;font-weight:300;line-height:1.85;color:rgba(96,44,32,.92);margin:0 0 12px}
+.warn p:last-child{margin-bottom:0}
+.warn em{font-style:normal;color:#9c2f22}
+
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
+.col{border-radius:16px;padding:24px;border:1px solid rgba(52,58,94,.14)}
+.col.bad{background:rgba(180,80,120,.06);border-color:rgba(180,80,120,.18)}
+.col.good{background:rgba(138,176,255,.06);border-color:rgba(138,176,255,.18)}
+.col-label{font-size:11px;font-weight:400;letter-spacing:0.16em;text-transform:uppercase;margin-bottom:14px}
+.col.bad .col-label{color:#242844}
+.col.good .col-label{color:#505b71}
+.col-text{font-family:'Montserrat',sans-serif;font-weight:400;font-style:normal;font-size:15px;line-height:1.75;color:rgba(36,40,68,.9)}
+.col-note{font-size:12px;font-weight:200;line-height:1.8;color:rgba(52,58,94,.85);margin-top:10px}
+@media (max-width:600px){.compare{grid-template-columns:1fr}}
+
+.question-card{background:linear-gradient(135deg,rgba(138,176,255,.08),rgba(212,175,110,.05));border:1px solid rgba(52,58,94,.15);border-radius:20px;padding:44px 36px;margin-top:24px;text-align:center;position:relative;overflow:hidden}
+.question-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(212,175,110,.5),transparent)}
+.question-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.3),transparent)}
+.question-label{font-size:11px;font-weight:400;letter-spacing:0.16em;text-transform:uppercase;color:rgba(52,58,94,.85);margin-bottom:18px}
+.question-main{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(22px,3.4vw,30px);color:transparent;background:linear-gradient(135deg,#8ab0ff,#c8d8ff,#fff,#d4af6e);-webkit-background-clip:text;background-clip:text;line-height:1.3}
+
+.final-quote{text-align:center;padding:50px 20px;margin-top:20px;position:relative}
+.final-quote::before,.final-quote::after{content:'';position:absolute;left:50%;transform:translateX(-50%);width:120px;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent)}
+.final-quote::before{top:0}.final-quote::after{bottom:0}
+.final-text{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(18px,2.6vw,24px);line-height:1.6;color:rgba(52,58,94,.88);max-width:620px;margin:0 auto}
+.final-text strong{font-weight:400;color:#7a5410}
+
+@keyframes riseIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.shoot{position:fixed;width:2px;height:2px;background:white;border-radius:50%;z-index:5;pointer-events:none}
+.shoot::after{content:'';position:absolute;top:50%;right:2px;transform:translateY(-50%);width:120px;height:1px;background:linear-gradient(to left,white,transparent)}
+.nav-card.read::after{content:'✓';position:absolute;top:12px;right:12px;width:22px;height:22px;border-radius:50%;background:rgba(212,175,110,.9);color:#080b1a;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;z-index:6;box-shadow:0 0 10px rgba(212,175,110,.5)}
+.read-toggle{display:block;margin:48px auto 0;padding:14px 32px;background:rgba(52,58,94,.06);border:1px solid rgba(52,58,94,.25);border-radius:100px;color:rgba(52,58,94,.8);font-family:'Montserrat',sans-serif;font-size:12px;font-weight:400;letter-spacing:0.14em;text-transform:uppercase;cursor:pointer;transition:all .3s;position:relative;z-index:10}.read-toggle:hover{background:rgba(212,175,110,.1);border-color:rgba(212,175,110,.4);color:rgba(36,40,68,.95)}.read-toggle.active{background:rgba(212,175,110,.18);border-color:rgba(212,175,110,.6);color:#7a5410}
+
+/* sl-light-v1 — світла тема (dark→light) */
+html{color:rgba(52,58,94,.9)!important}
+.page-title,.hero-text,.question-main,.page-logo{background:linear-gradient(135deg,#5261c2,#7a5fbe,#313868,#a9772e,#5f63bd)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
+.section-title{color:#242844!important}
+.section-title::before,.div-dot.big{background:#5261c2!important;box-shadow:0 0 12px rgba(82,97,194,.4)!important}
+.section p a{color:#5a3f9e!important;border-bottom-color:rgba(122,95,190,.45)!important}
+.section p a:hover{color:#3f4a9e!important}
+.highlight em,.final-text strong{color:#7a5410!important}
+.warn em{font-style:normal;color:#9c2f22!important}
+.warn p{color:rgba(96,44,32,.92)!important}
+.card,.phrase{background:rgba(52,58,94,.05)!important;border-color:rgba(52,58,94,.14)!important}
+.card:hover,.phrase:hover{background:rgba(52,58,94,.09)!important;border-color:rgba(52,58,94,.25)!important}
+.card-title{color:#242844!important}.card-text{color:rgba(36,40,68,.9)!important}
+.phrase-icon{color:#7a5410!important}
+.phrase-said{color:#242844!important}
+.reply-text{color:rgba(36,40,68,.92)!important}
+.reply-label{color:#146239!important}
+.highlight{background:linear-gradient(135deg,rgba(82,97,194,.08),rgba(148,103,23,.07))!important;border-color:rgba(52,58,94,.16)!important}
+.highlight p{color:rgba(36,40,68,.9)!important}
+.warn{background:linear-gradient(135deg,rgba(178,60,46,.10),rgba(200,120,40,.05))!important;border-color:rgba(178,60,46,.26)!important}
+.question-card{background:linear-gradient(135deg,rgba(82,97,194,.08),rgba(148,103,23,.06))!important;border-color:rgba(52,58,94,.15)!important}
+.col-label{color:#242844!important}
+.col.bad .col-label{color:#9c2f22!important}
+.col.good .col-label{color:#146239!important}
+.col.good{background:rgba(31,122,77,.07)!important;border-color:rgba(31,122,77,.22)!important}
+.col.bad{background:rgba(178,60,46,.06)!important;border-color:rgba(178,60,46,.20)!important}
+.col-text{color:rgba(36,40,68,.9)!important}
+.col-note{color:rgba(52,58,94,.8)!important}
+.final-text{color:rgba(52,58,94,.9)!important}
+.nebula::before{background:radial-gradient(ellipse,rgba(150,140,220,.16) 0%,rgba(120,150,230,.09) 35%,transparent 70%)!important}
+.nebula::after{background:radial-gradient(ellipse,rgba(220,150,180,.10) 0%,transparent 60%)!important}
+.shoot{background:#7a5fbe!important}
+.shoot::after{background:linear-gradient(to left,#7a5fbe,transparent)!important}
+.read-toggle{color:#4a4f78!important;border-color:rgba(52,58,94,.25)!important}
+.read-toggle:hover{background:rgba(148,103,23,.10)!important;border-color:rgba(148,103,23,.4)!important;color:#2c2c2c!important}
+.read-toggle.active{background:rgba(148,103,23,.16)!important;border-color:rgba(148,103,23,.55)!important;color:#7a5410!important}
+.soft{background:linear-gradient(135deg,rgba(110,200,160,.08),rgba(138,176,255,.05));border:1px solid rgba(110,200,160,.22);border-radius:20px;padding:32px 30px;margin-top:20px;position:relative;overflow:hidden}
+.soft p{font-size:15px;font-weight:300;line-height:1.85;color:#146239;margin:0}
+.soft em{font-style:normal;color:#146239}
+.quote-block{padding:28px 28px;border-left:2px solid rgba(148,103,23,.45);margin:24px 0;background:rgba(212,175,110,.08);border-radius:0 16px 16px 0}
+.quote-block p{font-family:'Cormorant Garamond',serif;font-weight:400;font-style:italic;font-size:18px;line-height:1.6;color:rgba(36,40,68,.94);margin-bottom:10px}
+.qa{font-size:11px;font-weight:400;letter-spacing:0.14em;text-transform:uppercase;color:#7a5410}
+.key-tag{display:inline-block;font-size:9.5px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:#7a5410;background:rgba(212,175,110,.14);border:1px solid rgba(212,175,110,.4);border-radius:100px;padding:3px 10px;margin-left:10px;vertical-align:middle}
+.rule-num{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:15px;color:rgba(52,58,94,.5);margin-right:8px}
+.safin-note{font-size:12.5px;font-weight:300;font-style:italic;color:rgba(52,58,94,.68);margin-top:8px}
+.hero-author{font-size:11px;font-weight:400;letter-spacing:0.18em;text-transform:uppercase;color:rgba(52,58,94,.85);margin-top:18px}
+.reply{margin-top:14px;padding-top:14px;border-top:1px solid rgba(31,122,77,.32)}
+.reply-label{font-family:'Montserrat',sans-serif;font-size:12px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:#146239;margin-bottom:10px}
+.reply-text{font-family:'Montserrat',sans-serif;font-style:normal;font-size:15px;font-weight:400;line-height:1.75;color:rgba(36,40,68,.92)}
+.num-list{display:grid;gap:10px;margin-top:20px}
+.num-row{display:flex;gap:14px;align-items:flex-start;background:rgba(52,58,94,.05);border:1px solid rgba(52,58,94,.13);border-radius:14px;padding:16px 18px}
+.num-badge{flex-shrink:0;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:13px;color:#7a5410;background:rgba(212,175,110,.16);border:1px solid rgba(212,175,110,.45)}
+.num-text{font-size:14.5px;font-weight:300;line-height:1.75;color:rgba(36,40,68,.9)}
+.page-subtitle{text-wrap:balance}
+</style></head>
+<body>
+<canvas id="stars"></canvas>
+<div class="nebula"></div>
+
+<div class="content">
+  <div class="header">
+    <a class="back" href="index.html">Home</a>
+    <span class="page-logo">Starlight</span>
+  </div>
+
+  <h1 class="page-title">Napoleon, Richelieu, Pitt und Robespierre</h1>
+  <p class="page-subtitle">Zwei Kaiser, ein Premier, ein Kardinal und ein Revolutionär – Sätze über Macht, Gesetz und Mut</p>
+
+  <!-- Hero -->
+  <div class="section" style="animation-delay:.9s">
+    <div class="hero-quote">
+      <div class="hero-text">„Mit Bajonetten kann man alles machen, nur nicht darauf sitzen.“ Mit Gewalt allein hält man die Macht nicht.</div>
+      <div class="hero-author">Sammlung · „Geistreiche Aphorismen und Zitate: Herrscher“</div>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Napoleon I. (1769–1821) -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Napoleon I. (1769–1821)</h2>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>„Die großen Bataillone haben immer recht.“</strong> Es gewinnt, wer die größeren Kräfte hat.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>In der Liebe gibt es nur einen Sieg: die Flucht.</strong> Ein Scherz: Vor Gefühlen läuft man am besten davon.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>„Im Tornister jedes Soldaten steckt der Marschallstab.“</strong> Jeder Soldat kann es zum Kommandeur bringen.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Ein Heer von Schafen mit einem Löwen an der Spitze besiegt ein Heer von Löwen mit einem Schaf an der Spitze.</strong> Auf den Anführer kommt es mehr an als auf die Zahl.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Genies sind Meteore, die verglühen, um ihr Jahrhundert zu erhellen.</strong> Große Menschen opfern sich selbst.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Um die Presse zu lenken, braucht man Peitsche und Sporen.</strong> Das ist zynisch gedacht: Er duldete keine Redefreiheit.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Die Menschen bewegen zwei Dinge: Angst und Eigennutz.</strong> Das sind die beiden Hebel, mit denen man Einfluss nimmt.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Die Schöne gefällt den Augen, die Gute dem Herzen.</strong> Schönheit und Güte sind verschiedene Werte.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Für den Müßiggänger ist die Liebe eine Beschäftigung, für den Krieger ein Zeitvertreib, für den Herrscher eine versteckte Klippe.</strong> Leidenschaften sind für einen Herrscher gefährlich.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Am unmoralischsten ist es, etwas anzupacken, was man nicht kann.</strong> Man darf nicht einfach die Arbeit anderer übernehmen.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>„Ein Volk, das sein eigenes Heer nicht ernähren will, wird ein fremdes ernähren.“</strong> Die Verteidigung muss unterhalten werden.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>„Ein Ungebildeter ist langweilig, ein Pedant unerträglich.“</strong> Wissen ohne Lebendigkeit ermüdet.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>„Vom Erhabenen zum Lächerlichen ist es nur ein Schritt.“</strong> Was hoch ist, wird leicht komisch.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Das letzte Wort hat die öffentliche Meinung.</strong> Man darf sie nicht ignorieren.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Mit Mut kann man alles unternehmen, aber nicht alles ausführen.</strong> Mut macht fehlende Möglichkeiten nicht wett.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>„Die Politik hat kein Herz, sie hat nur einen Kopf.“</strong> Hier zählt allein die Berechnung, ohne Gefühle.</div></div>
+    </div>
+    <div class="highlight"><p><strong>„Mit Bajonetten kann man alles machen, nur nicht darauf sitzen.“</strong> Mit Gewalt allein hält man die Macht nicht.</p></div>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>„Ich bin mal Fuchs, mal Löwe.“</strong> Man muss wissen, wann List gefragt ist und wann Stärke.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Erfolg macht große Menschen.</strong> Der Sieg macht zum Helden.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Krieg besteht aus unvorhergesehenen Ereignissen.</strong> Pläne zerbrechen.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Anhalten darf man beim Aufstieg, nicht beim Sturz.</strong> Nach einem Misserfolg muss man weiterkämpfen.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>„Die Geschichte ist eine Lüge, mit der alle einverstanden sind.“</strong> Die Vergangenheit wird in der bequemen Fassung erzählt.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Gold für die Gefährten.</strong> Er überschüttete seine Mitstreiter mit Gold, doch wer reich geworden ist, will nichts mehr riskieren. Reichtum schwächt die Tapferkeit.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>„Schreibt kurz und unklar.“</strong> Eine ironische Bemerkung über die Sprache der Diplomaten.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>„Weckt mich nur, wenn es schlechte Nachrichten gibt.“</strong> Gute Nachrichten können warten.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Mädchen in der Schule.</strong> Er meinte, man müsse Mädchen in der Schule lehren zu glauben, statt zu denken. Das war die Ansicht seiner Zeit.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Ruhm nutzt sich ab.</strong> Man muss ihn mit Taten nähren.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>„Gott kämpft auf der Seite der großen Bataillone.“</strong> Der Sieg hängt von der Stärke ab.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Für den Krieg braucht man Geld, Geld und nochmals Geld.</strong> Finanzen sind das Fundament der Armee.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Nichts vermehrt die Bataillone so sehr wie der Erfolg.</strong> Ein Sieg zieht Verbündete an.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Man muss sich in den Kampf stürzen, dann wird man schon sehen.</strong> Das ist Entschlossenheit.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Große Politik ist gesunder Menschenverstand, auf große Dinge angewandt.</strong> Weisheit ist einfach.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Regieren ist schwer, wenn man es gewissenhaft tut.</strong> Ehrliche Macht ist eine schwere Last.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Gesetze zu machen ist leichter, als sich an sie zu halten.</strong> Regeln aufzuschreiben ist einfacher, als sie zu befolgen.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>„‚Unmöglich‘ ist ein Wort aus dem Wörterbuch der Dummköpfe.“</strong> Gib nicht auf.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Madame de Staëls Frage.</strong> Madame de Staël fragte ihn, wer die erste Frau der Welt sei, und hoffte dabei auf sich selbst. Napoleon antwortete: „Die Frau, die die meisten Kinder geboren hat.“ Eine spitze Antwort.</div></div>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Napoleon III. (1808–1873) -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Napoleon III. (1808–1873)</h2>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Die Armee ist der wahre Adel Frankreichs.</strong> Der Dienst zählt mehr als ein Titel.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>„Geh an der Spitze der Ideen deines Jahrhunderts – sie reißen dich mit; gehst du gegen sie, fegen sie dich weg.“</strong> Bleib nicht hinter deiner Zeit zurück.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Der Name Napoleon ist ein Programm.</strong> Ein bekannter Name ersetzt Schlagworte.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Habt keine Angst vor dem Volk: Es ist konservativer als ihr. Das Parlament ist ein überflüssiges Organ.</strong> Hier zeigt sich sein Misstrauen gegenüber Parlamenten.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>„Der Weg zum Herzen des Soldaten führt durch den Magen.“</strong> Man muss sich um das Essen der Armee kümmern.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>„Ich bin nur über die Grenzen des Gesetzes hinausgegangen, um das Gesetz wiederherzustellen.“</strong> So rechtfertigte er seinen Staatsstreich.</div></div>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Pitt der Jüngere (1759–1806) -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Pitt der Jüngere (1759–1806)</h2>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>„Wo das Gesetz endet, beginnt die Tyrannei.“</strong> Ohne Gesetz wird Macht zur Willkür.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>„Notwendigkeit ist die Ausrede der Tyrannen und der Glaube der Sklaven.“</strong> Tyrannen rechtfertigen sich mit der „Notwendigkeit“.</div></div>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Richelieu (1585–1642) -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Richelieu (1585–1642)</h2>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>„Meine Feinde sind nur Feinde des Staates.“</strong> Hier vermischt sich Persönliches mit Staatlichem.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>„Wer sich dem Spiel entzieht, verliert es.“</strong> Passivität ist eine Niederlage.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>„Verschweigen ist die Kunst der Könige.“</strong> Ein Herrscher legt seine Pläne nicht offen.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Es ist gefährlich, nach angelesenen Regeln zu regieren.</strong> Man braucht Erfahrung.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Geht es dem Volk zu gut, lässt es sich nicht mehr in seinen Pflichten halten.</strong> Ein zynischer Gedanke.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Verrat ist eine Frage der Zeit.</strong> In der Politik gibt es keine ewigen Verbündeten.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>„Gebt mir 6 Zeilen vom ehrlichsten Menschen – und ich finde etwas, wofür man ihn hängen kann.“</strong> So leicht findet man an jedem etwas auszusetzen.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>„Wer die Rechtsprechung im Großhandel kauft, verkauft sie im Einzelhandel.“</strong> Ein Bestechlicher verkauft Entscheidungen.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Die königlichen Gemächer zu verwalten kostet mehr, als den Staat zu verwalten.</strong> Ein Scherz über die Ausgaben am Hof.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>„Man muss weniger reden und mehr zuhören.“</strong> Es geht um Aufmerksamkeit für die Menschen.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Wer seine Gedanken nicht verbergen kann, kann nicht regieren.</strong> Ein Herrscher muss vorsichtig sein.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Die Finanzen sind der feste Punkt des Archimedes.</strong> Geld bewegt die Welt.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>„Das letzte Argument der Könige.“</strong> So stand es als Inschrift auf den Kanonen – Gewalt als letztes Argument.</div></div>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Robespierre (1758–1794) -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Robespierre (1758–1794)</h2>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Eine freie Presse ist der Wächter der Freiheit, eine gefesselte ihre Geißel.</strong> Zensur schadet.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>„Die Macht gehört den Ruhigen.“</strong> Kaltblütigkeit siegt.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>„Ich bin weder Tribun noch Verteidiger des Volkes – ich bin das Volk selbst.“</strong> Damit behauptet er, den Willen aller auszudrücken.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>„Ich bin ein Sklave der Freiheit.“</strong> Er dient einer Idee.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Der König ist kein Vertreter, sondern ein Angestellter der Nation.</strong> Der Monarch ist der Gesellschaft untergeordnet.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Niemand liebt bewaffnete Missionare.</strong> Ideen darf man nicht mit Gewalt aufzwingen.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Es gibt Nützliche, aber keine Unentbehrlichen: Unsterblich ist nur das Volk.</strong> Jeder ist ersetzbar.</div></div>
+    </div>
+    <div class="final-quote">
+      <div class="final-text">„Es gibt Nützliche, aber keine Unentbehrlichen: Unsterblich ist nur das Volk.“ Jeder ist ersetzbar.</div>
+    </div>
+  </div>
+
+</div>
+<script>
+const canvas=document.getElementById('stars'),ctx=canvas.getContext('2d');
+let W,H,stars=[],mx=0,my=0;
+function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight}
+resize();window.addEventListener('resize',()=>{resize();build()});
+function rand(a,b){return a+Math.random()*(b-a)}
+function build(){stars=[];const N=Math.floor(W*H/1800);for(let i=0;i<N;i++)stars.push({x:rand(0,W),y:rand(0,H),r:rand(.2,1.6),ts:rand(.004,.018),to:rand(0,Math.PI*2),b:rand(.3,1),col:Math.random()<.15?'#b9b7d6':Math.random()<.1?'#d7c9a4':'#b4bdd8',px:rand(.01,.06)})}
+build();
+document.addEventListener('mousemove',e=>{mx=(e.clientX/W-.5)*2;my=(e.clientY/H-.5)*2});
+let t=0;
+function draw(){ctx.clearRect(0,0,W,H);t+=.016;stars.forEach(s=>{const tw=.5+.5*Math.sin(t*s.ts*60+s.to),a=s.b*(.3+.7*tw),px=s.x+mx*s.px*W*.02,py=s.y+my*s.px*H*.02;ctx.beginPath();ctx.arc(px,py,s.r,0,Math.PI*2);ctx.fillStyle=s.col;ctx.globalAlpha=a;ctx.fill();ctx.globalAlpha=1});requestAnimationFrame(draw)}draw();
+function shootStar(){const el=document.createElement('div');el.className='shoot';const sx=rand(W*.1,W*.9),sy=rand(H*.05,H*.4),ang=rand(15,45),dist=rand(200,400),dur=rand(600,1000);el.style.cssText='left:'+sx+'px;top:'+sy+'px;';document.body.appendChild(el);const rad=ang*Math.PI/180;el.animate([{transform:'translate(0,0)',opacity:1},{transform:'translate('+dist*Math.cos(rad)+'px,'+dist*Math.sin(rad)+'px)',opacity:0}],{duration:dur,easing:'ease-in',fill:'forwards'}).onfinish=()=>el.remove()}
+function sched(){shootStar();setTimeout(sched,rand(4000,12000))}setTimeout(sched,3000);
+</script>
+<script>/*sl-readv2*/(function(){try{if(!localStorage.getItem("sl-migrated-v2")){var rm=[];for(var i=0;i<localStorage.length;i++){var sk=localStorage.key(i);if(sk&&sk.indexOf("sl-read-")===0)rm.push(sk);}rm.forEach(function(sk){localStorage.removeItem(sk)});localStorage.setItem("sl-migrated-v2","1");}document.querySelectorAll("a.nav-card").forEach(function(c){var h=c.getAttribute("href");if(h&&localStorage.getItem("sl-read-"+h))c.classList.add("read");});var k=location.pathname.split("/").pop();if(k&&k!=="index.html"&&k!==""){var content=document.querySelector(".content");if(content){var key="sl-read-"+k;var btn=document.createElement("button");btn.className="read-toggle";var update=function(){var isRead=!!localStorage.getItem(key);btn.textContent=isRead?"✓ Gelesen":"Als gelesen markieren";btn.classList.toggle("active",isRead);};btn.onclick=function(){if(localStorage.getItem(key))localStorage.removeItem(key);else localStorage.setItem(key,Date.now());update();};update();content.appendChild(btn);}}}catch(e){}})();</script>
+<script src="nav-drawer.js" defer></script>
+</body>
+</html>
