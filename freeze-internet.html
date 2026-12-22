@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<script src="theme.js" data-native="light"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Starlight — Забудькуватість: Інтернет і пам'ять</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Montserrat:wght@100;200;300;400&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{width:100%;min-height:100%;background:#edecf3;font-family:'Montserrat',sans-serif;color:rgba(52,58,94,.85);scroll-behavior:smooth}
+body{min-height:100vh;position:relative;overflow-x:hidden}
+canvas{position:fixed;inset:0;z-index:0}
+.nebula{position:fixed;inset:0;z-index:1;pointer-events:none}
+.nebula::before{content:'';position:absolute;width:70vw;height:70vw;top:50%;left:50%;transform:translate(-50%,-50%);background:radial-gradient(ellipse,rgba(120,160,200,.20) 0%,rgba(80,120,180,.12) 35%,transparent 70%);border-radius:50%;animation:breath 8s ease-in-out infinite alternate}
+.nebula::after{content:'';position:absolute;width:40vw;height:60vw;top:30%;left:60%;transform:translate(-50%,-50%);background:radial-gradient(ellipse,rgba(212,175,110,.16) 0%,transparent 60%);border-radius:50%;animation:breath 11s ease-in-out infinite alternate-reverse}
+@keyframes breath{from{transform:translate(-50%,-50%) scale(1)}to{transform:translate(-50%,-50%) scale(1.15)}}
+
+.content{position:relative;z-index:10;max-width:860px;margin:0 auto;padding:60px 32px 100px}
+.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:72px;opacity:0;animation:riseIn 1s .2s ease forwards}
+.back{font-size:11px;font-weight:400;letter-spacing:0.16em;color:rgba(52,58,94,.75);text-transform:uppercase;text-decoration:none;transition:color .4s;padding-bottom:4px;border-bottom:1px solid transparent}
+.back:hover{color:rgba(52,58,94,.9);border-bottom-color:rgba(52,58,94,.3)}
+.page-logo{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:24px;letter-spacing:.15em;color:transparent;background:linear-gradient(135deg,#8ab0ff,#c8d8ff,#fff,#d4af6e);-webkit-background-clip:text;background-clip:text}
+
+.page-title{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(42px,8vw,72px);letter-spacing:.1em;color:transparent;background:linear-gradient(135deg,#8ab0ff 0%,#c8d8ff 30%,#fff 50%,#d4af6e 70%,#c8d8ff 100%);-webkit-background-clip:text;background-clip:text;text-align:center;margin-bottom:16px;opacity:0;animation:riseIn 1.2s .4s ease forwards}
+.page-subtitle{text-align:center;font-size:12px;font-weight:400;letter-spacing:0.16em;color:rgba(52,58,94,.75);text-transform:uppercase;margin-bottom:64px;opacity:0;animation:riseIn 1s .7s ease forwards}
+
+.divider{display:flex;align-items:center;gap:16px;justify-content:center;margin:48px 0}
+.div-dot{width:3px;height:3px;border-radius:50%;background:rgba(52,58,94,.3)}
+.div-dot.big{width:5px;height:5px;background:rgba(52,58,94,.6);box-shadow:0 0 8px rgba(52,58,94,.3)}
+.div-line{width:60px;height:1px;background:linear-gradient(to right,transparent,rgba(52,58,94,.2),transparent)}
+
+.section{opacity:0;animation:riseIn 1s ease forwards;margin-bottom:56px}
+.section-title{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(24px,4vw,32px);letter-spacing:.08em;color:rgba(36,40,68,1);margin-bottom:24px;position:relative;padding-left:20px}
+.section-title::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:6px;height:6px;border-radius:50%;background:#8ab0ff;box-shadow:0 0 12px #8ab0ff}
+.section p{font-size:15px;font-weight:300;line-height:1.85;color:rgba(36,40,68,.9);margin-bottom:16px}
+.section p a{color:#3f4a9e;text-decoration:none;border-bottom:1px solid rgba(138,176,255,.35)}
+.section p a:hover{color:#3f4a9e}
+
+.hero-quote{text-align:center;padding:40px 20px;margin-bottom:24px;position:relative}
+.hero-quote::before,.hero-quote::after{content:'';position:absolute;left:50%;transform:translateX(-50%);width:80px;height:1px;background:linear-gradient(to right,transparent,rgba(212,175,110,.4),transparent)}
+.hero-quote::before{top:0}.hero-quote::after{bottom:0}
+.hero-text{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(22px,3.6vw,32px);line-height:1.4;color:transparent;background:linear-gradient(135deg,#8ab0ff,#c8d8ff,#fff,#d4af6e);-webkit-background-clip:text;background-clip:text;margin-bottom:18px}
+
+.phrases{display:grid;grid-template-columns:1fr;gap:16px;margin-top:20px}
+.phrase{background:rgba(52,58,94,.06);border:1px solid rgba(52,58,94,.14);border-radius:16px;padding:28px;transition:all .4s;position:relative;overflow:hidden;display:flex;gap:22px;align-items:flex-start}
+.phrase::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent);opacity:0;transition:opacity .4s}
+.phrase:hover{background:rgba(52,58,94,.10);border-color:rgba(52,58,94,.25);transform:translateY(-4px)}
+.phrase:hover::before{opacity:1}
+.phrase-icon{font-size:28px;flex-shrink:0;width:36px;text-align:center}
+.phrase-body{flex:1;min-width:0}
+.phrase-said{font-family:'Cormorant Garamond',serif;font-weight:400;font-style:italic;font-size:17px;line-height:1.5;color:rgba(36,40,68,.92);margin-bottom:12px}
+.reply-label{font-size:12px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:#3c6352;margin-bottom:6px}
+.reply-text{font-size:14px;font-weight:300;line-height:1.75;color:rgba(36,40,68,.9)}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;margin-top:20px}
+.card{background:rgba(52,58,94,.06);border:1px solid rgba(52,58,94,.14);border-radius:16px;padding:28px 24px;transition:all .4s;position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent);opacity:0;transition:opacity .4s}
+.card:hover{background:rgba(52,58,94,.10);border-color:rgba(52,58,94,.25);transform:translateY(-4px)}
+.card:hover::before{opacity:1}
+.card-icon{font-size:28px;margin-bottom:14px;display:block}
+.card-title{font-family:'Cormorant Garamond',serif;font-weight:400;font-size:18px;letter-spacing:.05em;color:rgba(36,40,68,.95);margin-bottom:10px}
+.card-text{font-size:14px;font-weight:300;line-height:1.75;color:rgba(36,40,68,.9)}
+
+.highlight{background:linear-gradient(135deg,rgba(138,176,255,.10),rgba(212,175,110,.07));border:1px solid rgba(138,176,255,.20);border-radius:20px;padding:36px 32px;margin-top:20px;position:relative;overflow:hidden}
+.highlight::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent)}
+.highlight p{font-size:15px;font-weight:300;line-height:1.85;color:rgba(36,40,68,.92);margin:0}
+.highlight em{font-style:normal;color:#7a5410}
+
+.warn{background:linear-gradient(135deg,rgba(178,60,46,.10),rgba(200,120,40,.05));border:1px solid rgba(178,60,46,.26);border-radius:20px;padding:32px 30px;margin-top:20px;position:relative;overflow:hidden}
+.warn::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(178,60,46,.4),transparent)}
+.warn p{font-size:15px;font-weight:300;line-height:1.85;color:rgba(96,44,32,.92);margin:0 0 12px}
+.warn p:last-child{margin-bottom:0}
+.warn em{font-style:normal;color:#9c2f22}
+
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
+.col{border-radius:16px;padding:24px;border:1px solid rgba(52,58,94,.14)}
+.col.bad{background:rgba(180,80,120,.06);border-color:rgba(180,80,120,.18)}
+.col.good{background:rgba(138,176,255,.06);border-color:rgba(138,176,255,.18)}
+.col-label{font-size:11px;font-weight:400;letter-spacing:0.16em;text-transform:uppercase;margin-bottom:14px}
+.col.bad .col-label{color:#242844}
+.col.good .col-label{color:#505b71}
+.col-text{font-family:'Montserrat',sans-serif;font-weight:400;font-style:normal;font-size:15px;line-height:1.75;color:rgba(36,40,68,.9)}
+.col-note{font-size:12px;font-weight:200;line-height:1.8;color:rgba(52,58,94,.85);margin-top:10px}
+@media (max-width:600px){.compare{grid-template-columns:1fr}}
+
+.question-card{background:linear-gradient(135deg,rgba(138,176,255,.08),rgba(212,175,110,.05));border:1px solid rgba(52,58,94,.15);border-radius:20px;padding:44px 36px;margin-top:24px;text-align:center;position:relative;overflow:hidden}
+.question-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(212,175,110,.5),transparent)}
+.question-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.3),transparent)}
+.question-label{font-size:11px;font-weight:400;letter-spacing:0.16em;text-transform:uppercase;color:rgba(52,58,94,.85);margin-bottom:18px}
+.question-main{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(22px,3.4vw,30px);color:transparent;background:linear-gradient(135deg,#8ab0ff,#c8d8ff,#fff,#d4af6e);-webkit-background-clip:text;background-clip:text;line-height:1.3}
+
+.final-quote{text-align:center;padding:50px 20px;margin-top:20px;position:relative}
+.final-quote::before,.final-quote::after{content:'';position:absolute;left:50%;transform:translateX(-50%);width:120px;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent)}
+.final-quote::before{top:0}.final-quote::after{bottom:0}
+.final-text{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(18px,2.6vw,24px);line-height:1.6;color:rgba(52,58,94,.88);max-width:620px;margin:0 auto}
+.final-text strong{font-weight:400;color:#7a5410}
+
+@keyframes riseIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.shoot{position:fixed;width:2px;height:2px;background:white;border-radius:50%;z-index:5;pointer-events:none}
+.shoot::after{content:'';position:absolute;top:50%;right:2px;transform:translateY(-50%);width:120px;height:1px;background:linear-gradient(to left,white,transparent)}
+.nav-card.read::after{content:'✓';position:absolute;top:12px;right:12px;width:22px;height:22px;border-radius:50%;background:rgba(212,175,110,.9);color:#080b1a;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;z-index:6;box-shadow:0 0 10px rgba(212,175,110,.5)}
+.read-toggle{display:block;margin:48px auto 0;padding:14px 32px;background:rgba(52,58,94,.06);border:1px solid rgba(52,58,94,.25);border-radius:100px;color:rgba(52,58,94,.8);font-family:'Montserrat',sans-serif;font-size:12px;font-weight:400;letter-spacing:0.14em;text-transform:uppercase;cursor:pointer;transition:all .3s;position:relative;z-index:10}.read-toggle:hover{background:rgba(212,175,110,.1);border-color:rgba(212,175,110,.4);color:rgba(36,40,68,.95)}.read-toggle.active{background:rgba(212,175,110,.18);border-color:rgba(212,175,110,.6);color:#7a5410}
+
+/* sl-light-v1 — світла тема (dark→light) */
+html{color:rgba(52,58,94,.9)!important}
+.page-title,.hero-text,.question-main,.page-logo{background:linear-gradient(135deg,#5261c2,#7a5fbe,#313868,#a9772e,#5f63bd)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
+.section-title{color:#242844!important}
+.section-title::before,.div-dot.big{background:#5261c2!important;box-shadow:0 0 12px rgba(82,97,194,.4)!important}
+.section p a{color:#5a3f9e!important;border-bottom-color:rgba(122,95,190,.45)!important}
+.section p a:hover{color:#3f4a9e!important}
+.highlight em,.final-text strong{color:#7a5410!important}
+.warn em{font-style:normal;color:#9c2f22!important}
+.warn p{color:rgba(96,44,32,.92)!important}
+.card,.phrase{background:rgba(52,58,94,.05)!important;border-color:rgba(52,58,94,.14)!important}
+.card:hover,.phrase:hover{background:rgba(52,58,94,.09)!important;border-color:rgba(52,58,94,.25)!important}
+.card-title{color:#242844!important}.card-text{color:rgba(36,40,68,.9)!important}
+.phrase-icon{color:#7a5410!important}
+.phrase-said{color:#242844!important}
+.reply-text{color:rgba(36,40,68,.92)!important}
+.reply-label{color:#146239!important}
+.highlight{background:linear-gradient(135deg,rgba(82,97,194,.08),rgba(148,103,23,.07))!important;border-color:rgba(52,58,94,.16)!important}
+.highlight p{color:rgba(36,40,68,.9)!important}
+.warn{background:linear-gradient(135deg,rgba(178,60,46,.10),rgba(200,120,40,.05))!important;border-color:rgba(178,60,46,.26)!important}
+.question-card{background:linear-gradient(135deg,rgba(82,97,194,.08),rgba(148,103,23,.06))!important;border-color:rgba(52,58,94,.15)!important}
+.col-label{color:#242844!important}
+.col.bad .col-label{color:#9c2f22!important}
+.col.good .col-label{color:#146239!important}
+.col.good{background:rgba(31,122,77,.07)!important;border-color:rgba(31,122,77,.22)!important}
+.col.bad{background:rgba(178,60,46,.06)!important;border-color:rgba(178,60,46,.20)!important}
+.col-text{color:rgba(36,40,68,.9)!important}
+.col-note{color:rgba(52,58,94,.8)!important}
+.final-text{color:rgba(52,58,94,.9)!important}
+.nebula::before{background:radial-gradient(ellipse,rgba(150,140,220,.16) 0%,rgba(120,150,230,.09) 35%,transparent 70%)!important}
+.nebula::after{background:radial-gradient(ellipse,rgba(220,150,180,.10) 0%,transparent 60%)!important}
+.shoot{background:#7a5fbe!important}
+.shoot::after{background:linear-gradient(to left,#7a5fbe,transparent)!important}
+.read-toggle{color:#4a4f78!important;border-color:rgba(52,58,94,.25)!important}
+.read-toggle:hover{background:rgba(148,103,23,.10)!important;border-color:rgba(148,103,23,.4)!important;color:#2c2c2c!important}
+.read-toggle.active{background:rgba(148,103,23,.16)!important;border-color:rgba(148,103,23,.55)!important;color:#7a5410!important}
+.soft{background:linear-gradient(135deg,rgba(110,200,160,.08),rgba(138,176,255,.05));border:1px solid rgba(110,200,160,.22);border-radius:20px;padding:32px 30px;margin-top:20px;position:relative;overflow:hidden}
+.soft p{font-size:15px;font-weight:300;line-height:1.85;color:#146239;margin:0}
+.soft em{font-style:normal;color:#146239}
+.quote-block{padding:28px 28px;border-left:2px solid rgba(148,103,23,.45);margin:24px 0;background:rgba(212,175,110,.08);border-radius:0 16px 16px 0}
+.quote-block p{font-family:'Cormorant Garamond',serif;font-weight:400;font-style:italic;font-size:18px;line-height:1.6;color:rgba(36,40,68,.94);margin-bottom:10px}
+.qa{font-size:11px;font-weight:400;letter-spacing:0.14em;text-transform:uppercase;color:#7a5410}
+.key-tag{display:inline-block;font-size:9.5px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:#7a5410;background:rgba(212,175,110,.14);border:1px solid rgba(212,175,110,.4);border-radius:100px;padding:3px 10px;margin-left:10px;vertical-align:middle}
+.rule-num{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:15px;color:rgba(52,58,94,.5);margin-right:8px}
+.safin-note{font-size:12.5px;font-weight:300;font-style:italic;color:rgba(52,58,94,.68);margin-top:8px}
+.hero-author{font-size:11px;font-weight:400;letter-spacing:0.18em;text-transform:uppercase;color:rgba(52,58,94,.85);margin-top:18px}
+.reply{margin-top:14px;padding-top:14px;border-top:1px solid rgba(31,122,77,.32)}
+.reply-label{font-family:'Montserrat',sans-serif;font-size:12px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:#146239;margin-bottom:10px}
+.reply-text{font-family:'Montserrat',sans-serif;font-style:normal;font-size:15px;font-weight:400;line-height:1.75;color:rgba(36,40,68,.92)}
+.num-list{display:grid;gap:10px;margin-top:20px}
+.num-row{display:flex;gap:14px;align-items:flex-start;background:rgba(52,58,94,.05);border:1px solid rgba(52,58,94,.13);border-radius:14px;padding:16px 18px}
+.num-badge{flex-shrink:0;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:13px;color:#7a5410;background:rgba(212,175,110,.16);border:1px solid rgba(212,175,110,.45)}
+.num-text{font-size:14.5px;font-weight:300;line-height:1.75;color:rgba(36,40,68,.9)}
+.page-subtitle{text-wrap:balance}
+</style><style>.sl-vocab{display:none}html[data-sl-lang="de"] .sl-vocab{display:block}</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+<div class="nebula"></div>
+
+<div class="content">
+  <div class="header">
+    <a class="back" href="index.html">Home</a>
+    <span class="page-logo">Starlight</span>
+  </div>
+
+  <h1 class="page-title">Інтернет і пам'ять</h1>
+  <p class="page-subtitle">Чому знання з мережі легко забуваються і як народжується залежність</p>
+
+  <!-- Hero -->
+  <div class="section" style="animation-delay:.9s">
+    <div class="hero-quote">
+      <div class="hero-text">Якщо повністю покластися на телефон, пам'ять постраждає.</div>
+      <div class="hero-author">Такаші Цукіяма · «Забудькуватість»</div>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Інтернет-залежність і пригадування -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Інтернет-залежність і пригадування</h2>
+    <p><strong>Як користування інтернетом пов'язане із забудькуватістю?</strong> Знайомі й люди на прийомі часто кажуть мені, що стали гірше пригадувати інформацію, відколи почали користуватися інтернетом.</p>
+    <p>Я читав результати дослідження однієї соціологічної організації: близько <strong>10 %</strong> користувачів інтернету (ті, хто користується ним рік і довше, віком від 10 до 70 років) зазначили, що стали дуже забудькуватими.</p>
+    <p>Але причини не зводяться до того, що людина гірше пригадує, бо інформацію за неї дістає інтернет.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Пізній відбій -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Пізній відбій</h2>
+    <p>У тому ж дослідженні <strong>70 %</strong> відповіли, що частіше стали засинати дуже пізно. На мою думку, цього не можна пропускати повз увагу: у містах дедалі більше цілодобових закладів.</p>
+    <p>Якщо лягати дуже пізно, легко відчути стан, схожий на <strong>синдром зміни часових поясів</strong>: мозок загалом працює гірше, і забудькуватість — один із проявів.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- «Я це знаю, але що саме?» -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">«Я це знаю, але що саме?»</h2>
+    <p>Ще одна думка: з інтернетом у людей побільшало <strong>поверхових знань</strong> про речі поза колом їхніх інтересів. Якщо чогось зовсім не знаєш, то й запам'ятати не можеш.</p>
+    <p>Та інтернет дає змогу мимохідь знайомитися з масою інформації: ми побіжно переглядаємо сайти й випадково на щось натрапляємо. Потім чуємо чиюсь розповідь на ту саму тему, і це здається знайомим: «Я це знаю!» — тільки от що саме, пригадати не можемо.</p>
+    <p>З таких моментів і складається враження, ніби ми стали гірше пригадувати.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Чому знання з мережі забуваються -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Чому знання з мережі забуваються</h2>
+    <p>Чим активніше ми запам'ятовуємо і чим більше створюємо <strong>«зачіпок»</strong>, тим легше потім пригадати.</p>
+    <p>Уяви: ти йдеш до бібліотеки, а там нема потрібних матеріалів. Ідеш у велику книгарню, переглядаєш книжки, знаходиш докладний опис, радієш, купуєш і читаєш удома — увесь цей ланцюжок подій потім допоможе легко пригадати.</p>
+    <p>Ще ефективніше — поговорити з обізнаною людиною або кудись поїхати й усе розвідати. Такий усвідомлений, продуманий пошук, коли ти обираєш із варіантів, як здобути інформацію, і поступово наближаєшся до відповіді, задіює <strong>когнітивні функції</strong>.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Одна кнопка для всього -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Одна кнопка для всього</h2>
+    <p>Інтернет спрощує процес: пошук завжди виглядає однаково — той самий монітор, ті самі вікна.</p>
+    <p>Я уявляю це так: ти весь час сидиш у своїй кімнаті на одному стільці, перед тобою кнопка — натискаєш, і людина навпроти миттю змінюється на іншу, скільки завгодно разів.</p>
+    <p>Умови не змінюються, і не відчуваєш потреби засвоювати, повторювати, систематизувати, бо знаєш, що завжди можна повернутися. Логічно, що без зусиль перестаєш пригадувати.</p>
+    <div class="highlight"><p>Добре це чи погано, не суджу. Але через зручний інтернет з'явилося багато речей, які ми й не пробуємо запам'ятати, не шукаємо «зачіпок» і підказок. Процес здобування знань спростився й став одноманітним — тому дедалі частіше здається, що ми <strong>«щось знаємо, та не можемо пригадати»</strong>. Це одна з причин, чому активним користувачам здається, ніби вони стали забувати більше.</p></div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Інтернет — «дружина, в якої є всі відповіді» -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Інтернет — «дружина, в якої є всі відповіді»</h2>
+    <p>Причини забудькуватості не тільки в інтернеті: можливо, пам'ять справді підводить. Зазвичай так буває в тих, у кого знижується інтелект. Часто поруч із такою людиною є інша, яка взяла на себе частину її обов'язків.</p>
+    <p>З моєї практики. Прийшов чоловік зі скаргами на пам'ять. Я навмисне ставлю запитання так, щоб йому довелося зосередитися й докласти зусиль: якщо не старатися, пам'ять не відновиться.</p>
+    <p>Але дружина, що сидить поруч, підказує: «Любий, це ж так-то й так-то». Я прошу дати чоловікові відповісти самому — а вона знову мимоволі видає відповідь: це в неї умовний рефлекс.</p>
+    <p>Можливо, подружжя живе так десятиліттями (може, відтоді, як у чоловіка погіршилася пам'ять): він — «Як же там було?..», а вона підказує. Тож йому не доводиться напружуватися, щоб пригадати.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Всезнайка в кишені -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Всезнайка в кишені</h2>
+    <p>Нині роль такої <strong>«дружини-всезнайки»</strong> часто грає інтернет. Приклад: якщо запитати японця, чим відома префектура Ґіфу, він навряд чи відповість одразу, якщо не звідти.</p>
+    <p>Але варто уявити краєвид, гори, дерева — і ланцюжок думок приведе до відповіді: «Там музей Хіда-но Такумі… у Ґіфу обробляють деревину… річка Наґара і міст Укай… туди їздять скуштувати страви з риби аю…».</p>
+    <p>Тепер ми майже розучилися вибудовувати такий ланцюжок, щоб пригадати чи здогадатися: можна просто набрати запитання в пошуковику.</p>
+    <p>Особисту інформацію, як-от номери телефонів, теж не запам'ятовуємо — усе в мобільному. Ми завантажуємо туди дні народження, зустрічі, плани, важливі дати; якщо все це зникне, навряд чи пригадаємо.</p>
+    <p>Раніше теж занотовували в блокноти, але ситуація була не така критична: доводилося писати від руки й докладати зусиль, щоб знайти потрібне. По собі пам'ятаю, що знав напам'ять багато номерів.</p>
+    <div class="highlight"><p>Телефони стали <strong>«дружинами-всезнайками»</strong>, і якщо повністю на них покластися, пам'ять постраждає.</p></div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Що тепер означає «знати» -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Що тепер означає «знати»</h2>
+    <p>Невеликий відступ. Працюючи з людьми на прийомі, я помітив, що молодь вкладає в слово <strong>«знати»</strong> інший зміст. Зазвичай «знати» — це розуміти предмет і вміти про нього розповісти. А молоді схильні казати «знаю» й про те, що, як їм здається, легко знайти в інтернеті.</p>
+    <p>Приклад: на прийомі 20-річний пацієнт; рідні скаржилися, що він усе забуває й не може вести довгих розмов. Як зазвичай із такими людьми, я слухаю його розповідь, вибираю факти, про які йому говорити незвично, й зосереджую на них увагу (довгі розмови на незвичні теми дієві, коли активність лобних долей знижена).</p>
+    <p>Юнак заговорив: «Ви знаєте ту історію?» — «Яку?» — «Ні, розповісти я не зможу… наберіть в інтернеті ось ці слова — одразу знайдете».</p>
+    <p>На цьому пояснення скінчилися. Найімовірніше, річ не в тому, що він не міг викласти суть: він не розумів, навіщо це, якщо можна просто сказати, як знайти в мережі.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Знати — це вміти розповісти -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Знати — це вміти розповісти</h2>
+    <p>Коли людина щось знає, вона може про це розповісти, хай і небагато. Така відповідь мене трохи розчарувала.</p>
+    <p>Визнаю: у світі чатів і листів такі діалоги доречні. Я й сам часто пишу листи коротше й додаю «подробиці дивіться тут» із посиланнями, користуючись чужими поясненнями. Але це дієво тільки в інтернеті, а юнак переніс цю манеру в живе спілкування.</p>
+    <p>Це лише роздуми, а не твердження, що рівень знань молоді впав. Знання стали дуже доступними, але чи всі стали ерудитами? Зовсім ні.</p>
+    <div class="highlight"><p>Що точно змінилося — <strong>якість знань</strong>: ми дедалі рідше думаємо про знання як про те, що треба запам'ятовувати, і дедалі частіше — як про те, що можна спожити, коли знадобиться, а запам'ятовування бере на себе інтернет як <strong>«зовнішній накопичувач інформації»</strong>.</p></div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Не пригадуєш — не чекай «осяяння» -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Не пригадуєш — не чекай «осяяння»</h2>
+    <p>Може здатися, що це добре: тепер, навіть маючи проблеми з пам'яттю, можна одразу знайти все потрібне. Але функції мозку <strong>ієрархічні</strong>: складні дії можливі лише на міцній основі.</p>
+    <p>Вміння рахувати на калькуляторі не означає, що розвинене математичне мислення. Так само від людини з ослабленою пам'яттю не варто чекати блискучих ідей і творчої роботи лише тому, що вона може знайти інформацію в мережі (а якщо зникла здатність до творчості, можливо, перед тим були проблеми з пам'яттю).</p>
+    <div class="soft"><p><strong>Практика. Що робити.</strong> Усвідом, що суть знань змінилася; бери від інтернету все корисне, але не впадай у залежність і надолужуй мозку брак навантаження.</p></div>
+    <div class="quote-block"><p>Нинішня епоха вимагає самодисципліни.</p></div>
+    <p>Я не очорнюю інтернет, а закликаю користуватися ним з розумом.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Як розвивається інтернет-залежність -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Як розвивається інтернет-залежність</h2>
+    <p>Не захопитися складно: інтернет став для суспільства пасткою. Коли весь час дивишся в монітор, увага обмежується. Що роблять люди з симптомами залежності, зосереджуючись на екрані?</p>
+    <p>Вони шукають задоволення для <strong>емоційної системи</strong>: його дає й інформація про захоплення, і та, що корисна для роботи. Поступово функції мозку, які сприймають усе розмаїття інформації довкола, «засинають», і людина може забути про неприємні справи в реальному житті.</p>
+    <p>Якщо захопитися надто сильно, емоційна система починає домінувати: навіть коли в мережу ти заходиш за «наказом» <strong>когнітивної системи</strong>, раціональна дія стає емоційною.</p>
+    <div class="highlight"><p>Іноді мозок так прив'язаний до мережі, що без доступу до неї людина безпорадна. Таке трапляється дедалі частіше.</p></div>
+    <div class="final-quote">
+      <div class="final-text">Бери з мережі все корисне, але залишай мозку роботу — пригадувати, розповідати й шукати самотужки.</div>
+    </div>
+  </div>
+
+  <div class="sl-vocab" lang="de">
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Top-Wörter dieser Lektion</h2>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">1</div><div class="num-text"><strong>das Gedächtnis, -se</strong> — <span lang="uk">пам'ять</span><br>Ohne Übung wird unser Gedächtnis mit der Zeit schwächer.</div></div>
+      <div class="num-row"><div class="num-badge">2</div><div class="num-text"><strong>sich erinnern (an + Akk.)</strong> — <span lang="uk">пригадувати</span><br>Ich kann mich leider nicht an die Nummer erinnern.</div></div>
+      <div class="num-row"><div class="num-badge">3</div><div class="num-text"><strong>die Suchmaschine, -n</strong> — <span lang="uk">пошуковик</span><br>Die Suchmaschine findet die Antwort in wenigen Sekunden.</div></div>
+      <div class="num-row"><div class="num-badge">4</div><div class="num-text"><strong>die Sucht, Süchte</strong> — <span lang="uk">залежність</span><br>Die Sucht nach dem Internet entsteht oft unbemerkt.</div></div>
+      <div class="num-row"><div class="num-badge">5</div><div class="num-text"><strong>sich (Dat.) merken</strong> — <span lang="uk">запам'ятовувати</span><br>Namen kann ich mir am besten mit Bildern merken.</div></div>
+      <div class="num-row"><div class="num-badge">6</div><div class="num-text"><strong>oberflächlich</strong> — <span lang="uk">поверховий</span><br>Sein Wissen über Japan ist noch ziemlich oberflächlich.</div></div>
+      <div class="num-row"><div class="num-badge">7</div><div class="num-text"><strong>die Anstrengung, -en</strong> — <span lang="uk">зусилля</span><br>Ohne Anstrengung bleibt beim Lernen nur wenig im Kopf.</div></div>
+      <div class="num-row"><div class="num-badge">8</div><div class="num-text"><strong>das Wissen (nur Sg.)</strong> — <span lang="uk">знання</span><br>Echtes Wissen kann man mit eigenen Worten erklären.</div></div>
+      <div class="num-row"><div class="num-badge">9</div><div class="num-text"><strong>der Speicher, -</strong> — <span lang="uk">накопичувач, сховище</span><br>Mein Handy ist für mich ein zweiter Speicher geworden.</div></div>
+      <div class="num-row"><div class="num-badge">10</div><div class="num-text"><strong>die Selbstdisziplin (nur Sg.)</strong> — <span lang="uk">самодисципліна</span><br>Im Netz braucht man heute viel Selbstdisziplin.</div></div>
+    </div>
+  </div>
+  </div>
+
+</div>
+<script>
+const canvas=document.getElementById('stars'),ctx=canvas.getContext('2d');
+let W,H,stars=[],mx=0,my=0;
+function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight}
+resize();window.addEventListener('resize',()=>{resize();build()});
+function rand(a,b){return a+Math.random()*(b-a)}
+function build(){stars=[];const N=Math.floor(W*H/1800);for(let i=0;i<N;i++)stars.push({x:rand(0,W),y:rand(0,H),r:rand(.2,1.6),ts:rand(.004,.018),to:rand(0,Math.PI*2),b:rand(.3,1),col:Math.random()<.15?'#b9b7d6':Math.random()<.1?'#d7c9a4':'#b4bdd8',px:rand(.01,.06)})}
+build();
+document.addEventListener('mousemove',e=>{mx=(e.clientX/W-.5)*2;my=(e.clientY/H-.5)*2});
+let t=0;
+function draw(){ctx.clearRect(0,0,W,H);t+=.016;stars.forEach(s=>{const tw=.5+.5*Math.sin(t*s.ts*60+s.to),a=s.b*(.3+.7*tw),px=s.x+mx*s.px*W*.02,py=s.y+my*s.px*H*.02;ctx.beginPath();ctx.arc(px,py,s.r,0,Math.PI*2);ctx.fillStyle=s.col;ctx.globalAlpha=a;ctx.fill();ctx.globalAlpha=1});requestAnimationFrame(draw)}draw();
+function shootStar(){const el=document.createElement('div');el.className='shoot';const sx=rand(W*.1,W*.9),sy=rand(H*.05,H*.4),ang=rand(15,45),dist=rand(200,400),dur=rand(600,1000);el.style.cssText='left:'+sx+'px;top:'+sy+'px;';document.body.appendChild(el);const rad=ang*Math.PI/180;el.animate([{transform:'translate(0,0)',opacity:1},{transform:'translate('+dist*Math.cos(rad)+'px,'+dist*Math.sin(rad)+'px)',opacity:0}],{duration:dur,easing:'ease-in',fill:'forwards'}).onfinish=()=>el.remove()}
+function sched(){shootStar();setTimeout(sched,rand(4000,12000))}setTimeout(sched,3000);
+</script>
+<script>/*sl-readv2*/(function(){try{if(!localStorage.getItem("sl-migrated-v2")){var rm=[];for(var i=0;i<localStorage.length;i++){var sk=localStorage.key(i);if(sk&&sk.indexOf("sl-read-")===0)rm.push(sk);}rm.forEach(function(sk){localStorage.removeItem(sk)});localStorage.setItem("sl-migrated-v2","1");}document.querySelectorAll("a.nav-card").forEach(function(c){var h=c.getAttribute("href");if(h&&localStorage.getItem("sl-read-"+h))c.classList.add("read");});var k=location.pathname.split("/").pop();if(k&&k!=="index.html"&&k!==""){var content=document.querySelector(".content");if(content){var key="sl-read-"+k;var btn=document.createElement("button");btn.className="read-toggle";var update=function(){var isRead=!!localStorage.getItem(key);btn.textContent=isRead?"✓ Прочитано":"Позначити прочитаним";btn.classList.toggle("active",isRead);};btn.onclick=function(){if(localStorage.getItem(key))localStorage.removeItem(key);else localStorage.setItem(key,Date.now());update();};update();content.appendChild(btn);}}}catch(e){}})();</script>
+<script src="nav-drawer.js" defer></script>
+<script src="lang.js" defer></script>
+</body>
+</html>

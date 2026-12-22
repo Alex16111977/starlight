@@ -20,8 +20,8 @@
   var RUNOK = { img: 1, svg: 1, canvas: 1 };
   var OKTREE = { svg: 1, canvas: 1, img: 1, script: 1, style: 1 };
   var SKIPT = { script: 1, style: 1, noscript: 1, template: 1, canvas: 1, svg: 1, head: 1, title: 1 };
-  var SKIPCLS = ['audio-player', 'sl-nd-drawer', 'sl-nd-overlay', 'sl-nd-btn', 'sl-lang-btn', 'read-toggle'];
-  var SKIPSEL = 'script,style,noscript,template,canvas,svg,head,title,.audio-player,.sl-nd-drawer,.sl-nd-overlay,.sl-nd-btn,.sl-lang-btn,.read-toggle';
+  var SKIPCLS = ['audio-player', 'sl-nd-drawer', 'sl-nd-overlay', 'sl-nd-btn', 'sl-lang-btn', 'read-toggle', 'sl-vocab'];
+  var SKIPSEL = 'script,style,noscript,template,canvas,svg,head,title,.audio-player,.sl-nd-drawer,.sl-nd-overlay,.sl-nd-btn,.sl-lang-btn,.read-toggle,.sl-vocab';
   var ATTRS = ['data-label', 'aria-label', 'title', 'alt', 'placeholder'];
   var UI_DE = { 'Позначити прочитаним': 'Als gelesen markieren', '✓ Прочитано': '✓ Gelesen' };
 
