@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<script src="theme.js" data-native="light"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Starlight — Харада 2027</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Montserrat:wght@100;200;300;400&display=swap" rel="stylesheet">
+<style>
+html{width:100%;min-height:100%;background:#edecf3;font-family:'Montserrat',sans-serif;scroll-behavior:smooth}
+*{margin:0;padding:0;box-sizing:border-box}
+body{min-height:100vh;position:relative;overflow-x:hidden}
+canvas{position:fixed;inset:0;z-index:0}
+.nebula{position:fixed;inset:0;z-index:1;pointer-events:none}
+.nebula::before{content:'';position:absolute;width:70vw;height:70vw;top:50%;left:50%;transform:translate(-50%,-50%);background:radial-gradient(ellipse,rgba(80,60,180,.28) 0%,rgba(40,80,200,.16) 35%,transparent 70%);border-radius:50%;animation:breath 8s ease-in-out infinite alternate}
+.nebula::after{content:'';position:absolute;width:40vw;height:60vw;top:30%;left:60%;transform:translate(-50%,-50%);background:radial-gradient(ellipse,rgba(180,80,120,.16) 0%,transparent 60%);border-radius:50%;animation:breath 11s ease-in-out infinite alternate-reverse}
+@keyframes breath{from{transform:translate(-50%,-50%) scale(1)}to{transform:translate(-50%,-50%) scale(1.15)}}
+.nav-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px}
+.nav-card{background:rgba(52,58,94,.10);border:1px solid rgba(52,58,94,.22);border-radius:20px;padding:32px 28px;text-decoration:none;transition:all .4s;position:relative;overflow:hidden;display:flex;flex-direction:column;gap:12px;opacity:0;animation:riseIn .8s ease forwards;box-shadow:0 4px 24px rgba(0,0,0,.3),inset 0 1px 0 rgba(52,58,94,.08)}
+.nav-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.5),transparent);opacity:1;transition:opacity .4s}
+.nav-card:hover{background:rgba(52,58,94,.16);border-color:rgba(52,58,94,.35);transform:translateY(-6px);box-shadow:0 8px 32px rgba(0,0,0,.4),0 0 20px rgba(138,176,255,.08),inset 0 1px 0 rgba(52,58,94,.12)}
+.nav-card:hover::before{opacity:1}
+.nav-card:hover .nav-card-title{color:#fff}
+.nav-card:hover .nav-card-arrow{opacity:1;transform:translateX(4px)}
+.nav-card:nth-child(1){animation-delay:.05s}
+.nav-card:nth-child(2){animation-delay:.1s}
+.nav-card:nth-child(3){animation-delay:.15s}
+.nav-card:nth-child(4){animation-delay:.2s}
+.nav-card:nth-child(5){animation-delay:.25s}
+.nav-card:nth-child(6){animation-delay:.3s}
+.nav-card:nth-child(7){animation-delay:.35s}
+.nav-card:nth-child(8){animation-delay:.4s}
+.nav-card:nth-child(9){animation-delay:.45s}
+.nav-card:nth-child(10){animation-delay:.5s}
+.nav-card:nth-child(n+11){animation-delay:.55s}
+.nav-card-emoji{font-size:32px;margin-bottom:4px}
+.nav-card-top{display:flex;align-items:center;justify-content:space-between}
+.nav-card-title{font-family:'Cormorant Garamond',serif;font-weight:400;font-size:22px;letter-spacing:.05em;color:#fff;transition:color .4s}
+.nav-card-arrow{font-size:14px;color:rgba(52,58,94,.85);opacity:.5;transition:all .4s;font-weight:200}
+.nav-card-desc{font-size:12px;font-weight:300;line-height:1.7;color:rgba(52,58,94,.75)}
+.nav-card-more{align-self:flex-start;margin-top:2px;padding:5px 13px;border-radius:100px;background:rgba(122,95,190,.10);border:1px solid rgba(122,95,190,.28);font-size:11px;font-weight:400;letter-spacing:0.16em;text-transform:uppercase;color:#3f4a9e;transition:all .4s}
+.nav-card:hover .nav-card-more{background:rgba(122,95,190,.18);border-color:rgba(122,95,190,.5)}
+/* Divider */
+.divider{display:flex;align-items:center;gap:16px;justify-content:center;margin:48px 0}
+.div-dot{width:3px;height:3px;border-radius:50%;background:rgba(52,58,94,.3)}
+.div-dot.big{width:5px;height:5px;background:rgba(52,58,94,.6);box-shadow:0 0 8px rgba(52,58,94,.3)}
+.div-line{width:60px;height:1px;background:linear-gradient(to right,transparent,rgba(52,58,94,.2),transparent)}
+/* Footer */
+.sig{text-align:center;padding:40px 0 60px;position:relative;z-index:10;display:flex;align-items:center;gap:16px;justify-content:center}
+.sig-line{width:40px;height:1px;background:rgba(52,58,94,.15)}
+.sig-text{font-size:11px;font-weight:400;letter-spacing:0.16em;color:#242844;text-transform:uppercase;white-space:nowrap}
+@keyframes riseIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.shoot{position:fixed;width:2px;height:2px;background:white;border-radius:50%;z-index:5;pointer-events:none}
+.shoot::after{content:'';position:absolute;top:50%;right:2px;transform:translateY(-50%);width:120px;height:1px;background:linear-gradient(to left,white,transparent)}
+.nav-card.read::after{content:'✓';position:absolute;top:12px;right:12px;width:22px;height:22px;border-radius:50%;background:rgba(212,175,110,.9);color:#080b1a;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;z-index:6;box-shadow:0 0 10px rgba(212,175,110,.5)}
+/* sl-light-v1 — світла тема */
+html{color:rgba(52,58,94,.9)!important}
+.nav-card-title,.nav-card:hover .nav-card-title{color:#242844!important}
+.nav-card-arrow{color:rgba(52,58,94,.85)!important}
+.nebula::before{background:radial-gradient(ellipse,rgba(150,140,220,.16) 0%,rgba(120,150,230,.09) 35%,transparent 70%)!important}
+.nebula::after{background:radial-gradient(ellipse,rgba(220,150,180,.10) 0%,transparent 60%)!important}
+.shoot{background:#7a5fbe!important}.shoot::after{background:linear-gradient(to left,#7a5fbe,transparent)!important}
+.content{position:relative;z-index:10;max-width:960px;margin:0 auto;padding:60px 32px 100px}
+.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:72px;opacity:0;animation:riseIn 1s .2s ease forwards}
+.back{font-size:11px;font-weight:400;letter-spacing:0.16em;color:rgba(52,58,94,.75);text-transform:uppercase;text-decoration:none;transition:color .4s;padding-bottom:4px;border-bottom:1px solid transparent}
+.back:hover{color:rgba(52,58,94,.9);border-bottom-color:rgba(52,58,94,.3)}
+.page-logo{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:24px;letter-spacing:.15em;color:transparent;background:linear-gradient(135deg,#8ab0ff,#c8d8ff,#fff,#d4af6e);-webkit-background-clip:text;background-clip:text}
+.page-title{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(42px,8vw,72px);letter-spacing:.1em;color:transparent;background:linear-gradient(135deg,#8ab0ff 0%,#c8d8ff 30%,#fff 50%,#d4af6e 70%,#c8d8ff 100%);-webkit-background-clip:text;background-clip:text;text-align:center;margin-bottom:16px;opacity:0;animation:riseIn 1.2s .4s ease forwards}
+.page-subtitle{text-align:center;font-size:12px;font-weight:400;letter-spacing:0.16em;color:rgba(52,58,94,.75);text-transform:uppercase;margin-bottom:64px;opacity:0;animation:riseIn 1s .7s ease forwards}
+.intro{opacity:0;animation:riseIn 1s .9s ease forwards;margin-bottom:64px;text-align:center;max-width:680px;margin-left:auto;margin-right:auto}
+.intro p{font-size:14px;font-weight:200;line-height:1.9;color:rgba(52,58,94,.82);margin-bottom:14px}
+.page-title,.hero-text,.question-main,.page-logo{background:linear-gradient(135deg,#5261c2,#7a5fbe,#313868,#a9772e,#5f63bd)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
+.section{margin-bottom:8px}
+.section-title{font-family:'Cormorant Garamond',serif;font-weight:400;font-style:italic;font-size:clamp(24px,4vw,32px);letter-spacing:.06em;color:#242844;margin-bottom:6px;position:relative;padding-left:20px;line-height:1.25}
+.section-title::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:6px;height:6px;border-radius:50%;background:#5261c2;box-shadow:0 0 12px rgba(82,97,194,.4)}
+.category-label{font-size:11px;font-weight:400;letter-spacing:.16em;color:rgba(52,58,94,.78);text-transform:uppercase;margin:0 0 20px 20px;line-height:1.7}
+.section .nav-grid{margin-top:0}
+.jump{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 auto 48px;max-width:820px}
+.jump a{font-size:12px;font-weight:400;letter-spacing:.04em;color:#3f4a9e;text-decoration:none;padding:6px 14px;border-radius:100px;background:rgba(122,95,190,.10);border:1px solid rgba(122,95,190,.28);transition:all .3s}
+.jump a:hover{background:rgba(122,95,190,.18);border-color:rgba(122,95,190,.5)}
+@media(max-width:560px){.content{padding:40px 20px 80px}.header{margin-bottom:48px}.category-label{margin-left:0}.section-title{padding-left:16px}.jump{margin-bottom:36px}}
+</style>
+<style>
+.goal{background:linear-gradient(135deg,rgba(82,97,194,.13),rgba(122,95,190,.13));border:1px solid rgba(82,97,194,.3);border-radius:22px;padding:28px 24px;text-align:center;margin:14px 0 14px}
+.goal-text{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:clamp(22px,4.6vw,30px);line-height:1.35;color:#242844}
+.levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.lvl,.why,.if,.qr{background:rgba(52,58,94,.05);border:1px solid rgba(52,58,94,.13);border-radius:16px;padding:14px 16px}
+.lvl-name,.why-name,.if-name,.qr-name{font-size:11px;font-weight:400;letter-spacing:.14em;text-transform:uppercase;color:#3f4a9e;margin-bottom:6px}
+.lvl-text,.why-text,.if-text,.qr-text{font-size:14px;font-weight:300;line-height:1.65;color:#242844}
+.whys{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.hint{font-size:12px;color:rgba(52,58,94,.75);margin:0 0 14px 20px}
+.mandala{display:grid;grid-template-columns:1fr;gap:18px}
+.blk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;scroll-margin-top:16px}
+.c{min-height:78px;display:flex;align-items:center;justify-content:center;text-align:center;padding:6px 4px;border-radius:10px;font-size:11.5px;font-weight:400;line-height:1.35;color:#242844;background:#fff;border:1px solid var(--pc);overflow-wrap:anywhere;hyphens:auto;-webkit-hyphens:auto}
+.c.mid{background:var(--pc);color:#fff;font-weight:400;font-size:13px}
+.core .c{border-width:2px;font-size:12.5px}
+.core .c a{color:#242844;text-decoration:none;display:block;width:100%}
+.core .c.mid{font-size:12.5px}
+.printbtn{display:block;margin:18px auto 0;font:400 12px 'Montserrat',sans-serif;letter-spacing:.08em;color:#3f4a9e;background:rgba(122,95,190,.10);border:1px solid rgba(122,95,190,.3);border-radius:100px;padding:10px 20px;cursor:pointer}
+.today{display:flex;align-items:baseline;justify-content:center;gap:12px;margin:10px 0 14px}
+.today-lbl{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:rgba(52,58,94,.75)}
+.today-num{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:38px;color:#3f4a9e}
+.routine{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px}
+.rt{display:flex;align-items:center;gap:12px;text-align:left;width:100%;font:300 14px 'Montserrat',sans-serif;line-height:1.5;color:#242844;background:#fff;border:1px solid rgba(52,58,94,.16);border-radius:14px;padding:13px 14px;cursor:pointer}
+.rt-box{flex-shrink:0;width:22px;height:22px;border-radius:7px;border:1.5px solid rgba(82,97,194,.6);display:flex;align-items:center;justify-content:center;font-size:14px;color:#fff}
+.rt.done{background:rgba(79,138,74,.12);border-color:rgba(79,138,74,.45)}
+.rt.done .rt-box{background:#4f8a4a;border-color:#4f8a4a}
+.rt.done .rt-box::after{content:'✓'}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:14px}
+.day{text-align:center;border-radius:12px;border:1px solid rgba(52,58,94,.14);padding:8px 0;background:rgba(52,58,94,.04)}
+.day.good{background:rgba(212,175,110,.28);border-color:rgba(169,119,46,.5)}
+.day.now{border:2px solid #5261c2}
+.wd{font-size:11px;color:rgba(52,58,94,.75)}
+.wn{font-size:17px;color:#242844;min-height:22px}
+.ifs,.qrs{display:grid;gap:10px;margin-top:14px}
+.qrs{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.diary{display:block;text-align:center;margin-top:16px;font-size:13px;color:#3f4a9e}
+.section{margin-bottom:54px}
+.section-title{margin-bottom:14px;padding-left:20px}
+.sl-vocab .num-list{display:grid;gap:10px;margin-top:20px}
+.sl-vocab .num-row{display:flex;gap:14px;align-items:flex-start;background:rgba(52,58,94,.05);border:1px solid rgba(52,58,94,.13);border-radius:14px;padding:16px 18px}
+.sl-vocab .num-badge{flex-shrink:0;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:13px;color:#7a5410;background:rgba(212,175,110,.16);border:1px solid rgba(212,175,110,.45)}
+.sl-vocab .num-text{font-size:14.5px;font-weight:300;line-height:1.75;color:rgba(36,40,68,.9)}
+@media(max-width:600px){.content{padding-left:16px;padding-right:16px}.whys{grid-template-columns:1fr 1fr}}
+@media(min-width:860px){
+.mandala{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.c{min-height:66px;font-size:10.5px}.c.mid,.core .c,.core .c.mid{font-size:11.5px}
+.core{grid-area:2/2}.p1{grid-area:1/1}.p2{grid-area:1/2}.p3{grid-area:1/3}.p4{grid-area:2/1}.p5{grid-area:2/3}.p6{grid-area:3/1}.p7{grid-area:3/2}.p8{grid-area:3/3}
+}
+@media print{
+@page{size:A4 landscape;margin:8mm}
+html,body{background:#fff!important;filter:none!important}
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+canvas,.nebula,.shoot,.header,.page-subtitle,.intro,.divider,.sig,.no-print,.sl-nd-btn,.sl-nd-drawer,.sl-nd-overlay,.sl-lang-btn,.sl-theme-btn,.sl-vocab,.hint,.printbtn{display:none!important}
+.content{max-width:none;padding:0}
+.page-title{font-size:18pt!important;margin:0 0 3mm;animation:none;opacity:1}
+.section{margin:0}.section-title{display:none}
+.mandala{grid-template-columns:repeat(3,minmax(0,1fr));gap:2.5mm}
+.blk{gap:1mm;break-inside:avoid}
+.c,.core .c,.c.mid,.core .c.mid{min-height:0;height:18.5mm;font-size:7.5pt;padding:1mm}
+.core{grid-area:2/2}.p1{grid-area:1/1}.p2{grid-area:1/2}.p3{grid-area:1/3}.p4{grid-area:2/1}.p5{grid-area:2/3}.p6{grid-area:3/1}.p7{grid-area:3/2}.p8{grid-area:3/3}
+}
+</style>
+<style>.sl-vocab{display:none}html[data-sl-lang="de"] .sl-vocab{display:block}</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+<div class="nebula"></div>
+
+<div class="content">
+  <div class="header">
+    <a class="back" href="index.html">Home</a>
+    <span class="page-logo">Starlight</span>
+  </div>
+
+  <h1 class="page-title">Харада 2027</h1>
+  <p class="page-subtitle">Одна велика ціль · вісім напрямків · 64 маленькі дії</p>
+
+  <div class="intro">
+    <p>Метод придумав японський тренер Такаші Харада. Таку саму таблицю школярем заповнив бейсболіст Шохей Отані — тепер це одна з найбільших зірок свого спорту.</p>
+    <p>Секрет простий: велика мрія розбита на маленькі дії, які можна зробити вже сьогодні.</p>
+  </div>
+
+  <div class="section no-print">
+    <h2 class="section-title">🎯 Головна ціль</h2>
+    <div class="goal"><div class="goal-text">До кінця 2027: B2 з німецької та англійської, складений НМТ — і я спокійна й упевнена в собі.</div></div>
+    <div class="levels">
+      <div class="lvl"><div class="lvl-name">🌟 Мрія</div><div class="lvl-text">Сертифікати B2 з обох мов, НМТ, яким пишаюся, коледж на «1».</div></div>
+      <div class="lvl"><div class="lvl-name">✅ Ціль</div><div class="lvl-text">B2 з обох мов, НМТ складено, коледж — добре.</div></div>
+      <div class="lvl"><div class="lvl-name">🌱 Мінімум</div><div class="lvl-text">Щодня хоч 5 хвилин кожної мови. Не кидати.</div></div>
+    </div>
+    <div class="whys">
+      <div class="why"><div class="why-name">Я отримаю</div><div class="why-text">сертифікати, оцінки й вибір, де вчитися та працювати</div></div>
+      <div class="why"><div class="why-name">Я відчую</div><div class="why-text">«я можу», спокій і гордість за себе</div></div>
+      <div class="why"><div class="why-name">Інші отримають</div><div class="why-text">допомогу: поясню, перекладу, підкажу</div></div>
+      <div class="why"><div class="why-name">Інші відчують</div><div class="why-text">що поруч зі мною легко і теж хочеться спробувати</div></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2 class="section-title">🧭 Таблиця 64</h2>
+    <p class="hint">Торкнись напрямку в центрі — побачиш його 8 дій.</p>
+    <div class="mandala">
+      <div class="blk core">
+        <div class="c" style="--pc:#5261c2"><a href="#p1">🇩🇪 Німецька B2</a></div>
+        <div class="c" style="--pc:#7a5fbe"><a href="#p2">🇬🇧 Англійська B2</a></div>
+        <div class="c" style="--pc:#2f8f83"><a href="#p3">📝 НМТ</a></div>
+        <div class="c" style="--pc:#a9772e"><a href="#p4">🎓 Коледж</a></div>
+        <div class="c mid" style="--pc:#313868">⭐ Я 2027: B2, НМТ і віра в себе</div>
+        <div class="c" style="--pc:#c0567a"><a href="#p5">💪 Впевненість</a></div>
+        <div class="c" style="--pc:#4f8a4a"><a href="#p6">🌿 Фокус і спокій</a></div>
+        <div class="c" style="--pc:#c96f2f"><a href="#p7">😴 Енергія</a></div>
+        <div class="c" style="--pc:#8a5a9e"><a href="#p8">✨ Удача</a></div>
+      </div>
+      <div class="blk p1" id="p1" style="--pc:#5261c2">
+        <div class="c">10 слів з уроків Starlight</div>
+        <div class="c">15 хв подкасту чи відео</div>
+        <div class="c">5 хв говорити вголос</div>
+        <div class="c">лист або пост щотижня</div>
+        <div class="c mid">🇩🇪 Німецька B2</div>
+        <div class="c">тема з граматики щотижня</div>
+        <div class="c">10 сторінок книжки на тиждень</div>
+        <div class="c">пробний тест B2 щомісяця</div>
+        <div class="c">помилки — в окремий список</div>
+      </div>
+      <div class="blk p2" id="p2" style="--pc:#7a5fbe">
+        <div class="c">10 слів у картки щодня</div>
+        <div class="c">відео з англійськими субтитрами</div>
+        <div class="c">вправа Use of English</div>
+        <div class="c">стаття кожні два дні</div>
+        <div class="c mid">🇬🇧 Англійська B2</div>
+        <div class="c">есе або лист щотижня</div>
+        <div class="c">записати 3 хв і переслухати</div>
+        <div class="c">пробний B2 щомісяця</div>
+        <div class="c">вчити фрази цілими</div>
+      </div>
+      <div class="blk p3" id="p3" style="--pc:#2f8f83">
+        <div class="c">план по тижнях до травня</div>
+        <div class="c">українська: правило й 10 тестів</div>
+        <div class="c">5 задач з математики</div>
+        <div class="c">тема з історії щотижня</div>
+        <div class="c mid">📝 НМТ</div>
+        <div class="c">наголоси й пароніми 5 хв</div>
+        <div class="c">пробний НМТ на час щомісяця</div>
+        <div class="c">кожну помилку розібрати: чому?</div>
+        <div class="c">з квітня — більше повторення</div>
+      </div>
+      <div class="blk p4" id="p4" style="--pc:#a9772e">
+        <div class="c">конспект того ж дня</div>
+        <div class="c">домашнє в день, коли задали</div>
+        <div class="c">за тиждень до Klausur — пробна</div>
+        <div class="c">незрозуміле питати одразу</div>
+        <div class="c mid">🎓 Коледж</div>
+        <div class="c">пояснити тему вголос, як подрузі</div>
+        <div class="c">словник термінів з предметів</div>
+        <div class="c">двічі на уроці щось сказати</div>
+        <div class="c">у неділю — план тижня</div>
+      </div>
+      <div class="blk p5" id="p5" style="--pc:#c0567a">
+        <div class="c">щовечора 3 речі, що вдалися</div>
+        <div class="c">одна маленька сміливість на день</div>
+        <div class="c">замість «не вмію» — «ще вчуся»</div>
+        <div class="c">рівна спина, погляд в очі</div>
+        <div class="c mid">💪 Впевненість</div>
+        <div class="c">казати «ні», коли не хочу</div>
+        <div class="c">порівнювати себе лише з учорашньою</div>
+        <div class="c">на комплімент — просто «дякую»</div>
+        <div class="c">щотижня щось уперше</div>
+      </div>
+      <div class="blk p6" id="p6" style="--pc:#4f8a4a">
+        <div class="c">25 хв без телефона</div>
+        <div class="c">2 хвилини — і просто почати</div>
+        <div class="c">4 повільні вдихи перед складним</div>
+        <div class="c">звечора — 3 справи на завтра</div>
+        <div class="c mid">🌿 Фокус і спокій</div>
+        <div class="c">щоденник у Daylight</div>
+        <div class="c">пропустила — продовжую завтра</div>
+        <div class="c">година тиші без екранів на тиждень</div>
+        <div class="c">тривоги — записати на папір</div>
+      </div>
+      <div class="blk p7" id="p7" style="--pc:#c96f2f">
+        <div class="c">лягати до 23:00</div>
+        <div class="c">телефон не в ліжку</div>
+        <div class="c">сніданок щодня</div>
+        <div class="c">склянка води зранку</div>
+        <div class="c mid">😴 Енергія</div>
+        <div class="c">30 хв руху: танці, спорт, пішки</div>
+        <div class="c">щогодини встати й розім’ятися</div>
+        <div class="c">денне світло зранку</div>
+        <div class="c">один день відпочинку на тиждень</div>
+      </div>
+      <div class="blk p8" id="p8" style="--pc:#8a5a9e">
+        <div class="c">вітатися першою, з усмішкою</div>
+        <div class="c">прибирати свій стіл</div>
+        <div class="c">казати «дякую» вголос</div>
+        <div class="c">щодня комусь допомогти</div>
+        <div class="c mid">✨ Удача</div>
+        <div class="c">берегти свої речі й зошити</div>
+        <div class="c">читати 10 хвилин</div>
+        <div class="c">не пліткувати</div>
+        <div class="c">приходити вчасно</div>
+      </div>
+    </div>
+    <button type="button" class="printbtn" id="printBtn">🖨 Роздрукувати таблицю</button>
+  </div>
+
+  <div class="section no-print">
+    <h2 class="section-title">✅ Щоденні галочки</h2>
+    <div class="today"><div class="today-lbl">Сьогодні</div><div class="today-num" id="todayN">0/10</div></div>
+    <p class="hint">Торкнись того, що зроблено. 7 з 10 — вже чудовий день.</p>
+    <div class="routine">
+      <button type="button" class="rt" data-r="de"><span class="rt-box" aria-hidden="true"></span>10 німецьких слів</button>
+      <button type="button" class="rt" data-r="de2"><span class="rt-box" aria-hidden="true"></span>15 хв німецької на слух і вголос</button>
+      <button type="button" class="rt" data-r="en"><span class="rt-box" aria-hidden="true"></span>10 англійських слів і вправа</button>
+      <button type="button" class="rt" data-r="nmt"><span class="rt-box" aria-hidden="true"></span>20 хв НМТ</button>
+      <button type="button" class="rt" data-r="school"><span class="rt-box" aria-hidden="true"></span>домашнє в той самий день</button>
+      <button type="button" class="rt" data-r="move"><span class="rt-box" aria-hidden="true"></span>30 хв руху</button>
+      <button type="button" class="rt" data-r="wins"><span class="rt-box" aria-hidden="true"></span>3 речі, що вдалися</button>
+      <button type="button" class="rt" data-r="brave"><span class="rt-box" aria-hidden="true"></span>маленька сміливість</button>
+      <button type="button" class="rt" data-r="kind"><span class="rt-box" aria-hidden="true"></span>комусь допомогла чи подякувала</button>
+      <button type="button" class="rt" data-r="sleep"><span class="rt-box" aria-hidden="true"></span>телефон не в ліжку</button>
+    </div>
+    <div class="week">
+      <div class="day"><div class="wd">Пн</div><div class="wn"></div></div>
+      <div class="day"><div class="wd">Вт</div><div class="wn"></div></div>
+      <div class="day"><div class="wd">Ср</div><div class="wn"></div></div>
+      <div class="day"><div class="wd">Чт</div><div class="wn"></div></div>
+      <div class="day"><div class="wd">Пт</div><div class="wn"></div></div>
+      <div class="day"><div class="wd">Сб</div><div class="wn"></div></div>
+      <div class="day"><div class="wd">Нд</div><div class="wn"></div></div>
+    </div>
+  </div>
+
+  <div class="section no-print">
+    <h2 class="section-title">🧱 Якщо щось піде не так</h2>
+    <div class="ifs">
+      <div class="if"><div class="if-name">Немає сил</div><div class="if-text">→ 5 хвилин німецької й 5 англійської — і все, день зараховано.</div></div>
+      <div class="if"><div class="if-name">Пропустила день</div><div class="if-text">→ продовжую завтра, без «все пропало».</div></div>
+      <div class="if"><div class="if-name">Залипаю в телефоні</div><div class="if-text">→ таймер на 25 хвилин, телефон — в іншу кімнату.</div></div>
+      <div class="if"><div class="if-name">Страшно говорити чужою мовою</div><div class="if-text">→ одне речення, підготовлене заздалегідь.</div></div>
+      <div class="if"><div class="if-name">Усе горить</div><div class="if-text">→ лишаю 3 головні справи, решту переношу.</div></div>
+    </div>
+  </div>
+
+  <div class="section no-print">
+    <h2 class="section-title">🗓 Шлях по 2027</h2>
+    <div class="qrs">
+      <div class="qr"><div class="qr-name">Січень – березень</div><div class="qr-text">Галочки щодня. Пробний B2 з обох мов, щоб знати, де я зараз. Половина тем НМТ.</div></div>
+      <div class="qr"><div class="qr-name">Квітень – червень</div><div class="qr-text">Пробні НМТ щотижня, потім сам НМТ. Мови — потроху, без паузи.</div></div>
+      <div class="qr"><div class="qr-name">Липень – вересень</div><div class="qr-text">Мовне літо: розмови, фільми, листи. Граматика B2.</div></div>
+      <div class="qr"><div class="qr-name">Жовтень – грудень</div><div class="qr-text">B2: іспит або пробний на 70 % і більше. Підсумок року й маленьке свято.</div></div>
+    </div>
+  </div>
+
+  <div class="section no-print">
+    <h2 class="section-title">🔁 Щонеділі, 10 хвилин</h2>
+    <div class="qrs">
+      <div class="qr"><div class="qr-name">Перше</div><div class="qr-text">Що вийшло цього тижня?</div></div>
+      <div class="qr"><div class="qr-name">Друге</div><div class="qr-text">Що заважало?</div></div>
+      <div class="qr"><div class="qr-name">Третє</div><div class="qr-text">Одна річ, яку наступного тижня зроблю краще.</div></div>
+    </div>
+    <a class="diary" href="daylight.html">Відкрити щоденник Daylight →</a>
+  </div>
+
+  <div class="sl-vocab" lang="de">
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Top-Wörter dieser Lektion</h2>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">1</div><div class="num-text"><strong>das Ziel, -e</strong> — <span lang="uk">ціль</span><br>Mit einem klaren Ziel fällt der Anfang leichter.</div></div>
+      <div class="num-row"><div class="num-badge">2</div><div class="num-text"><strong>der Schritt, -e</strong> — <span lang="uk">крок</span><br>Jeden Tag mache ich einen kleinen Schritt.</div></div>
+      <div class="num-row"><div class="num-badge">3</div><div class="num-text"><strong>die Richtung, -en</strong> — <span lang="uk">напрямок</span><br>Wir gehen in die richtige Richtung.</div></div>
+      <div class="num-row"><div class="num-badge">4</div><div class="num-text"><strong>das Selbstvertrauen</strong> — <span lang="uk">впевненість у собі</span><br>Jeder Erfolg stärkt mein Selbstvertrauen.</div></div>
+      <div class="num-row"><div class="num-badge">5</div><div class="num-text"><strong>die Prüfung, -en</strong> — <span lang="uk">іспит</span><br>Für die Prüfung lerne ich jeden Tag ein bisschen.</div></div>
+      <div class="num-row"><div class="num-badge">6</div><div class="num-text"><strong>der Probetest, -s</strong> — <span lang="uk">пробний тест</span><br>Der Probetest zeigt mir, was ich noch üben muss.</div></div>
+      <div class="num-row"><div class="num-badge">7</div><div class="num-text"><strong>gelingen</strong> — <span lang="uk">вдаватися</span><br>Heute ist mir alles gut gelungen.</div></div>
+      <div class="num-row"><div class="num-badge">8</div><div class="num-text"><strong>aufgeben</strong> — <span lang="uk">здаватися, кидати</span><br>Auch an schweren Tagen will ich nicht aufgeben.</div></div>
+      <div class="num-row"><div class="num-badge">9</div><div class="num-text"><strong>mutig</strong> — <span lang="uk">сміливий</span><br>Heute war ich mutig und habe eine Frage gestellt.</div></div>
+      <div class="num-row"><div class="num-badge">10</div><div class="num-text"><strong>verschieben</strong> — <span lang="uk">переносити</span><br>Den Rest verschiebe ich auf morgen.</div></div>
+    </div>
+  </div>
+  </div>
+</div>
+
+<div class="sig"><div class="sig-line"></div><span class="sig-text">Est. 2026</span><div class="sig-line"></div></div>
+
+<script>
+const canvas=document.getElementById('stars'),ctx=canvas.getContext('2d');
+let W,H,stars=[],mx=0,my=0;
+function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight}
+resize();window.addEventListener('resize',()=>{resize();build()});
+function rand(a,b){return a+Math.random()*(b-a)}
+function build(){stars=[];const N=Math.floor(W*H/1800);for(let i=0;i<N;i++)stars.push({x:rand(0,W),y:rand(0,H),r:rand(.2,1.6),ts:rand(.004,.018),to:rand(0,Math.PI*2),b:rand(.3,1),col:Math.random()<.15?'#b9b7d6':Math.random()<.1?'#d7c9a4':'#b4bdd8',px:rand(.01,.06)})}
+build();
+document.addEventListener('mousemove',e=>{mx=(e.clientX/W-.5)*2;my=(e.clientY/H-.5)*2});
+let t=0;
+function draw(){ctx.clearRect(0,0,W,H);t+=.016;stars.forEach(s=>{const tw=.5+.5*Math.sin(t*s.ts*60+s.to),a=s.b*(.3+.7*tw),px=s.x+mx*s.px*W*.02,py=s.y+my*s.px*H*.02;ctx.beginPath();ctx.arc(px,py,s.r,0,Math.PI*2);ctx.fillStyle=s.col;ctx.globalAlpha=a;ctx.fill();ctx.globalAlpha=1});requestAnimationFrame(draw)}draw();
+function shootStar(){const el=document.createElement('div');el.className='shoot';const sx=rand(W*.1,W*.9),sy=rand(H*.05,H*.4),ang=rand(15,45),dist=rand(200,400),dur=rand(600,1000);el.style.cssText='left:'+sx+'px;top:'+sy+'px;';document.body.appendChild(el);const rad=ang*Math.PI/180;el.animate([{transform:'translate(0,0)',opacity:1},{transform:'translate('+dist*Math.cos(rad)+'px,'+dist*Math.sin(rad)+'px)',opacity:0}],{duration:dur,easing:'ease-in',fill:'forwards'}).onfinish=()=>el.remove()}
+function sched(){shootStar();setTimeout(sched,rand(4000,12000))}setTimeout(sched,3000);
+
+/* Animate cards on scroll */
+const observer=new IntersectionObserver((entries)=>{entries.forEach(e=>{if(e.isIntersecting){e.target.style.animationPlayState='running'}})},{threshold:.1});
+document.querySelectorAll('.nav-card').forEach(el=>{el.style.animationPlayState='paused';observer.observe(el)});
+</script>
+<script>/*sl-readv2*/(function(){try{if(!localStorage.getItem("sl-migrated-v2")){var rm=[];for(var i=0;i<localStorage.length;i++){var sk=localStorage.key(i);if(sk&&sk.indexOf("sl-read-")===0)rm.push(sk);}rm.forEach(function(sk){localStorage.removeItem(sk)});localStorage.setItem("sl-migrated-v2","1");}document.querySelectorAll("a.nav-card").forEach(function(c){var h=c.getAttribute("href");if(h&&localStorage.getItem("sl-read-"+h))c.classList.add("read");});}catch(e){}})();</script>
+<script>
+(function(){
+  var KEY='harada2027';
+  function pad(n){return (n<10?'0':'')+n}
+  function key(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+  var data;try{data=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){data={}}
+  var btns=[].slice.call(document.querySelectorAll('.rt'));
+  function render(){
+    var now=new Date(),today=key(now),done=data[today]||[];
+    btns.forEach(function(b){var on=done.indexOf(b.getAttribute('data-r'))>-1;b.classList.toggle('done',on);b.setAttribute('aria-pressed',on?'true':'false')});
+    document.getElementById('todayN').textContent=done.length+'/'+btns.length;
+    var mon=new Date(now.getFullYear(),now.getMonth(),now.getDate()-(now.getDay()+6)%7);
+    [].slice.call(document.querySelectorAll('.wn')).forEach(function(el,i){
+      var k=key(new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+i)),n=(data[k]||[]).length;
+      el.textContent=n?n:'·';el.parentNode.classList.toggle('now',k===today);el.parentNode.classList.toggle('good',n>=7);
+    });
+  }
+  btns.forEach(function(b){b.addEventListener('click',function(){
+    var today=key(new Date()),done=data[today]||[],id=b.getAttribute('data-r'),i=done.indexOf(id);
+    if(i>-1)done.splice(i,1);else done.push(id);
+    data[today]=done;try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}
+    render();
+  })});
+  document.getElementById('printBtn').addEventListener('click',function(){window.print()});
+  render();
+})();
+</script>
+<script src="nav-drawer.js" defer></script>
+<script src="lang.js" defer></script>
+</body>
+</html>
