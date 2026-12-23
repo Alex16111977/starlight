@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<script src="theme.js" data-native="light"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Starlight — Кант: Досвід і апріорне знання</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Montserrat:wght@100;200;300;400&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{width:100%;min-height:100%;background:#edecf3;font-family:'Montserrat',sans-serif;color:rgba(52,58,94,.85);scroll-behavior:smooth}
+body{min-height:100vh;position:relative;overflow-x:hidden}
+canvas{position:fixed;inset:0;z-index:0}
+.nebula{position:fixed;inset:0;z-index:1;pointer-events:none}
+.nebula::before{content:'';position:absolute;width:70vw;height:70vw;top:50%;left:50%;transform:translate(-50%,-50%);background:radial-gradient(ellipse,rgba(120,160,200,.20) 0%,rgba(80,120,180,.12) 35%,transparent 70%);border-radius:50%;animation:breath 8s ease-in-out infinite alternate}
+.nebula::after{content:'';position:absolute;width:40vw;height:60vw;top:30%;left:60%;transform:translate(-50%,-50%);background:radial-gradient(ellipse,rgba(212,175,110,.16) 0%,transparent 60%);border-radius:50%;animation:breath 11s ease-in-out infinite alternate-reverse}
+@keyframes breath{from{transform:translate(-50%,-50%) scale(1)}to{transform:translate(-50%,-50%) scale(1.15)}}
+
+.content{position:relative;z-index:10;max-width:860px;margin:0 auto;padding:60px 32px 100px}
+.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:72px;opacity:0;animation:riseIn 1s .2s ease forwards}
+.back{font-size:11px;font-weight:400;letter-spacing:0.16em;color:rgba(52,58,94,.75);text-transform:uppercase;text-decoration:none;transition:color .4s;padding-bottom:4px;border-bottom:1px solid transparent}
+.back:hover{color:rgba(52,58,94,.9);border-bottom-color:rgba(52,58,94,.3)}
+.page-logo{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:24px;letter-spacing:.15em;color:transparent;background:linear-gradient(135deg,#8ab0ff,#c8d8ff,#fff,#d4af6e);-webkit-background-clip:text;background-clip:text}
+
+.page-title{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(42px,8vw,72px);letter-spacing:.1em;color:transparent;background:linear-gradient(135deg,#8ab0ff 0%,#c8d8ff 30%,#fff 50%,#d4af6e 70%,#c8d8ff 100%);-webkit-background-clip:text;background-clip:text;text-align:center;margin-bottom:16px;opacity:0;animation:riseIn 1.2s .4s ease forwards}
+.page-subtitle{text-align:center;font-size:12px;font-weight:400;letter-spacing:0.16em;color:rgba(52,58,94,.75);text-transform:uppercase;margin-bottom:64px;opacity:0;animation:riseIn 1s .7s ease forwards}
+
+.divider{display:flex;align-items:center;gap:16px;justify-content:center;margin:48px 0}
+.div-dot{width:3px;height:3px;border-radius:50%;background:rgba(52,58,94,.3)}
+.div-dot.big{width:5px;height:5px;background:rgba(52,58,94,.6);box-shadow:0 0 8px rgba(52,58,94,.3)}
+.div-line{width:60px;height:1px;background:linear-gradient(to right,transparent,rgba(52,58,94,.2),transparent)}
+
+.section{opacity:0;animation:riseIn 1s ease forwards;margin-bottom:56px}
+.section-title{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(24px,4vw,32px);letter-spacing:.08em;color:rgba(36,40,68,1);margin-bottom:24px;position:relative;padding-left:20px}
+.section-title::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:6px;height:6px;border-radius:50%;background:#8ab0ff;box-shadow:0 0 12px #8ab0ff}
+.section p{font-size:15px;font-weight:300;line-height:1.85;color:rgba(36,40,68,.9);margin-bottom:16px}
+.section p a{color:#3f4a9e;text-decoration:none;border-bottom:1px solid rgba(138,176,255,.35)}
+.section p a:hover{color:#3f4a9e}
+
+.hero-quote{text-align:center;padding:40px 20px;margin-bottom:24px;position:relative}
+.hero-quote::before,.hero-quote::after{content:'';position:absolute;left:50%;transform:translateX(-50%);width:80px;height:1px;background:linear-gradient(to right,transparent,rgba(212,175,110,.4),transparent)}
+.hero-quote::before{top:0}.hero-quote::after{bottom:0}
+.hero-text{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(22px,3.6vw,32px);line-height:1.4;color:transparent;background:linear-gradient(135deg,#8ab0ff,#c8d8ff,#fff,#d4af6e);-webkit-background-clip:text;background-clip:text;margin-bottom:18px}
+
+.phrases{display:grid;grid-template-columns:1fr;gap:16px;margin-top:20px}
+.phrase{background:rgba(52,58,94,.06);border:1px solid rgba(52,58,94,.14);border-radius:16px;padding:28px;transition:all .4s;position:relative;overflow:hidden;display:flex;gap:22px;align-items:flex-start}
+.phrase::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent);opacity:0;transition:opacity .4s}
+.phrase:hover{background:rgba(52,58,94,.10);border-color:rgba(52,58,94,.25);transform:translateY(-4px)}
+.phrase:hover::before{opacity:1}
+.phrase-icon{font-size:28px;flex-shrink:0;width:36px;text-align:center}
+.phrase-body{flex:1;min-width:0}
+.phrase-said{font-family:'Cormorant Garamond',serif;font-weight:400;font-style:italic;font-size:17px;line-height:1.5;color:rgba(36,40,68,.92);margin-bottom:12px}
+.reply-label{font-size:12px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:#3c6352;margin-bottom:6px}
+.reply-text{font-size:14px;font-weight:300;line-height:1.75;color:rgba(36,40,68,.9)}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;margin-top:20px}
+.card{background:rgba(52,58,94,.06);border:1px solid rgba(52,58,94,.14);border-radius:16px;padding:28px 24px;transition:all .4s;position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent);opacity:0;transition:opacity .4s}
+.card:hover{background:rgba(52,58,94,.10);border-color:rgba(52,58,94,.25);transform:translateY(-4px)}
+.card:hover::before{opacity:1}
+.card-icon{font-size:28px;margin-bottom:14px;display:block}
+.card-title{font-family:'Cormorant Garamond',serif;font-weight:400;font-size:18px;letter-spacing:.05em;color:rgba(36,40,68,.95);margin-bottom:10px}
+.card-text{font-size:14px;font-weight:300;line-height:1.75;color:rgba(36,40,68,.9)}
+
+.highlight{background:linear-gradient(135deg,rgba(138,176,255,.10),rgba(212,175,110,.07));border:1px solid rgba(138,176,255,.20);border-radius:20px;padding:36px 32px;margin-top:20px;position:relative;overflow:hidden}
+.highlight::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent)}
+.highlight p{font-size:15px;font-weight:300;line-height:1.85;color:rgba(36,40,68,.92);margin:0}
+.highlight em{font-style:normal;color:#7a5410}
+
+.warn{background:linear-gradient(135deg,rgba(178,60,46,.10),rgba(200,120,40,.05));border:1px solid rgba(178,60,46,.26);border-radius:20px;padding:32px 30px;margin-top:20px;position:relative;overflow:hidden}
+.warn::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(178,60,46,.4),transparent)}
+.warn p{font-size:15px;font-weight:300;line-height:1.85;color:rgba(96,44,32,.92);margin:0 0 12px}
+.warn p:last-child{margin-bottom:0}
+.warn em{font-style:normal;color:#9c2f22}
+
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
+.col{border-radius:16px;padding:24px;border:1px solid rgba(52,58,94,.14)}
+.col.bad{background:rgba(180,80,120,.06);border-color:rgba(180,80,120,.18)}
+.col.good{background:rgba(138,176,255,.06);border-color:rgba(138,176,255,.18)}
+.col-label{font-size:11px;font-weight:400;letter-spacing:0.16em;text-transform:uppercase;margin-bottom:14px}
+.col.bad .col-label{color:#242844}
+.col.good .col-label{color:#505b71}
+.col-text{font-family:'Montserrat',sans-serif;font-weight:400;font-style:normal;font-size:15px;line-height:1.75;color:rgba(36,40,68,.9)}
+.col-note{font-size:12px;font-weight:200;line-height:1.8;color:rgba(52,58,94,.85);margin-top:10px}
+@media (max-width:600px){.compare{grid-template-columns:1fr}}
+
+.question-card{background:linear-gradient(135deg,rgba(138,176,255,.08),rgba(212,175,110,.05));border:1px solid rgba(52,58,94,.15);border-radius:20px;padding:44px 36px;margin-top:24px;text-align:center;position:relative;overflow:hidden}
+.question-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(212,175,110,.5),transparent)}
+.question-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.3),transparent)}
+.question-label{font-size:11px;font-weight:400;letter-spacing:0.16em;text-transform:uppercase;color:rgba(52,58,94,.85);margin-bottom:18px}
+.question-main{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(22px,3.4vw,30px);color:transparent;background:linear-gradient(135deg,#8ab0ff,#c8d8ff,#fff,#d4af6e);-webkit-background-clip:text;background-clip:text;line-height:1.3}
+
+.final-quote{text-align:center;padding:50px 20px;margin-top:20px;position:relative}
+.final-quote::before,.final-quote::after{content:'';position:absolute;left:50%;transform:translateX(-50%);width:120px;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent)}
+.final-quote::before{top:0}.final-quote::after{bottom:0}
+.final-text{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(18px,2.6vw,24px);line-height:1.6;color:rgba(52,58,94,.88);max-width:620px;margin:0 auto}
+.final-text strong{font-weight:400;color:#7a5410}
+
+@keyframes riseIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.shoot{position:fixed;width:2px;height:2px;background:white;border-radius:50%;z-index:5;pointer-events:none}
+.shoot::after{content:'';position:absolute;top:50%;right:2px;transform:translateY(-50%);width:120px;height:1px;background:linear-gradient(to left,white,transparent)}
+.nav-card.read::after{content:'✓';position:absolute;top:12px;right:12px;width:22px;height:22px;border-radius:50%;background:rgba(212,175,110,.9);color:#080b1a;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;z-index:6;box-shadow:0 0 10px rgba(212,175,110,.5)}
+.read-toggle{display:block;margin:48px auto 0;padding:14px 32px;background:rgba(52,58,94,.06);border:1px solid rgba(52,58,94,.25);border-radius:100px;color:rgba(52,58,94,.8);font-family:'Montserrat',sans-serif;font-size:12px;font-weight:400;letter-spacing:0.14em;text-transform:uppercase;cursor:pointer;transition:all .3s;position:relative;z-index:10}.read-toggle:hover{background:rgba(212,175,110,.1);border-color:rgba(212,175,110,.4);color:rgba(36,40,68,.95)}.read-toggle.active{background:rgba(212,175,110,.18);border-color:rgba(212,175,110,.6);color:#7a5410}
+
+/* sl-light-v1 — світла тема (dark→light) */
+html{color:rgba(52,58,94,.9)!important}
+.page-title,.hero-text,.question-main,.page-logo{background:linear-gradient(135deg,#5261c2,#7a5fbe,#313868,#a9772e,#5f63bd)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
+.section-title{color:#242844!important}
+.section-title::before,.div-dot.big{background:#5261c2!important;box-shadow:0 0 12px rgba(82,97,194,.4)!important}
+.section p a{color:#5a3f9e!important;border-bottom-color:rgba(122,95,190,.45)!important}
+.section p a:hover{color:#3f4a9e!important}
+.highlight em,.final-text strong{color:#7a5410!important}
+.warn em{font-style:normal;color:#9c2f22!important}
+.warn p{color:rgba(96,44,32,.92)!important}
+.card,.phrase{background:rgba(52,58,94,.05)!important;border-color:rgba(52,58,94,.14)!important}
+.card:hover,.phrase:hover{background:rgba(52,58,94,.09)!important;border-color:rgba(52,58,94,.25)!important}
+.card-title{color:#242844!important}.card-text{color:rgba(36,40,68,.9)!important}
+.phrase-icon{color:#7a5410!important}
+.phrase-said{color:#242844!important}
+.reply-text{color:rgba(36,40,68,.92)!important}
+.reply-label{color:#146239!important}
+.highlight{background:linear-gradient(135deg,rgba(82,97,194,.08),rgba(148,103,23,.07))!important;border-color:rgba(52,58,94,.16)!important}
+.highlight p{color:rgba(36,40,68,.9)!important}
+.warn{background:linear-gradient(135deg,rgba(178,60,46,.10),rgba(200,120,40,.05))!important;border-color:rgba(178,60,46,.26)!important}
+.question-card{background:linear-gradient(135deg,rgba(82,97,194,.08),rgba(148,103,23,.06))!important;border-color:rgba(52,58,94,.15)!important}
+.col-label{color:#242844!important}
+.col.bad .col-label{color:#9c2f22!important}
+.col.good .col-label{color:#146239!important}
+.col.good{background:rgba(31,122,77,.07)!important;border-color:rgba(31,122,77,.22)!important}
+.col.bad{background:rgba(178,60,46,.06)!important;border-color:rgba(178,60,46,.20)!important}
+.col-text{color:rgba(36,40,68,.9)!important}
+.col-note{color:rgba(52,58,94,.8)!important}
+.final-text{color:rgba(52,58,94,.9)!important}
+.nebula::before{background:radial-gradient(ellipse,rgba(150,140,220,.16) 0%,rgba(120,150,230,.09) 35%,transparent 70%)!important}
+.nebula::after{background:radial-gradient(ellipse,rgba(220,150,180,.10) 0%,transparent 60%)!important}
+.shoot{background:#7a5fbe!important}
+.shoot::after{background:linear-gradient(to left,#7a5fbe,transparent)!important}
+.read-toggle{color:#4a4f78!important;border-color:rgba(52,58,94,.25)!important}
+.read-toggle:hover{background:rgba(148,103,23,.10)!important;border-color:rgba(148,103,23,.4)!important;color:#2c2c2c!important}
+.read-toggle.active{background:rgba(148,103,23,.16)!important;border-color:rgba(148,103,23,.55)!important;color:#7a5410!important}
+.soft{background:linear-gradient(135deg,rgba(110,200,160,.08),rgba(138,176,255,.05));border:1px solid rgba(110,200,160,.22);border-radius:20px;padding:32px 30px;margin-top:20px;position:relative;overflow:hidden}
+.soft p{font-size:15px;font-weight:300;line-height:1.85;color:#146239;margin:0}
+.soft em{font-style:normal;color:#146239}
+.quote-block{padding:28px 28px;border-left:2px solid rgba(148,103,23,.45);margin:24px 0;background:rgba(212,175,110,.08);border-radius:0 16px 16px 0}
+.quote-block p{font-family:'Cormorant Garamond',serif;font-weight:400;font-style:italic;font-size:18px;line-height:1.6;color:rgba(36,40,68,.94);margin-bottom:10px}
+.qa{font-size:11px;font-weight:400;letter-spacing:0.14em;text-transform:uppercase;color:#7a5410}
+.key-tag{display:inline-block;font-size:9.5px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:#7a5410;background:rgba(212,175,110,.14);border:1px solid rgba(212,175,110,.4);border-radius:100px;padding:3px 10px;margin-left:10px;vertical-align:middle}
+.rule-num{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:15px;color:rgba(52,58,94,.5);margin-right:8px}
+.safin-note{font-size:12.5px;font-weight:300;font-style:italic;color:rgba(52,58,94,.68);margin-top:8px}
+.hero-author{font-size:11px;font-weight:400;letter-spacing:0.18em;text-transform:uppercase;color:rgba(52,58,94,.85);margin-top:18px}
+.reply{margin-top:14px;padding-top:14px;border-top:1px solid rgba(31,122,77,.32)}
+.reply-label{font-family:'Montserrat',sans-serif;font-size:12px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:#146239;margin-bottom:10px}
+.reply-text{font-family:'Montserrat',sans-serif;font-style:normal;font-size:15px;font-weight:400;line-height:1.75;color:rgba(36,40,68,.92)}
+.num-list{display:grid;gap:10px;margin-top:20px}
+.num-row{display:flex;gap:14px;align-items:flex-start;background:rgba(52,58,94,.05);border:1px solid rgba(52,58,94,.13);border-radius:14px;padding:16px 18px}
+.num-badge{flex-shrink:0;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:13px;color:#7a5410;background:rgba(212,175,110,.16);border:1px solid rgba(212,175,110,.45)}
+.num-text{font-size:14.5px;font-weight:300;line-height:1.75;color:rgba(36,40,68,.9)}
+.page-subtitle{text-wrap:balance}
+</style><style>.sl-vocab{display:none}html[data-sl-lang="de"] .sl-vocab{display:block}</style>
+<style>.sl-vocab{display:none}html[data-sl-lang="de"] .sl-vocab{display:block}</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+<div class="nebula"></div>
+
+<div class="content">
+  <div class="header">
+    <a class="back" href="index.html">Home</a>
+    <span class="page-logo">Starlight</span>
+  </div>
+
+  <h1 class="page-title">Досвід і апріорне знання</h1>
+  <p class="page-subtitle">Що дає досвід, а що ми приносимо самі, і навіщо потрібна критика розуму</p>
+
+  <!-- Hero -->
+  <div class="section" style="animation-delay:.9s">
+    <div class="hero-quote">
+      <div class="hero-text">Усе наше пізнання починається з досвіду, та не все воно походить із досвіду.</div>
+      <div class="hero-author">Іммануїл Кант · «Три критики»</div>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Чисте й дослідне пізнання -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Чисте й дослідне пізнання</h2>
+    <p>Усяке наше пізнання <strong>починається</strong> з досвіду: пізнавальна здатність вмикається, коли зовнішні предмети збуджують чуття, а розсудок переробляє «<strong>сирий матеріал вражень</strong>» на досвід.</p>
+    <p>Але з цього не випливає, що все пізнання <strong>походить</strong> із досвіду. Можливо, дослідне пізнання складається з двох частин:</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">1</div><div class="num-text">того, що ми отримуємо через враження;</div></div>
+      <div class="num-row"><div class="num-badge">2</div><div class="num-text">того, що наша пізнавальна здатність додає від себе з приводу чуттєвих вражень.</div></div>
+    </div>
+    <p>Помічати це доповнення ми навчаємося лише після довгих вправ.</p>
+    <div class="question-card">
+      <div class="question-label">Запитання</div>
+      <div class="question-main">Чи можливе пізнання, незалежне від досвіду та всіх чуттєвих вражень?</div>
+    </div>
+    <p>Таке пізнання називають <strong>апріорі</strong>, а дослідне — <strong>апостеріорі</strong>.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Що насправді апріорі -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Що насправді апріорі</h2>
+    <p>Іноді кажуть, ніби людина щось знає «апріорі», хоча насправді вона вивела це із загальних положень, які самі взяті з досвіду.</p>
+    <p><strong>Приклад.</strong> Хто підкопує фундамент власного дому, той «знає апріорі», що дім упаде, — але те, що тіла падають, відомо йому з досвіду.</p>
+    <p>Тому апріорними я називаю лише ті пізнання, які <strong>безумовно незалежні від усякого досвіду</strong>. Серед них <strong>чисті</strong> — ті, до яких не домішано нічого дослідного.</p>
+    <p>Наприклад, «кожна зміна має причину» — судження апріорне, але <strong>не чисте</strong>, бо поняття зміни взяте з досвіду.</p>
+    <div class="highlight"><p><strong>Простими словами:</strong> досвід дає «матеріал», але є й те, що ми приносимо самі, — форми, за допомогою яких ми цей матеріал упорядковуємо.</p></div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Дві ознаки апріорного -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Дві ознаки апріорного</h2>
+    <p>Деякі апріорні пізнання ми маємо, і навіть звичайний розсудок не позбавлений їх. Як відрізнити чисте пізнання від дослідного? Досвід показує, що щось є саме таким, але не показує, що інакше бути не може.</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">1</div><div class="num-text"><strong>Необхідність.</strong> Якщо судження мислиться як необхідне, воно апріорне.</div></div>
+      <div class="num-row"><div class="num-badge">2</div><div class="num-text"><strong>Строга всезагальність.</strong> У суджень досвіду всезагальність лише порівняльна («за спостереженнями, винятків не знайдено»): вона тримається на звичці узагальнювати. Якщо ж судження мислиться як строго всезагальне, таке, що не допускає винятків, воно не виведене з досвіду.</div></div>
+    </div>
+    <div class="highlight"><p>Необхідність і всезагальність — надійні ознаки апріорного пізнання, нерозривно пов'язані між собою.</p></div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Де такі судження є -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Де такі судження є</h2>
+    <p>Приклади — математичні положення. І звичайний розсудок знає судження «кожна зміна має причину» як <strong>необхідне</strong>. Його не виведеш, як <strong>Юм</strong>, із частої асоціації та звички: тоді необхідність була б лише суб'єктивною.</p>
+    <p>Більше того, сам досвід можливий тільки завдяки таким судженням. Якби правила, які керують досвідом, самі були дослідними, тобто випадковими, досвід не мав би достовірності.</p>
+    <p>Апріорними бувають і <strong>поняття</strong>. Відніми від поняття тіла все дослідне — колір, твердість, тяжість, непроникність, — і залишиться простір, який воно займає: його відкинути не можна. Так само не прибрати й думку про тіло як про сутність.</p>
+    <p>Необхідність, з якою виникають такі поняття, свідчить, що їхнє коріння — в нашій пізнавальній здатності.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Навіщо потрібна нова наука -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Навіщо потрібна нова наука</h2>
+    <p>Філософії потрібна наука, яка визначить <strong>можливість, принципи й обсяг</strong> усіх апріорних пізнань. Бо деякі пізнання виходять за межі всякого можливого досвіду: вони говорять про те, для чого в досвіді немає жодних предметів, і розширюють наші судження за його кордони.</p>
+    <div class="highlight"><p>Це найважливіші запитання розуму: <strong>Бог, свобода і безсмертя</strong>.</p></div>
+    <p>Наука, яка намагається їх розв'язати, — <strong>метафізика</strong>. Її метод спершу <strong>догматичний</strong>: вона береться за завдання, не перевіривши, чи здатен розум узагалі на такий задум.</p>
+    <p>Природно було б запитати, звідки беруться такі пізнання і який їхній обсяг, але такого дослідження не робили. Математика давно має точність і вселяє хибні надії щодо інших пізнань, а за межами досвіду нам не загрожує, що нас спростують.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Голуб і Платон -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Голуб і Платон</h2>
+    <p>Ось образ:</p>
+    <div class="quote-block"><p>Легкий голуб, відчуваючи опір повітря, міг би уявити, що в безповітряному просторі летітиме ще краще.</p></div>
+    <p>Так <strong>Платон</strong> залишив чуттєвий світ і «на крилах ідей» наважився летіти в порожній простір чистого розсудку, не помітивши, що не має там жодної опори. Розум зазвичай поспішає добудувати споруду, а вже потім перевіряє фундамент.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Коли розум лише роз'яснює -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Коли розум лише роз'яснює</h2>
+    <p>Значна частина роботи розуму — це <strong>аналіз</strong> готових понять. Він дає міцне знання, але не розширює понять, а тільки роз'яснює їх. Під його прикриттям розум непомітно приєднує до понять щось чуже, сам не знаючи як. Тому треба розрізняти два роди пізнань.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Аналітичне чи синтетичне -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Аналітичне чи синтетичне</h2>
+    <p>У судженні «А є В» присудок або вже міститься в понятті підмета (прихований у ньому), або лежить поза ним.</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">1</div><div class="num-text"><strong>Аналітичне</strong> судження (пояснювальне) — присудок міститься в понятті підмета й нічого не додає.</div></div>
+      <div class="num-row"><div class="num-badge">2</div><div class="num-text"><strong>Синтетичне</strong> судження (розширювальне) — присудок лежить поза поняттям і розширює його.</div></div>
+    </div>
+    <p><strong>Приклад.</strong> «Усі тіла протяжні» — аналітичне судження: протяжність мислиться вже в самому понятті тіла. «Усі тіла важкі» — синтетичне: тяжкість у понятті тіла не мислиться.</p>
+    <p>Судження досвіду завжди синтетичні. А аналітичному судженню досвід не потрібен — досить <strong>закону суперечності</strong>.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Головна загадка -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Головна загадка</h2>
+    <p>У судженні «все, що стається, має причину» поняття причини лежить поза поняттям того, що стається, і вносить чужу йому ознаку. На якій же підставі («невідоме X») розсудок поєднує їх, та ще й з необхідністю та всезагальністю, тобто апріорі? Досвід такою підставою бути не може.</p>
+    <div class="highlight"><p>Саме такі <strong>синтетичні судження апріорі</strong> — мета нашого теоретичного пізнання. Аналітичні важливі для ясності понять, але знання не розширюють.</p></div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Математика — синтетична -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Математика — синтетична</h2>
+    <p>Синтетичні апріорні судження містяться як принципи в усіх теоретичних науках. Почнімо з <strong>математики</strong>: всі її судження синтетичні (ця думка вислизала від філософів). Вони не дослідні, бо мають характер необхідності.</p>
+    <div class="question-card">
+      <div class="question-label">Приклад</div>
+      <div class="question-main">Звідки ми знаємо, що 7 + 5 = 12?</div>
+    </div>
+    <p>У понятті «сума семи і п'яти» мислиться тільки поєднання двох чисел, а не те, що вийде саме дванадцять. Щоб отримати 12, треба вийти за межі понять і звернутися до наочного уявлення: взяти п'ять пальців (або п'ять точок) і додавати до семи по одиниці. Тим паче з великими числами.</p>
+    <p>Те саме в геометрії: «пряма — найкоротший шлях між двома точками» — синтетичне судження. Поняття прямого говорить про <strong>якість</strong>, а «найкоротшого» — про <strong>величину</strong>, тож без наочності такий синтез неможливий.</p>
+    <p>Лише кілька аксіом (a = a, ціле більше за частину) аналітичні, та їх уживають як тотожності, а не як принципи.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Природознавство і метафізика -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Природознавство і метафізика</h2>
+    <p><strong>Природознавство</strong> у своїй чистій частині теж містить синтетичні апріорні судження:</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">«при всіх змінах речовинного світу кількість матерії лишається незмінною»;</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">«дія дорівнює протидії».</div></div>
+    </div>
+    <p>У понятті матерії немає ознаки незмінності — ми приєднуємо її самі.</p>
+    <p><strong>Метафізика</strong> — «досі невдала, але за природою розуму необхідна наука» — мусить складатися з синтетичних апріорних суджень. Її завдання — не роз'яснювати поняття, а розширювати пізнання за межі досвіду, наприклад: «світ мусить мати перший початок».</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Головне запитання -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Головне запитання</h2>
+    <p>Загальне завдання чистого розуму вміщується в одне запитання:</p>
+    <div class="quote-block"><p>Як можливі синтетичні судження апріорі?</p></div>
+    <p>Метафізика хиталася між суперечностями, бо ніколи не ставила цього запитання й навіть не розрізняла аналітичних і синтетичних суджень.</p>
+    <p>Лише Юм наблизився до задачі, але зупинився на одному судженні — про зв'язок причини й дії — та визнав його неможливим апріорі: мовляв, усе «метафізичне» походить із досвіду та звички. Якби він зрозумів задачу в усій її всезагальності, то побачив би, що тоді неможлива й чиста математика, і втримався б від такого висновку.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Три похідні запитання -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Три похідні запитання</h2>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">1</div><div class="num-text">Як можлива чиста математика?</div></div>
+      <div class="num-row"><div class="num-badge">2</div><div class="num-text">Як можливе чисте природознавство?</div></div>
+    </div>
+    <p>Ці науки існують, тож питання лише в тому, <strong>як</strong>. А от метафізика сумнівна, але й вона існує як факт людської природи (<strong>metaphysica naturalis</strong>): розум нестримно прагне запитань, на які досвід відповісти не може.</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">3</div><div class="num-text">Як можлива метафізика як наука?</div></div>
+    </div>
+    <p>Усі спроби відповісти на її запитання (наприклад: має світ початок чи він вічний?) вели до суперечностей. Отже, треба визначити, чи здатен розум судити про такі предмети, і або розширити його діяльність, або позначити її межі.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Чому без критики нікуди -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Чому без критики нікуди</h2>
+    <p><strong>Підсумок:</strong> критика розуму неминуче веде до науки. Догматизм без критики породжує хиткі думки, яким протиставляють такі самі хиткі, і приводить до <strong>скептицизму</strong>.</p>
+    <p>Критика розуму не така вже й неосяжна: вона має справу не з безмежним розмаїттям предметів, а лише з самим розумом. Колишні спроби догматичної метафізики — наче їх і не було, а аналіз понять — тільки підготовка.</p>
+    <p>Відмовитися від колишніх претензій нескладно. Важче «<strong>внутрішньо не відступити перед труднощами</strong>» й новою, протилежною спробою дати науці плідно розвиватися.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Критика чистого розуму -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Критика чистого розуму</h2>
+    <p><strong>Розум</strong> — це здатність давати принципи апріорного пізнання. Сукупність принципів, за якими можна здобути всі чисті пізнання, — це «<strong>органон</strong>» чистого розуму, а його застосування дає систему.</p>
+    <p>Та поки невідомо, чи можливе розширення пізнань, дослідження джерел і меж розуму — лише <strong>пропедевтика</strong>. Називатися вона має <strong>критикою</strong>, а не наукою. Щодо теорії її користь негативна: не розширювати, а очищати розум від помилок.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Що означає трансцендентальне -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Що означає трансцендентальне</h2>
+    <p><strong>Трансцендентальним</strong> я називаю пізнання, яке займається не предметами, а <strong>способом пізнання предметів</strong>, наскільки цей спосіб можливий апріорі. Система таких понять — <strong>трансцендентальна філософія</strong>.</p>
+    <p>Критика — це «<strong>трансцендентальна критика</strong>», а не вся філософія: для повноти потрібен був би докладний аналіз усього апріорного пізнання, а тут потрібен лише синтез. Вона оцінює не книжки й системи, а саму здатність чистого розуму — тільки так з'являється мірка для оцінки філософських творів.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Архітектурний план -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Архітектурний план</h2>
+    <p>Критика — це <strong>архітектурний план</strong>: система всіх принципів чистого розуму. Найвищі моральні положення в неї не входять, адже вони пов'язані із задоволенням і схильностями — поняттями з досвіду. Тому трансцендентальна філософія — це загальна наука про чистий <strong>теоретичний</strong> розум; практичне сюди не входить.</p>
+    <p><strong>Поділ</strong> такий:</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">1</div><div class="num-text">загальне вчення (елементарне);</div></div>
+      <div class="num-row"><div class="num-badge">2</div><div class="num-text">вчення про метод чистого розуму.</div></div>
+    </div>
+    <p>В елементарному вченні розрізняють два роди пізнання, які, можливо, мають спільний корінь:</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>чуттєвість</strong> — через неї предмети нам даються;</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>розсудок</strong> — ним вони мисляться.</div></div>
+    </div>
+    <p>Тому перша частина присвячена чуттєвості.</p>
+    <div class="final-quote">
+      <div class="final-text">Щоб дізнатися, на що здатен розум, треба спершу перевірити його самого.</div>
+    </div>
+  </div>
+
+  <div class="sl-vocab" lang="de">
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Top-Wörter dieser Lektion</h2>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">1</div><div class="num-text"><strong>die Erfahrung, -en</strong> — <span lang="uk">досвід</span><br>Aus Erfahrung weiß ich, dass Übung wirklich hilft.</div></div>
+      <div class="num-row"><div class="num-badge">2</div><div class="num-text"><strong>die Erkenntnis, -se</strong> — <span lang="uk">пізнання, знання</span><br>Diese Erkenntnis hat mein Denken völlig verändert.</div></div>
+      <div class="num-row"><div class="num-badge">3</div><div class="num-text"><strong>das Urteil, -e</strong> — <span lang="uk">судження</span><br>Mein Urteil über den Film war sehr streng.</div></div>
+      <div class="num-row"><div class="num-badge">4</div><div class="num-text"><strong>der Begriff, -e</strong> — <span lang="uk">поняття</span><br>Den Begriff Freiheit versteht jeder ein bisschen anders.</div></div>
+      <div class="num-row"><div class="num-badge">5</div><div class="num-text"><strong>die Ursache, -n</strong> — <span lang="uk">причина</span><br>Die Ursache für den Lärm liegt in der Küche.</div></div>
+      <div class="num-row"><div class="num-badge">6</div><div class="num-text"><strong>die Notwendigkeit, -en</strong> — <span lang="uk">необхідність</span><br>Ich sehe keine Notwendigkeit, heute schon zu packen.</div></div>
+      <div class="num-row"><div class="num-badge">7</div><div class="num-text"><strong>die Allgemeinheit, -en</strong> — <span lang="uk">всезагальність</span><br>Ein Gesetz braucht Allgemeinheit, sonst gilt es nur manchmal.</div></div>
+      <div class="num-row"><div class="num-badge">8</div><div class="num-text"><strong>erweitern</strong> — <span lang="uk">розширювати</span><br>Lesen kann deinen Wortschatz jeden Tag erweitern.</div></div>
+      <div class="num-row"><div class="num-badge">9</div><div class="num-text"><strong>die Grenze, -n</strong> — <span lang="uk">межа</span><br>Jeder Mensch hat eine Grenze, die man achten sollte.</div></div>
+      <div class="num-row"><div class="num-badge">10</div><div class="num-text"><strong>unabhängig</strong> — <span lang="uk">незалежний</span><br>Mit achtzehn möchte ich finanziell unabhängig sein.</div></div>
+    </div>
+  </div>
+  </div>
+
+</div>
+<script>
+const canvas=document.getElementById('stars'),ctx=canvas.getContext('2d');
+let W,H,stars=[],mx=0,my=0;
+function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight}
+resize();window.addEventListener('resize',()=>{resize();build()});
+function rand(a,b){return a+Math.random()*(b-a)}
+function build(){stars=[];const N=Math.floor(W*H/1800);for(let i=0;i<N;i++)stars.push({x:rand(0,W),y:rand(0,H),r:rand(.2,1.6),ts:rand(.004,.018),to:rand(0,Math.PI*2),b:rand(.3,1),col:Math.random()<.15?'#b9b7d6':Math.random()<.1?'#d7c9a4':'#b4bdd8',px:rand(.01,.06)})}
+build();
+document.addEventListener('mousemove',e=>{mx=(e.clientX/W-.5)*2;my=(e.clientY/H-.5)*2});
+let t=0;
+function draw(){ctx.clearRect(0,0,W,H);t+=.016;stars.forEach(s=>{const tw=.5+.5*Math.sin(t*s.ts*60+s.to),a=s.b*(.3+.7*tw),px=s.x+mx*s.px*W*.02,py=s.y+my*s.px*H*.02;ctx.beginPath();ctx.arc(px,py,s.r,0,Math.PI*2);ctx.fillStyle=s.col;ctx.globalAlpha=a;ctx.fill();ctx.globalAlpha=1});requestAnimationFrame(draw)}draw();
+function shootStar(){const el=document.createElement('div');el.className='shoot';const sx=rand(W*.1,W*.9),sy=rand(H*.05,H*.4),ang=rand(15,45),dist=rand(200,400),dur=rand(600,1000);el.style.cssText='left:'+sx+'px;top:'+sy+'px;';document.body.appendChild(el);const rad=ang*Math.PI/180;el.animate([{transform:'translate(0,0)',opacity:1},{transform:'translate('+dist*Math.cos(rad)+'px,'+dist*Math.sin(rad)+'px)',opacity:0}],{duration:dur,easing:'ease-in',fill:'forwards'}).onfinish=()=>el.remove()}
+function sched(){shootStar();setTimeout(sched,rand(4000,12000))}setTimeout(sched,3000);
+</script>
+<script>/*sl-readv2*/(function(){try{if(!localStorage.getItem("sl-migrated-v2")){var rm=[];for(var i=0;i<localStorage.length;i++){var sk=localStorage.key(i);if(sk&&sk.indexOf("sl-read-")===0)rm.push(sk);}rm.forEach(function(sk){localStorage.removeItem(sk)});localStorage.setItem("sl-migrated-v2","1");}document.querySelectorAll("a.nav-card").forEach(function(c){var h=c.getAttribute("href");if(h&&localStorage.getItem("sl-read-"+h))c.classList.add("read");});var k=location.pathname.split("/").pop();if(k&&k!=="index.html"&&k!==""){var content=document.querySelector(".content");if(content){var key="sl-read-"+k;var btn=document.createElement("button");btn.className="read-toggle";var update=function(){var isRead=!!localStorage.getItem(key);btn.textContent=isRead?"✓ Прочитано":"Позначити прочитаним";btn.classList.toggle("active",isRead);};btn.onclick=function(){if(localStorage.getItem(key))localStorage.removeItem(key);else localStorage.setItem(key,Date.now());update();};update();content.appendChild(btn);}}}catch(e){}})();</script>
+<script src="nav-drawer.js" defer></script>
+<script src="lang.js" defer></script>
+</body>
+</html>

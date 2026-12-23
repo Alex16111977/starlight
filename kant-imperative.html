@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<script src="theme.js" data-native="light"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Starlight — Кант: Категоричний імператив</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Montserrat:wght@100;200;300;400&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{width:100%;min-height:100%;background:#edecf3;font-family:'Montserrat',sans-serif;color:rgba(52,58,94,.85);scroll-behavior:smooth}
+body{min-height:100vh;position:relative;overflow-x:hidden}
+canvas{position:fixed;inset:0;z-index:0}
+.nebula{position:fixed;inset:0;z-index:1;pointer-events:none}
+.nebula::before{content:'';position:absolute;width:70vw;height:70vw;top:50%;left:50%;transform:translate(-50%,-50%);background:radial-gradient(ellipse,rgba(120,160,200,.20) 0%,rgba(80,120,180,.12) 35%,transparent 70%);border-radius:50%;animation:breath 8s ease-in-out infinite alternate}
+.nebula::after{content:'';position:absolute;width:40vw;height:60vw;top:30%;left:60%;transform:translate(-50%,-50%);background:radial-gradient(ellipse,rgba(212,175,110,.16) 0%,transparent 60%);border-radius:50%;animation:breath 11s ease-in-out infinite alternate-reverse}
+@keyframes breath{from{transform:translate(-50%,-50%) scale(1)}to{transform:translate(-50%,-50%) scale(1.15)}}
+
+.content{position:relative;z-index:10;max-width:860px;margin:0 auto;padding:60px 32px 100px}
+.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:72px;opacity:0;animation:riseIn 1s .2s ease forwards}
+.back{font-size:11px;font-weight:400;letter-spacing:0.16em;color:rgba(52,58,94,.75);text-transform:uppercase;text-decoration:none;transition:color .4s;padding-bottom:4px;border-bottom:1px solid transparent}
+.back:hover{color:rgba(52,58,94,.9);border-bottom-color:rgba(52,58,94,.3)}
+.page-logo{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:24px;letter-spacing:.15em;color:transparent;background:linear-gradient(135deg,#8ab0ff,#c8d8ff,#fff,#d4af6e);-webkit-background-clip:text;background-clip:text}
+
+.page-title{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(42px,8vw,72px);letter-spacing:.1em;color:transparent;background:linear-gradient(135deg,#8ab0ff 0%,#c8d8ff 30%,#fff 50%,#d4af6e 70%,#c8d8ff 100%);-webkit-background-clip:text;background-clip:text;text-align:center;margin-bottom:16px;opacity:0;animation:riseIn 1.2s .4s ease forwards}
+.page-subtitle{text-align:center;font-size:12px;font-weight:400;letter-spacing:0.16em;color:rgba(52,58,94,.75);text-transform:uppercase;margin-bottom:64px;opacity:0;animation:riseIn 1s .7s ease forwards}
+
+.divider{display:flex;align-items:center;gap:16px;justify-content:center;margin:48px 0}
+.div-dot{width:3px;height:3px;border-radius:50%;background:rgba(52,58,94,.3)}
+.div-dot.big{width:5px;height:5px;background:rgba(52,58,94,.6);box-shadow:0 0 8px rgba(52,58,94,.3)}
+.div-line{width:60px;height:1px;background:linear-gradient(to right,transparent,rgba(52,58,94,.2),transparent)}
+
+.section{opacity:0;animation:riseIn 1s ease forwards;margin-bottom:56px}
+.section-title{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(24px,4vw,32px);letter-spacing:.08em;color:rgba(36,40,68,1);margin-bottom:24px;position:relative;padding-left:20px}
+.section-title::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:6px;height:6px;border-radius:50%;background:#8ab0ff;box-shadow:0 0 12px #8ab0ff}
+.section p{font-size:15px;font-weight:300;line-height:1.85;color:rgba(36,40,68,.9);margin-bottom:16px}
+.section p a{color:#3f4a9e;text-decoration:none;border-bottom:1px solid rgba(138,176,255,.35)}
+.section p a:hover{color:#3f4a9e}
+
+.hero-quote{text-align:center;padding:40px 20px;margin-bottom:24px;position:relative}
+.hero-quote::before,.hero-quote::after{content:'';position:absolute;left:50%;transform:translateX(-50%);width:80px;height:1px;background:linear-gradient(to right,transparent,rgba(212,175,110,.4),transparent)}
+.hero-quote::before{top:0}.hero-quote::after{bottom:0}
+.hero-text{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(22px,3.6vw,32px);line-height:1.4;color:transparent;background:linear-gradient(135deg,#8ab0ff,#c8d8ff,#fff,#d4af6e);-webkit-background-clip:text;background-clip:text;margin-bottom:18px}
+
+.phrases{display:grid;grid-template-columns:1fr;gap:16px;margin-top:20px}
+.phrase{background:rgba(52,58,94,.06);border:1px solid rgba(52,58,94,.14);border-radius:16px;padding:28px;transition:all .4s;position:relative;overflow:hidden;display:flex;gap:22px;align-items:flex-start}
+.phrase::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent);opacity:0;transition:opacity .4s}
+.phrase:hover{background:rgba(52,58,94,.10);border-color:rgba(52,58,94,.25);transform:translateY(-4px)}
+.phrase:hover::before{opacity:1}
+.phrase-icon{font-size:28px;flex-shrink:0;width:36px;text-align:center}
+.phrase-body{flex:1;min-width:0}
+.phrase-said{font-family:'Cormorant Garamond',serif;font-weight:400;font-style:italic;font-size:17px;line-height:1.5;color:rgba(36,40,68,.92);margin-bottom:12px}
+.reply-label{font-size:12px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:#3c6352;margin-bottom:6px}
+.reply-text{font-size:14px;font-weight:300;line-height:1.75;color:rgba(36,40,68,.9)}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;margin-top:20px}
+.card{background:rgba(52,58,94,.06);border:1px solid rgba(52,58,94,.14);border-radius:16px;padding:28px 24px;transition:all .4s;position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent);opacity:0;transition:opacity .4s}
+.card:hover{background:rgba(52,58,94,.10);border-color:rgba(52,58,94,.25);transform:translateY(-4px)}
+.card:hover::before{opacity:1}
+.card-icon{font-size:28px;margin-bottom:14px;display:block}
+.card-title{font-family:'Cormorant Garamond',serif;font-weight:400;font-size:18px;letter-spacing:.05em;color:rgba(36,40,68,.95);margin-bottom:10px}
+.card-text{font-size:14px;font-weight:300;line-height:1.75;color:rgba(36,40,68,.9)}
+
+.highlight{background:linear-gradient(135deg,rgba(138,176,255,.10),rgba(212,175,110,.07));border:1px solid rgba(138,176,255,.20);border-radius:20px;padding:36px 32px;margin-top:20px;position:relative;overflow:hidden}
+.highlight::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent)}
+.highlight p{font-size:15px;font-weight:300;line-height:1.85;color:rgba(36,40,68,.92);margin:0}
+.highlight em{font-style:normal;color:#7a5410}
+
+.warn{background:linear-gradient(135deg,rgba(178,60,46,.10),rgba(200,120,40,.05));border:1px solid rgba(178,60,46,.26);border-radius:20px;padding:32px 30px;margin-top:20px;position:relative;overflow:hidden}
+.warn::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(178,60,46,.4),transparent)}
+.warn p{font-size:15px;font-weight:300;line-height:1.85;color:rgba(96,44,32,.92);margin:0 0 12px}
+.warn p:last-child{margin-bottom:0}
+.warn em{font-style:normal;color:#9c2f22}
+
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
+.col{border-radius:16px;padding:24px;border:1px solid rgba(52,58,94,.14)}
+.col.bad{background:rgba(180,80,120,.06);border-color:rgba(180,80,120,.18)}
+.col.good{background:rgba(138,176,255,.06);border-color:rgba(138,176,255,.18)}
+.col-label{font-size:11px;font-weight:400;letter-spacing:0.16em;text-transform:uppercase;margin-bottom:14px}
+.col.bad .col-label{color:#242844}
+.col.good .col-label{color:#505b71}
+.col-text{font-family:'Montserrat',sans-serif;font-weight:400;font-style:normal;font-size:15px;line-height:1.75;color:rgba(36,40,68,.9)}
+.col-note{font-size:12px;font-weight:200;line-height:1.8;color:rgba(52,58,94,.85);margin-top:10px}
+@media (max-width:600px){.compare{grid-template-columns:1fr}}
+
+.question-card{background:linear-gradient(135deg,rgba(138,176,255,.08),rgba(212,175,110,.05));border:1px solid rgba(52,58,94,.15);border-radius:20px;padding:44px 36px;margin-top:24px;text-align:center;position:relative;overflow:hidden}
+.question-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(212,175,110,.5),transparent)}
+.question-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.3),transparent)}
+.question-label{font-size:11px;font-weight:400;letter-spacing:0.16em;text-transform:uppercase;color:rgba(52,58,94,.85);margin-bottom:18px}
+.question-main{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(22px,3.4vw,30px);color:transparent;background:linear-gradient(135deg,#8ab0ff,#c8d8ff,#fff,#d4af6e);-webkit-background-clip:text;background-clip:text;line-height:1.3}
+
+.final-quote{text-align:center;padding:50px 20px;margin-top:20px;position:relative}
+.final-quote::before,.final-quote::after{content:'';position:absolute;left:50%;transform:translateX(-50%);width:120px;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent)}
+.final-quote::before{top:0}.final-quote::after{bottom:0}
+.final-text{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(18px,2.6vw,24px);line-height:1.6;color:rgba(52,58,94,.88);max-width:620px;margin:0 auto}
+.final-text strong{font-weight:400;color:#7a5410}
+
+@keyframes riseIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.shoot{position:fixed;width:2px;height:2px;background:white;border-radius:50%;z-index:5;pointer-events:none}
+.shoot::after{content:'';position:absolute;top:50%;right:2px;transform:translateY(-50%);width:120px;height:1px;background:linear-gradient(to left,white,transparent)}
+.nav-card.read::after{content:'✓';position:absolute;top:12px;right:12px;width:22px;height:22px;border-radius:50%;background:rgba(212,175,110,.9);color:#080b1a;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;z-index:6;box-shadow:0 0 10px rgba(212,175,110,.5)}
+.read-toggle{display:block;margin:48px auto 0;padding:14px 32px;background:rgba(52,58,94,.06);border:1px solid rgba(52,58,94,.25);border-radius:100px;color:rgba(52,58,94,.8);font-family:'Montserrat',sans-serif;font-size:12px;font-weight:400;letter-spacing:0.14em;text-transform:uppercase;cursor:pointer;transition:all .3s;position:relative;z-index:10}.read-toggle:hover{background:rgba(212,175,110,.1);border-color:rgba(212,175,110,.4);color:rgba(36,40,68,.95)}.read-toggle.active{background:rgba(212,175,110,.18);border-color:rgba(212,175,110,.6);color:#7a5410}
+
+/* sl-light-v1 — світла тема (dark→light) */
+html{color:rgba(52,58,94,.9)!important}
+.page-title,.hero-text,.question-main,.page-logo{background:linear-gradient(135deg,#5261c2,#7a5fbe,#313868,#a9772e,#5f63bd)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
+.section-title{color:#242844!important}
+.section-title::before,.div-dot.big{background:#5261c2!important;box-shadow:0 0 12px rgba(82,97,194,.4)!important}
+.section p a{color:#5a3f9e!important;border-bottom-color:rgba(122,95,190,.45)!important}
+.section p a:hover{color:#3f4a9e!important}
+.highlight em,.final-text strong{color:#7a5410!important}
+.warn em{font-style:normal;color:#9c2f22!important}
+.warn p{color:rgba(96,44,32,.92)!important}
+.card,.phrase{background:rgba(52,58,94,.05)!important;border-color:rgba(52,58,94,.14)!important}
+.card:hover,.phrase:hover{background:rgba(52,58,94,.09)!important;border-color:rgba(52,58,94,.25)!important}
+.card-title{color:#242844!important}.card-text{color:rgba(36,40,68,.9)!important}
+.phrase-icon{color:#7a5410!important}
+.phrase-said{color:#242844!important}
+.reply-text{color:rgba(36,40,68,.92)!important}
+.reply-label{color:#146239!important}
+.highlight{background:linear-gradient(135deg,rgba(82,97,194,.08),rgba(148,103,23,.07))!important;border-color:rgba(52,58,94,.16)!important}
+.highlight p{color:rgba(36,40,68,.9)!important}
+.warn{background:linear-gradient(135deg,rgba(178,60,46,.10),rgba(200,120,40,.05))!important;border-color:rgba(178,60,46,.26)!important}
+.question-card{background:linear-gradient(135deg,rgba(82,97,194,.08),rgba(148,103,23,.06))!important;border-color:rgba(52,58,94,.15)!important}
+.col-label{color:#242844!important}
+.col.bad .col-label{color:#9c2f22!important}
+.col.good .col-label{color:#146239!important}
+.col.good{background:rgba(31,122,77,.07)!important;border-color:rgba(31,122,77,.22)!important}
+.col.bad{background:rgba(178,60,46,.06)!important;border-color:rgba(178,60,46,.20)!important}
+.col-text{color:rgba(36,40,68,.9)!important}
+.col-note{color:rgba(52,58,94,.8)!important}
+.final-text{color:rgba(52,58,94,.9)!important}
+.nebula::before{background:radial-gradient(ellipse,rgba(150,140,220,.16) 0%,rgba(120,150,230,.09) 35%,transparent 70%)!important}
+.nebula::after{background:radial-gradient(ellipse,rgba(220,150,180,.10) 0%,transparent 60%)!important}
+.shoot{background:#7a5fbe!important}
+.shoot::after{background:linear-gradient(to left,#7a5fbe,transparent)!important}
+.read-toggle{color:#4a4f78!important;border-color:rgba(52,58,94,.25)!important}
+.read-toggle:hover{background:rgba(148,103,23,.10)!important;border-color:rgba(148,103,23,.4)!important;color:#2c2c2c!important}
+.read-toggle.active{background:rgba(148,103,23,.16)!important;border-color:rgba(148,103,23,.55)!important;color:#7a5410!important}
+.soft{background:linear-gradient(135deg,rgba(110,200,160,.08),rgba(138,176,255,.05));border:1px solid rgba(110,200,160,.22);border-radius:20px;padding:32px 30px;margin-top:20px;position:relative;overflow:hidden}
+.soft p{font-size:15px;font-weight:300;line-height:1.85;color:#146239;margin:0}
+.soft em{font-style:normal;color:#146239}
+.quote-block{padding:28px 28px;border-left:2px solid rgba(148,103,23,.45);margin:24px 0;background:rgba(212,175,110,.08);border-radius:0 16px 16px 0}
+.quote-block p{font-family:'Cormorant Garamond',serif;font-weight:400;font-style:italic;font-size:18px;line-height:1.6;color:rgba(36,40,68,.94);margin-bottom:10px}
+.qa{font-size:11px;font-weight:400;letter-spacing:0.14em;text-transform:uppercase;color:#7a5410}
+.key-tag{display:inline-block;font-size:9.5px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:#7a5410;background:rgba(212,175,110,.14);border:1px solid rgba(212,175,110,.4);border-radius:100px;padding:3px 10px;margin-left:10px;vertical-align:middle}
+.rule-num{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:15px;color:rgba(52,58,94,.5);margin-right:8px}
+.safin-note{font-size:12.5px;font-weight:300;font-style:italic;color:rgba(52,58,94,.68);margin-top:8px}
+.hero-author{font-size:11px;font-weight:400;letter-spacing:0.18em;text-transform:uppercase;color:rgba(52,58,94,.85);margin-top:18px}
+.reply{margin-top:14px;padding-top:14px;border-top:1px solid rgba(31,122,77,.32)}
+.reply-label{font-family:'Montserrat',sans-serif;font-size:12px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:#146239;margin-bottom:10px}
+.reply-text{font-family:'Montserrat',sans-serif;font-style:normal;font-size:15px;font-weight:400;line-height:1.75;color:rgba(36,40,68,.92)}
+.num-list{display:grid;gap:10px;margin-top:20px}
+.num-row{display:flex;gap:14px;align-items:flex-start;background:rgba(52,58,94,.05);border:1px solid rgba(52,58,94,.13);border-radius:14px;padding:16px 18px}
+.num-badge{flex-shrink:0;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:13px;color:#7a5410;background:rgba(212,175,110,.16);border:1px solid rgba(212,175,110,.45)}
+.num-text{font-size:14.5px;font-weight:300;line-height:1.75;color:rgba(36,40,68,.9)}
+.page-subtitle{text-wrap:balance}
+</style><style>.sl-vocab{display:none}html[data-sl-lang="de"] .sl-vocab{display:block}</style>
+<style>.sl-vocab{display:none}html[data-sl-lang="de"] .sl-vocab{display:block}</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+<div class="nebula"></div>
+
+<div class="content">
+  <div class="header">
+    <a class="back" href="index.html">Home</a>
+    <span class="page-logo">Starlight</span>
+  </div>
+
+  <h1 class="page-title">Категоричний імператив</h1>
+  <p class="page-subtitle">Як відрізнити просту пораду від закону, що зобов'язує кожну розумну істоту</p>
+
+  <!-- Hero -->
+  <div class="section" style="animation-delay:.9s">
+    <div class="hero-quote">
+      <div class="hero-text">Дій так, щоб максима твоєї волі могла водночас мати силу принципу всезагального законодавства.</div>
+      <div class="hero-author">Іммануїл Кант · «Три критики»</div>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Основоположення чистого практичного розуму -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Основоположення чистого практичного розуму</h2>
+    <p>Вчення про начала чистого практичного розуму відкривається аналітикою, а аналітика — основоположеннями.</p>
+    <p><strong>Визначення.</strong> Практичні основоположення — це положення, що містять загальне визначення волі, під яке підпадає багато практичних правил.</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Максими</strong> — суб'єктивні: умову вважають значущою лише для волі самого суб'єкта.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Практичні закони</strong> — об'єктивні: значущі для волі кожної розумної істоти.</div></div>
+    </div>
+    <p>Якщо чистий розум може містити практичну підставу, достатню, щоб визначити волю, тоді практичні закони є. Якщо ні — усі практичні основоположення лишаються тільки максимами. В істоти, на волю якої діє «патологічне» (чуттєве), максима може зіткнутися із законом, який ця істота сама визнає.</p>
+    <p><strong>Приклад.</strong> Хтось робить своєю максимою жодної образи не залишати без помсти і водночас розуміє: це не закон, а лише його особиста максима.</p>
+    <p>У природі принципи того, що відбувається (наприклад, рівність дії та протидії), водночас є законами природи. А в практичній сфері основоположення ще не закони, бо тут розум має справу з особливостями здатності бажання суб'єкта.</p>
+    <p>Практичне правило — завжди продукт розуму: воно приписує вчинок як засіб для мети. Для істоти, волю якої визначає не сам лише розум, таке правило — це <strong>імператив</strong>: його виражає «ти мусиш», тобто об'єктивний примус.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Гіпотетичні й категоричні імперативи -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Гіпотетичні й категоричні імперативи</h2>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Гіпотетичні</strong> імперативи визначають причинність лише щодо результату — це приписи вміння.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Категоричні</strong> визначають волю як волю, незалежно від результату, і тільки вони є практичними законами.</div></div>
+    </div>
+    <p>Закони мають визначати волю ще до того, як я запитаю, чи є в мене здатність досягти бажаного. Тому вони мусять бути категоричними й не залежати від випадкових «патологічних» умов.</p>
+    <p><strong>Приклад гіпотетичного.</strong> «Замолоду працюй і заощаджуй, щоб на старість не бідувати» — правильний припис, але він розрахований на бажання суб'єкта, якого можна й не мати.</p>
+    <p><strong>Приклад категоричного.</strong> «Ніколи не давай неправдивих обіцянок» — правило, що стосується волі незалежно від того, чи буде досягнуто цілей: чисте воління визначається апріорі.</p>
+    <div class="highlight"><p>Практичні закони стосуються лише волі — незалежно від того, чого досягає її причинність.</p></div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Дві теореми: об'єкт бажання і себелюбство -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Дві теореми: об'єкт бажання і себелюбство</h2>
+    <div class="highlight"><p><strong>Теорема I.</strong> Усі практичні принципи, що передбачають об'єкт (матерію) здатності бажання як визначальну підставу волі, емпіричні й не можуть бути практичними законами.</p></div>
+    <p>Матерія бажання — це предмет, дійсності якого бажають. Якщо бажання предмета передує правилу і є умовою, щоб прийняти його за принцип, то підставою вибору стає уявлення про об'єкт і його відношення до суб'єкта, тобто задоволення.</p>
+    <p>А з самого уявлення про предмет не можна знати апріорі, чи пов'яжеться воно із задоволенням, незадоволенням чи байдужістю. Тому така підстава завжди емпірична.</p>
+    <p>Принцип, заснований на суб'єктивній сприйнятливості до задоволення, не має об'єктивної необхідності й не може бути законом навіть для самого суб'єкта.</p>
+    <div class="highlight"><p><strong>Теорема II.</strong> Усі матеріальні практичні принципи як такі — одного роду: вони підпадають під принцип себелюбства, тобто особистого щастя.</p></div>
+    <p>Задоволення від існування речі залежить від сприйнятливості, отже належить до чуттєвості. Свідомість приємності життя, що безперервно супроводжує існування розумної істоти, — це <strong>щастя</strong>, а принцип робити його найвищою підставою вибору — принцип <strong>себелюбства</strong>.</p>
+    <p><strong>Висновок.</strong> Усі матеріальні правила поміщають визначальну підставу в нижчу здатність бажання. Якби не було суто формальних законів, достатніх, щоб визначити волю, не можна було б припустити й вищу здатність бажання.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Вища й нижча здатність бажання -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Вища й нижча здатність бажання</h2>
+    <p>Дивно, що проникливі люди вважають, ніби вищу й нижчу здатність бажання можна розрізнити за походженням уявлення — з чуттів чи з розсудку.</p>
+    <p>Важить лише те, скільки задоволення приносить уявлення. Воно може бути й розсудковим, але якщо визначає вибір тільки через очікувану приємність, то діє на ту саму «життєву силу» і відрізняється від інших лише ступенем.</p>
+    <p><strong>Приклади.</strong> Людина може:</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">повернути повчальну книжку непрочитаною, щоб не запізнитися на полювання;</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">піти, не дослухавши прекрасної промови, щоб не спізнитися на обід;</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">відмовитися від розумної бесіди заради картярського столу;</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">відмовити жебракові, бо гроші потрібні на квиток до театру.</div></div>
+    </div>
+    <p>Вибір залежить тільки від сили, тривалості, легкості й повторюваності задоволення. Так само байдуже, звідки золото — з гірських надр чи з річкового піску, — аби ціна була та сама.</p>
+    <p>«Витончені» радості — задоволення від напруження сил, від розвитку розуму — все одно передбачають чуття, налаштоване саме на них. Видавати їх за якесь інше визначення волі — те саме, що роблять невігласи, які «мислять матерію такою тонкою, що в голові паморочиться», й уявляють, ніби винайшли духовну протяжну сутність.</p>
+    <p>Епікурові не можна докоряти за те, що він зводив чесноту до задоволення: якщо вже зводити, то задоволення є задоволенням, і вищі інтелектуальні насолоди за принципом — того самого роду.</p>
+    <div class="quote-block"><p>«Найбільший обов'язок філософа — бути послідовним, але саме це трапляється найрідше».</p></div>
+    <p>У наше синкретичне століття створюють штучні коаліції суперечливих положень, бо публіці приємніше знати про все потроху.</p>
+    <div class="highlight"><p>Принцип особистого щастя не містить інших підстав, крім тих, що належать до нижчої здатності бажання. Тож або вищої здатності бажання немає, або чистий розум сам по собі практичний, тобто може визначати волю самою формою практичного правила, без чуття приємного.</p></div>
+    <p>Тоді розум — справжня вища здатність бажання, якій підпорядкована та, що визначається «патологічно». Навіть найменша домішка чуттєвих спонукань послаблює її, як найменший емпіричний елемент губить математичний доказ. У практичному законі розум визначає волю безпосередньо, а не через чуття задоволення.</p>
+    <p>Чистий розум практичний лише тому, що здатен визначати волю безпосередньо, без домішаного чуття задоволення, — саме це й робить його законодавчим.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Чому щастя не може бути законом -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Чому щастя не може бути законом</h2>
+    <p>Бути щасливою — необхідне бажання кожної скінченної розумної істоти, а отже, неминуча визначальна підстава її бажань.</p>
+    <p>Але вдоволення своїм існуванням — не щось, чим ми володіємо від самого початку (це передбачало б незалежну самодостатність), а проблема, яку нам нав'язує сама наша скінченна природа.</p>
+    <p>Істота відчуває потребу, а ця потреба стосується матерії бажання, тобто суб'єктивного чуття задоволення чи незадоволення, яке пізнається лише емпірично.</p>
+    <div class="highlight"><p>Тому щастя не можна вважати законом: закон мусить бути об'єктивним, однаковим для всіх.</p></div>
+    <p>Поняття щастя — лише загальна рубрика для суб'єктивних підстав. У чому кожен бачить щастя, залежить від його особливого чуття, і навіть в однієї людини це змінюється разом із потребами.</p>
+    <p>Коли прагнуть щастя, важить не форма законовідповідності, а матерія: скільки задоволення можна очікувати.</p>
+    <p>Принципи себелюбства містять лише правила вміння, наприклад: «хто хоче їсти хліб, мусить винайти млин». Це теоретичні принципи.</p>
+    <p>Навіть якби всі скінченні істоти однаково думали про предмети задоволення й засоби, ця одностайність була б випадковою, а принцип себелюбства — лише фізичною необхідністю, наче позіхання, коли позіхають інші.</p>
+    <p>Краще вже сказати, що практичних законів немає, а є тільки «поради на догоду нашим бажанням», ніж видавати суб'єктивні принципи за закони.</p>
+    <div class="quote-block"><p>«Це розрізнення (максими й закону) з першого погляду здається буквоїдством, але містить визначення найважливішої відмінності практичних досліджень».</p></div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Теорема III: лишається тільки форма -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Теорема III: лишається тільки форма</h2>
+    <div class="highlight"><p><strong>Теорема III.</strong> Якщо розумна істота мислить свої максими як практичні всезагальні закони, то мислити їх вона може лише як принципи, що визначають волю не матерією, а тільки формою.</p></div>
+    <p>Якщо визначальною підставою є предмет волі, правило залежить від емпіричної умови, і закону не виходить. Відкиньмо всю матерію — залишиться форма всезагального законодавства.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Приклад із вкладом на зберігання -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Приклад із вкладом на зберігання</h2>
+    <p>Звичайний розсудок і без підказок бачить, яка максима годиться для всезагального закону.</p>
+    <p><strong>Приклад.</strong> Моя максима — примножувати статок усіма «надійними» засобами. Власник залишив мені на зберігання вклад і помер, а розписки немає.</p>
+    <div class="question-card">
+      <div class="question-label">Запитую себе</div>
+      <div class="question-main">Чи може моя максима стати всезагальним законом: «кожен має право заперечувати взятий на зберігання вклад, якщо ніхто не може довести, що його віддавали»?</div>
+    </div>
+    <p>Такий закон знищив би сам себе: ніхто не віддавав би грошей на зберігання. Практичний закон, який я визнаю, мусить годитися для всезагального законодавства. Схильність (жадібність) у формі закону знищує саму себе.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- «Гармонія», яка всіх губить -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">«Гармонія», яка всіх губить</h2>
+    <p>Дивно, що розумні люди приймали бажання щастя (загальне за своїм характером) за практичний закон. Адже воля кожного має свій об'єкт — власний добробут, — і збігтися вони можуть лише випадково; винятків безліч.</p>
+    <p>Така «гармонія» — привід для іронії:</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">у сатиричному вірші подружжя, яке розоряє одне одного, живе в повній злагоді: «чого хоче він, того хоче й вона»;</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">король Франциск I пропонував імператорові Карлу V: «що хоче мати мій брат Карл (Мілан), хочу мати і я».</div></div>
+    </div>
+    <p>Емпіричні підстави не годяться ні для зовнішнього, ні для внутрішнього законодавства: у кожного переважає своя схильність.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Дві задачі: форма закону і свобода -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Дві задачі: форма закону і свобода</h2>
+    <p><strong>Задача I.</strong> Припустімо, що сама лише законодавча форма максими — достатня визначальна підстава волі. Якою є воля, яку визначає тільки вона?</p>
+    <p>Чисту форму закону може уявити лише розум: вона не є предметом чуттів, не є явищем. Тому уявлення про неї як підставу волі відрізняється від усіх причин подій у природі, де підставами є самі явища.</p>
+    <p>Таку волю треба мислити незалежною від закону причинності в природі — а це свобода в найсуворішому, трансцендентальному смислі. Отже, воля, якій законом служить сама лише форма максими, — <strong>вільна воля</strong>.</p>
+    <p><strong>Задача II.</strong> Припустімо тепер, що воля вільна. Який закон єдиний здатний її визначати?</p>
+    <p>Матерію закону (об'єкт) можна отримати лише емпірично, а вільна воля не залежить від емпіричних умов. Та крім матерії, в законі є тільки законодавча форма.</p>
+    <div class="highlight"><p>Отже, тільки вона й може бути визначальною підставою вільної волі.</p></div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Що відкривається першим — свобода чи закон -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Що відкривається першим — свобода чи закон</h2>
+    <p>Свобода й безумовний практичний закон взаємно передбачають одне одного. Але з чого починається наше пізнання безумовно практичного — зі свободи чи з закону?</p>
+    <p>Не зі свободи: ми не усвідомлюємо її безпосередньо (перше поняття про неї негативне) і не можемо вивести її з досвіду, бо він показує механізм природи, тобто пряму протилежність.</p>
+    <div class="highlight"><p>Тому першим відкривається моральний закон: ми усвідомлюємо його безпосередньо, щойно складаємо собі максими волі, і саме він веде до поняття свободи.</p></div>
+    <p>Усвідомити моральний закон можна так само, як чисті теоретичні основоположення: коли ми помічаємо необхідність, з якою їх приписує розум, і відвертаємося від емпіричних умов.</p>
+    <p>Отже, моральність першою розкриває поняття свободи. А практичний розум ставить перед спекулятивним нерозв'язну проблему (антиномію): зі свободи нічого не можна пояснити в явищах, там пояснювати можна тільки механізмом природи. Ми ніколи не наважилися б увести свободу в науку, якби нас не привів до неї моральний закон.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Приклад із шибеницею -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Приклад із шибеницею</h2>
+    <p>Хтось запевняє, що його пристрасть непереборна, коли трапляються предмет і нагода.</p>
+    <div class="question-card">
+      <div class="question-label">Перше запитання</div>
+      <div class="question-main">А якби перед домом поставили шибеницю, щоб повісити його одразу після того, як він задовольнить пристрасть?</div>
+    </div>
+    <p>Звісно, тоді він переміг би свою схильність.</p>
+    <div class="question-card">
+      <div class="question-label">Друге запитання</div>
+      <div class="question-main">А якби володар під загрозою негайної страти наказав йому дати неправдиві свідчення проти чесної людини, яку сам володар охоче занапастив би під вигаданим приводом, — чи зміг би він подолати любов до життя?</div>
+    </div>
+    <p>Можливо, він не наважиться стверджувати, що зробив би це, але не вагаючись визнає, що для нього це можливо.</p>
+    <div class="quote-block"><p>«Він судить, що може щось зробити, тому що усвідомлює, що мусить це зробити, і відкриває в собі свободу, яка без морального закону лишилася б йому невідомою».</p></div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Основний закон -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Основний закон</h2>
+    <div class="quote-block"><p>«Дій так, щоб максима твоєї волі могла водночас мати силу принципу всезагального законодавства».</p></div>
+    <p>Це <strong>основний закон чистого практичного розуму</strong>. Постулати геометрії теж практичні положення («можна зробити, якщо треба»), але вони залежать від проблематичної умови волі. А тут правило наказує: треба неодмінно чинити саме так. Воно безумовне й дане апріорі як категорично практичне положення.</p>
+    <p>Воля мислиться незалежною від емпіричних умов, визначеною лише формою закону, і ця підстава — найвища умова всіх максим.</p>
+    <p>Дивна річ: апріорна думка про можливе всезагальне законодавство безумовно повеліває нами як закон, нічого не позичаючи з досвіду.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Факт розуму -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Факт розуму</h2>
+    <div class="highlight"><p>Усвідомлення цього основного закону я називаю <strong>«фактом розуму»</strong>. Його не вивести з попередніх даних розуму (наприклад, зі свідомості свободи — адже її нам заздалегідь не дано): він сам нав'язується як апріорне синтетичне положення, що не спирається на споглядання.</p></div>
+    <p>Це «єдиний факт чистого розуму», яким розум проголошує себе первісним законодавцем: sic volo, sic jubeo — «так хочу, так велю».</p>
+    <p><strong>Висновок.</strong> Чистий розум сам по собі практичний і дає людині всезагальний закон — <strong>моральний закон</strong>.</p>
+    <p>Цей факт незаперечний. Досить проаналізувати, як люди судять про законовідповідність учинків: хоч би що тягнуло, розум, «непідкупний і примушуваний самим собою», порівнює максими з чистою волею, тобто з самим собою.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Обов'язок і святість -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Обов'язок і святість</h2>
+    <p>Принцип моральності поширюється на всіх скінченних розумних істот, які мають волю, і навіть на істоту нескінченну — найвищий інтелект.</p>
+    <p>Для людини — істоти з потребами, відкритої для чуттєвих спонук, — закон має форму <strong>імперативу</strong>: він повеліває категорично, а відношення волі до закону — це зобов'язаність (примус з боку розуму), тобто <strong>обов'язок</strong>.</p>
+    <p>У «вседостатнього інтелекту» не може бути максим, які суперечать закону. Його волі притаманна <strong>святість</strong>: вона вища за всі закони, що практично обмежують, вища за обов'язок.</p>
+    <p>Святість волі — практична ідея, прообраз, до якого скінченні істоти можуть лише нескінченно наближатися. <strong>Чеснота</strong> — певність у нескінченному поступі максим і в незмінності руху вперед — це межа, досяжна для скінченного практичного розуму.</p>
+    <p>Повної «аподиктичної достовірності» щодо власної чесноти досягти не можна, і таке переконання було б небезпечним.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Теорема IV: автономія волі -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Теорема IV: автономія волі</h2>
+    <div class="highlight"><p><strong>Теорема IV.</strong> <strong>Автономія</strong> волі — єдиний принцип усіх моральних законів і відповідних їм обов'язків. Усяка <strong>гетерономія</strong> вибору не тільки не створює зобов'язаності, а й суперечить принципові моральності.</p></div>
+    <p>Принцип моральності — це незалежність від будь-якої матерії закону (бажаного об'єкта) і визначення вибору самою лише всезагальною законодавчою формою.</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">Ця незалежність — свобода в <strong>негативному</strong> смислі.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">Власне законодавство чистого практичного розуму — свобода в <strong>позитивному</strong> смислі.</div></div>
+    </div>
+    <p>Моральний закон виражає лише автономію чистого практичного розуму. Якщо матерія бажання входить у закон як умова його можливості, виникає гетерономія: воля не дає собі закону, а лише припис розумно коритися патологічним законам.</p>
+    <p>Максима такого роду «сама суперечить принципові чистого практичного розуму й моральному способу мислення, навіть якщо вчинок був би законовідповідним».</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Щастя інших і форма всезагальності -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Щастя інших і форма всезагальності</h2>
+    <p>Припис із матеріальною (емпіричною) умовою ніколи не можна зарахувати до практичних законів. Воління, звісно, має предмет, але він не повинен бути умовою максими.</p>
+    <p><strong>Приклад.</strong> Щастя інших може бути об'єктом волі. Та якщо саме воно — визначальна підстава максими, треба припустити в усіх «чуття симпатії», а його не можна припускати в кожної розумної істоти (у Бога його немає).</p>
+    <div class="highlight"><p>Закон сприяти щастю інших виникає не з припущення, що це об'єкт вибору кожного, а з форми всезагальності, якої вимагає розум, щоб надати максимі себелюбства значення закону.</p></div>
+    <p>Зобов'язаність народжується з обмеження, а не з додавання зовнішньої спонуки.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Щастя проти моральності -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Щастя проти моральності</h2>
+    <p>Принцип особистого щастя — пряма протилежність моральності. Це суперечність не лише логічна, а й практична: якби голос розуму не був таким ясним, вона згубила б моральність.</p>
+    <p><strong>Приклад із другом.</strong> Друг виправдовує неправдиві свідчення посиланням на «священний обов'язок особистого щастя», перелічує вигоди, хвалиться своїм розумом, а потім цілком серйозно заявляє, що виконав «справжній обов'язок». Ти або розсмієшся, або з огидою відвернешся, хоча тобі нічим заперечити, поки основоположення будуються лише на вигоді.</p>
+    <p><strong>Приклад з управителем.</strong> Тобі рекомендують на управителя чоловіка розумного, невтомного, який шукає втіхи не в грошах і не в грубій розкоші, а в знаннях, освіченому товаристві й благодійності, але «не надто перебірливого в засобах». Для нього чужі гроші, аби ніхто не дізнався, такі ж добрі, як свої. Хто так рекомендує, той або жартує, або з'їхав з глузду.</p>
+    <div class="quote-block"><p>«Межі між моральністю й себелюбством проведені так чітко, що навіть найпростіше око не помилиться».</p></div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Порада й обов'язок -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Порада й обов'язок</h2>
+    <p>Принцип щастя може давати максими, але не закони. Пізнання щастя тримається лише на досвіді та думках і непостійне, тому такі правила можуть бути загальними (generelle), але не універсальними — не «завжди й необхідно».</p>
+    <p>Моральний закон мислиться як об'єктивно необхідний, бо має силу для кожного, хто має розум і волю.</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Максима себелюбства</strong> (розсудливість) тільки радить.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Закон моральності</strong> повеліває.</div></div>
+    </div>
+    <div class="quote-block"><p>«Велика різниця між тим, що нам радять, і тим, що нам ставлять в обов'язок».</p></div>
+    <p>Що робити за принципом автономії, зрозуміло будь-якому звичайному розсудкові. А що принесе тривалу вигоду на все існування — «огорнуто непроникним мороком»: тут потрібні розум і досвід.</p>
+    <p>Виконати веління моральності завжди під силу кожному. Виконати припис щастя вдається рідко й не всім, бо це залежить ще від сил і обставин.</p>
+    <p>Веління «прагни бути щасливим» було б нісенітним: нікому не наказують того, чого він і сам хоче. А моральність приписувати розумно: не кожен охоче їй кориться, зате засобів учити не треба — «що він у цьому відношенні хоче, те й може».</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Совість і кара -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Совість і кара</h2>
+    <p>Той, хто програв у грі, може сердитися на себе за нерозсудливість. А той, хто обдурив (і виграв), мусить себе зневажати, коли судить про себе за моральним законом.</p>
+    <p>Щоб сказати «я людина підла, хоч і з повним гаманцем», потрібна інша мірка, ніж щоб сказати «я людина розумна: каса поповнилася».</p>
+    <p><strong>Заслуженість покарання.</strong> В ідеї практичного розуму порушення морального закону тягне за собою те, що порушник заслуговує на кару. А з поняттям кари як такої ніяк не поєднується причетність до щастя: кара має бути виправданою саме як зло — покараний сам повинен визнати, що з ним повелися справедливо.</p>
+    <p>Якби злочин полягав у тому, що винуватець зашкодив власному щастю (за принципом себелюбства), то справедливість вимагала б скасувати покарання — а це абсурд.</p>
+    <p>Бачити в покараннях і нагородах лише знаряддя в руках вищої сили, яке підштовхує до щастя, означало б визнати «механізм, що знищує всяку свободу».</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Моральне чуття не замінить закон -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Моральне чуття не замінить закон</h2>
+    <p>Ще витонченіша, але помилкова думка, ніби моральний закон визначає не розум, а особливе <strong>моральне чуття</strong>: чеснота пов'язана із задоволенням, порок — із сум'яттям, тож усе знову зводиться до бажання щастя.</p>
+    <p>Але щоб уявити аморальну людину, яку мучить совість, ми вже заздалегідь мусимо вважати її в основі характеру морально доброю. Отже, поняття моральності й обов'язку передує цьому чуттю і з нього не виводиться.</p>
+    <div class="highlight"><p>Щоб відчути задоволення собою, треба спершу визначити значення обов'язку, силу закону й безпосередню цінність, яку дотримання закону дає людині в її власних очах.</p></div>
+    <div class="final-quote">
+      <div class="final-text">Моральний закон не радить і не торгується — він повеліває, і виконати його під силу кожному.</div>
+    </div>
+  </div>
+
+  <div class="sl-vocab" lang="de">
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Top-Wörter dieser Lektion</h2>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">1</div><div class="num-text"><strong>die Maxime, -n</strong> — <span lang="uk">максима</span><br>Meine Maxime ist, auch unter Druck ehrlich zu bleiben.</div></div>
+      <div class="num-row"><div class="num-badge">2</div><div class="num-text"><strong>das Gesetz, -e</strong> — <span lang="uk">закон</span><br>Dieses Gesetz gilt für alle Menschen ganz gleich.</div></div>
+      <div class="num-row"><div class="num-badge">3</div><div class="num-text"><strong>der Wille, -n</strong> — <span lang="uk">воля</span><br>Mit einem starken Willen kann man viel erreichen.</div></div>
+      <div class="num-row"><div class="num-badge">4</div><div class="num-text"><strong>die Pflicht, -en</strong> — <span lang="uk">обов'язок</span><br>Die Wahrheit zu sagen, ist für mich eine Pflicht.</div></div>
+      <div class="num-row"><div class="num-badge">5</div><div class="num-text"><strong>die Freiheit, -en</strong> — <span lang="uk">свобода</span><br>Jeder Mensch braucht Freiheit, um selbst zu entscheiden.</div></div>
+      <div class="num-row"><div class="num-badge">6</div><div class="num-text"><strong>die Neigung, -en</strong> — <span lang="uk">схильність</span><br>Meine Neigung zum Aufschieben ist leider ziemlich stark.</div></div>
+      <div class="num-row"><div class="num-badge">7</div><div class="num-text"><strong>die Glückseligkeit</strong> — <span lang="uk">щастя</span><br>Jeder sucht seine Glückseligkeit auf eine andere Weise.</div></div>
+      <div class="num-row"><div class="num-badge">8</div><div class="num-text"><strong>gebieten</strong> — <span lang="uk">повелівати</span><br>Das Gewissen gebietet mir, dem Freund zu helfen.</div></div>
+      <div class="num-row"><div class="num-badge">9</div><div class="num-text"><strong>der Vorteil, -e</strong> — <span lang="uk">вигода</span><br>Sie hilft anderen, ohne an den eigenen Vorteil zu denken.</div></div>
+      <div class="num-row"><div class="num-badge">10</div><div class="num-text"><strong>die Strafe, -n</strong> — <span lang="uk">покарання</span><br>Der Richter erklärt, warum diese Strafe gerecht ist.</div></div>
+    </div>
+  </div>
+  </div>
+
+</div>
+<script>
+const canvas=document.getElementById('stars'),ctx=canvas.getContext('2d');
+let W,H,stars=[],mx=0,my=0;
+function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight}
+resize();window.addEventListener('resize',()=>{resize();build()});
+function rand(a,b){return a+Math.random()*(b-a)}
+function build(){stars=[];const N=Math.floor(W*H/1800);for(let i=0;i<N;i++)stars.push({x:rand(0,W),y:rand(0,H),r:rand(.2,1.6),ts:rand(.004,.018),to:rand(0,Math.PI*2),b:rand(.3,1),col:Math.random()<.15?'#b9b7d6':Math.random()<.1?'#d7c9a4':'#b4bdd8',px:rand(.01,.06)})}
+build();
+document.addEventListener('mousemove',e=>{mx=(e.clientX/W-.5)*2;my=(e.clientY/H-.5)*2});
+let t=0;
+function draw(){ctx.clearRect(0,0,W,H);t+=.016;stars.forEach(s=>{const tw=.5+.5*Math.sin(t*s.ts*60+s.to),a=s.b*(.3+.7*tw),px=s.x+mx*s.px*W*.02,py=s.y+my*s.px*H*.02;ctx.beginPath();ctx.arc(px,py,s.r,0,Math.PI*2);ctx.fillStyle=s.col;ctx.globalAlpha=a;ctx.fill();ctx.globalAlpha=1});requestAnimationFrame(draw)}draw();
+function shootStar(){const el=document.createElement('div');el.className='shoot';const sx=rand(W*.1,W*.9),sy=rand(H*.05,H*.4),ang=rand(15,45),dist=rand(200,400),dur=rand(600,1000);el.style.cssText='left:'+sx+'px;top:'+sy+'px;';document.body.appendChild(el);const rad=ang*Math.PI/180;el.animate([{transform:'translate(0,0)',opacity:1},{transform:'translate('+dist*Math.cos(rad)+'px,'+dist*Math.sin(rad)+'px)',opacity:0}],{duration:dur,easing:'ease-in',fill:'forwards'}).onfinish=()=>el.remove()}
+function sched(){shootStar();setTimeout(sched,rand(4000,12000))}setTimeout(sched,3000);
+</script>
+<script>/*sl-readv2*/(function(){try{if(!localStorage.getItem("sl-migrated-v2")){var rm=[];for(var i=0;i<localStorage.length;i++){var sk=localStorage.key(i);if(sk&&sk.indexOf("sl-read-")===0)rm.push(sk);}rm.forEach(function(sk){localStorage.removeItem(sk)});localStorage.setItem("sl-migrated-v2","1");}document.querySelectorAll("a.nav-card").forEach(function(c){var h=c.getAttribute("href");if(h&&localStorage.getItem("sl-read-"+h))c.classList.add("read");});var k=location.pathname.split("/").pop();if(k&&k!=="index.html"&&k!==""){var content=document.querySelector(".content");if(content){var key="sl-read-"+k;var btn=document.createElement("button");btn.className="read-toggle";var update=function(){var isRead=!!localStorage.getItem(key);btn.textContent=isRead?"✓ Прочитано":"Позначити прочитаним";btn.classList.toggle("active",isRead);};btn.onclick=function(){if(localStorage.getItem(key))localStorage.removeItem(key);else localStorage.setItem(key,Date.now());update();};update();content.appendChild(btn);}}}catch(e){}})();</script>
+<script src="nav-drawer.js" defer></script>
+<script src="lang.js" defer></script>
+</body>
+</html>

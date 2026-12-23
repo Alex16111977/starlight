@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<script src="theme.js" data-native="light"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Starlight — Кант: Простір і час</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Montserrat:wght@100;200;300;400&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{width:100%;min-height:100%;background:#edecf3;font-family:'Montserrat',sans-serif;color:rgba(52,58,94,.85);scroll-behavior:smooth}
+body{min-height:100vh;position:relative;overflow-x:hidden}
+canvas{position:fixed;inset:0;z-index:0}
+.nebula{position:fixed;inset:0;z-index:1;pointer-events:none}
+.nebula::before{content:'';position:absolute;width:70vw;height:70vw;top:50%;left:50%;transform:translate(-50%,-50%);background:radial-gradient(ellipse,rgba(120,160,200,.20) 0%,rgba(80,120,180,.12) 35%,transparent 70%);border-radius:50%;animation:breath 8s ease-in-out infinite alternate}
+.nebula::after{content:'';position:absolute;width:40vw;height:60vw;top:30%;left:60%;transform:translate(-50%,-50%);background:radial-gradient(ellipse,rgba(212,175,110,.16) 0%,transparent 60%);border-radius:50%;animation:breath 11s ease-in-out infinite alternate-reverse}
+@keyframes breath{from{transform:translate(-50%,-50%) scale(1)}to{transform:translate(-50%,-50%) scale(1.15)}}
+
+.content{position:relative;z-index:10;max-width:860px;margin:0 auto;padding:60px 32px 100px}
+.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:72px;opacity:0;animation:riseIn 1s .2s ease forwards}
+.back{font-size:11px;font-weight:400;letter-spacing:0.16em;color:rgba(52,58,94,.75);text-transform:uppercase;text-decoration:none;transition:color .4s;padding-bottom:4px;border-bottom:1px solid transparent}
+.back:hover{color:rgba(52,58,94,.9);border-bottom-color:rgba(52,58,94,.3)}
+.page-logo{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:24px;letter-spacing:.15em;color:transparent;background:linear-gradient(135deg,#8ab0ff,#c8d8ff,#fff,#d4af6e);-webkit-background-clip:text;background-clip:text}
+
+.page-title{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(42px,8vw,72px);letter-spacing:.1em;color:transparent;background:linear-gradient(135deg,#8ab0ff 0%,#c8d8ff 30%,#fff 50%,#d4af6e 70%,#c8d8ff 100%);-webkit-background-clip:text;background-clip:text;text-align:center;margin-bottom:16px;opacity:0;animation:riseIn 1.2s .4s ease forwards}
+.page-subtitle{text-align:center;font-size:12px;font-weight:400;letter-spacing:0.16em;color:rgba(52,58,94,.75);text-transform:uppercase;margin-bottom:64px;opacity:0;animation:riseIn 1s .7s ease forwards}
+
+.divider{display:flex;align-items:center;gap:16px;justify-content:center;margin:48px 0}
+.div-dot{width:3px;height:3px;border-radius:50%;background:rgba(52,58,94,.3)}
+.div-dot.big{width:5px;height:5px;background:rgba(52,58,94,.6);box-shadow:0 0 8px rgba(52,58,94,.3)}
+.div-line{width:60px;height:1px;background:linear-gradient(to right,transparent,rgba(52,58,94,.2),transparent)}
+
+.section{opacity:0;animation:riseIn 1s ease forwards;margin-bottom:56px}
+.section-title{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(24px,4vw,32px);letter-spacing:.08em;color:rgba(36,40,68,1);margin-bottom:24px;position:relative;padding-left:20px}
+.section-title::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:6px;height:6px;border-radius:50%;background:#8ab0ff;box-shadow:0 0 12px #8ab0ff}
+.section p{font-size:15px;font-weight:300;line-height:1.85;color:rgba(36,40,68,.9);margin-bottom:16px}
+.section p a{color:#3f4a9e;text-decoration:none;border-bottom:1px solid rgba(138,176,255,.35)}
+.section p a:hover{color:#3f4a9e}
+
+.hero-quote{text-align:center;padding:40px 20px;margin-bottom:24px;position:relative}
+.hero-quote::before,.hero-quote::after{content:'';position:absolute;left:50%;transform:translateX(-50%);width:80px;height:1px;background:linear-gradient(to right,transparent,rgba(212,175,110,.4),transparent)}
+.hero-quote::before{top:0}.hero-quote::after{bottom:0}
+.hero-text{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(22px,3.6vw,32px);line-height:1.4;color:transparent;background:linear-gradient(135deg,#8ab0ff,#c8d8ff,#fff,#d4af6e);-webkit-background-clip:text;background-clip:text;margin-bottom:18px}
+
+.phrases{display:grid;grid-template-columns:1fr;gap:16px;margin-top:20px}
+.phrase{background:rgba(52,58,94,.06);border:1px solid rgba(52,58,94,.14);border-radius:16px;padding:28px;transition:all .4s;position:relative;overflow:hidden;display:flex;gap:22px;align-items:flex-start}
+.phrase::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent);opacity:0;transition:opacity .4s}
+.phrase:hover{background:rgba(52,58,94,.10);border-color:rgba(52,58,94,.25);transform:translateY(-4px)}
+.phrase:hover::before{opacity:1}
+.phrase-icon{font-size:28px;flex-shrink:0;width:36px;text-align:center}
+.phrase-body{flex:1;min-width:0}
+.phrase-said{font-family:'Cormorant Garamond',serif;font-weight:400;font-style:italic;font-size:17px;line-height:1.5;color:rgba(36,40,68,.92);margin-bottom:12px}
+.reply-label{font-size:12px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:#3c6352;margin-bottom:6px}
+.reply-text{font-size:14px;font-weight:300;line-height:1.75;color:rgba(36,40,68,.9)}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;margin-top:20px}
+.card{background:rgba(52,58,94,.06);border:1px solid rgba(52,58,94,.14);border-radius:16px;padding:28px 24px;transition:all .4s;position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent);opacity:0;transition:opacity .4s}
+.card:hover{background:rgba(52,58,94,.10);border-color:rgba(52,58,94,.25);transform:translateY(-4px)}
+.card:hover::before{opacity:1}
+.card-icon{font-size:28px;margin-bottom:14px;display:block}
+.card-title{font-family:'Cormorant Garamond',serif;font-weight:400;font-size:18px;letter-spacing:.05em;color:rgba(36,40,68,.95);margin-bottom:10px}
+.card-text{font-size:14px;font-weight:300;line-height:1.75;color:rgba(36,40,68,.9)}
+
+.highlight{background:linear-gradient(135deg,rgba(138,176,255,.10),rgba(212,175,110,.07));border:1px solid rgba(138,176,255,.20);border-radius:20px;padding:36px 32px;margin-top:20px;position:relative;overflow:hidden}
+.highlight::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent)}
+.highlight p{font-size:15px;font-weight:300;line-height:1.85;color:rgba(36,40,68,.92);margin:0}
+.highlight em{font-style:normal;color:#7a5410}
+
+.warn{background:linear-gradient(135deg,rgba(178,60,46,.10),rgba(200,120,40,.05));border:1px solid rgba(178,60,46,.26);border-radius:20px;padding:32px 30px;margin-top:20px;position:relative;overflow:hidden}
+.warn::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(178,60,46,.4),transparent)}
+.warn p{font-size:15px;font-weight:300;line-height:1.85;color:rgba(96,44,32,.92);margin:0 0 12px}
+.warn p:last-child{margin-bottom:0}
+.warn em{font-style:normal;color:#9c2f22}
+
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
+.col{border-radius:16px;padding:24px;border:1px solid rgba(52,58,94,.14)}
+.col.bad{background:rgba(180,80,120,.06);border-color:rgba(180,80,120,.18)}
+.col.good{background:rgba(138,176,255,.06);border-color:rgba(138,176,255,.18)}
+.col-label{font-size:11px;font-weight:400;letter-spacing:0.16em;text-transform:uppercase;margin-bottom:14px}
+.col.bad .col-label{color:#242844}
+.col.good .col-label{color:#505b71}
+.col-text{font-family:'Montserrat',sans-serif;font-weight:400;font-style:normal;font-size:15px;line-height:1.75;color:rgba(36,40,68,.9)}
+.col-note{font-size:12px;font-weight:200;line-height:1.8;color:rgba(52,58,94,.85);margin-top:10px}
+@media (max-width:600px){.compare{grid-template-columns:1fr}}
+
+.question-card{background:linear-gradient(135deg,rgba(138,176,255,.08),rgba(212,175,110,.05));border:1px solid rgba(52,58,94,.15);border-radius:20px;padding:44px 36px;margin-top:24px;text-align:center;position:relative;overflow:hidden}
+.question-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(212,175,110,.5),transparent)}
+.question-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.3),transparent)}
+.question-label{font-size:11px;font-weight:400;letter-spacing:0.16em;text-transform:uppercase;color:rgba(52,58,94,.85);margin-bottom:18px}
+.question-main{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(22px,3.4vw,30px);color:transparent;background:linear-gradient(135deg,#8ab0ff,#c8d8ff,#fff,#d4af6e);-webkit-background-clip:text;background-clip:text;line-height:1.3}
+
+.final-quote{text-align:center;padding:50px 20px;margin-top:20px;position:relative}
+.final-quote::before,.final-quote::after{content:'';position:absolute;left:50%;transform:translateX(-50%);width:120px;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent)}
+.final-quote::before{top:0}.final-quote::after{bottom:0}
+.final-text{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(18px,2.6vw,24px);line-height:1.6;color:rgba(52,58,94,.88);max-width:620px;margin:0 auto}
+.final-text strong{font-weight:400;color:#7a5410}
+
+@keyframes riseIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.shoot{position:fixed;width:2px;height:2px;background:white;border-radius:50%;z-index:5;pointer-events:none}
+.shoot::after{content:'';position:absolute;top:50%;right:2px;transform:translateY(-50%);width:120px;height:1px;background:linear-gradient(to left,white,transparent)}
+.nav-card.read::after{content:'✓';position:absolute;top:12px;right:12px;width:22px;height:22px;border-radius:50%;background:rgba(212,175,110,.9);color:#080b1a;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;z-index:6;box-shadow:0 0 10px rgba(212,175,110,.5)}
+.read-toggle{display:block;margin:48px auto 0;padding:14px 32px;background:rgba(52,58,94,.06);border:1px solid rgba(52,58,94,.25);border-radius:100px;color:rgba(52,58,94,.8);font-family:'Montserrat',sans-serif;font-size:12px;font-weight:400;letter-spacing:0.14em;text-transform:uppercase;cursor:pointer;transition:all .3s;position:relative;z-index:10}.read-toggle:hover{background:rgba(212,175,110,.1);border-color:rgba(212,175,110,.4);color:rgba(36,40,68,.95)}.read-toggle.active{background:rgba(212,175,110,.18);border-color:rgba(212,175,110,.6);color:#7a5410}
+
+/* sl-light-v1 — світла тема (dark→light) */
+html{color:rgba(52,58,94,.9)!important}
+.page-title,.hero-text,.question-main,.page-logo{background:linear-gradient(135deg,#5261c2,#7a5fbe,#313868,#a9772e,#5f63bd)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
+.section-title{color:#242844!important}
+.section-title::before,.div-dot.big{background:#5261c2!important;box-shadow:0 0 12px rgba(82,97,194,.4)!important}
+.section p a{color:#5a3f9e!important;border-bottom-color:rgba(122,95,190,.45)!important}
+.section p a:hover{color:#3f4a9e!important}
+.highlight em,.final-text strong{color:#7a5410!important}
+.warn em{font-style:normal;color:#9c2f22!important}
+.warn p{color:rgba(96,44,32,.92)!important}
+.card,.phrase{background:rgba(52,58,94,.05)!important;border-color:rgba(52,58,94,.14)!important}
+.card:hover,.phrase:hover{background:rgba(52,58,94,.09)!important;border-color:rgba(52,58,94,.25)!important}
+.card-title{color:#242844!important}.card-text{color:rgba(36,40,68,.9)!important}
+.phrase-icon{color:#7a5410!important}
+.phrase-said{color:#242844!important}
+.reply-text{color:rgba(36,40,68,.92)!important}
+.reply-label{color:#146239!important}
+.highlight{background:linear-gradient(135deg,rgba(82,97,194,.08),rgba(148,103,23,.07))!important;border-color:rgba(52,58,94,.16)!important}
+.highlight p{color:rgba(36,40,68,.9)!important}
+.warn{background:linear-gradient(135deg,rgba(178,60,46,.10),rgba(200,120,40,.05))!important;border-color:rgba(178,60,46,.26)!important}
+.question-card{background:linear-gradient(135deg,rgba(82,97,194,.08),rgba(148,103,23,.06))!important;border-color:rgba(52,58,94,.15)!important}
+.col-label{color:#242844!important}
+.col.bad .col-label{color:#9c2f22!important}
+.col.good .col-label{color:#146239!important}
+.col.good{background:rgba(31,122,77,.07)!important;border-color:rgba(31,122,77,.22)!important}
+.col.bad{background:rgba(178,60,46,.06)!important;border-color:rgba(178,60,46,.20)!important}
+.col-text{color:rgba(36,40,68,.9)!important}
+.col-note{color:rgba(52,58,94,.8)!important}
+.final-text{color:rgba(52,58,94,.9)!important}
+.nebula::before{background:radial-gradient(ellipse,rgba(150,140,220,.16) 0%,rgba(120,150,230,.09) 35%,transparent 70%)!important}
+.nebula::after{background:radial-gradient(ellipse,rgba(220,150,180,.10) 0%,transparent 60%)!important}
+.shoot{background:#7a5fbe!important}
+.shoot::after{background:linear-gradient(to left,#7a5fbe,transparent)!important}
+.read-toggle{color:#4a4f78!important;border-color:rgba(52,58,94,.25)!important}
+.read-toggle:hover{background:rgba(148,103,23,.10)!important;border-color:rgba(148,103,23,.4)!important;color:#2c2c2c!important}
+.read-toggle.active{background:rgba(148,103,23,.16)!important;border-color:rgba(148,103,23,.55)!important;color:#7a5410!important}
+.soft{background:linear-gradient(135deg,rgba(110,200,160,.08),rgba(138,176,255,.05));border:1px solid rgba(110,200,160,.22);border-radius:20px;padding:32px 30px;margin-top:20px;position:relative;overflow:hidden}
+.soft p{font-size:15px;font-weight:300;line-height:1.85;color:#146239;margin:0}
+.soft em{font-style:normal;color:#146239}
+.quote-block{padding:28px 28px;border-left:2px solid rgba(148,103,23,.45);margin:24px 0;background:rgba(212,175,110,.08);border-radius:0 16px 16px 0}
+.quote-block p{font-family:'Cormorant Garamond',serif;font-weight:400;font-style:italic;font-size:18px;line-height:1.6;color:rgba(36,40,68,.94);margin-bottom:10px}
+.qa{font-size:11px;font-weight:400;letter-spacing:0.14em;text-transform:uppercase;color:#7a5410}
+.key-tag{display:inline-block;font-size:9.5px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:#7a5410;background:rgba(212,175,110,.14);border:1px solid rgba(212,175,110,.4);border-radius:100px;padding:3px 10px;margin-left:10px;vertical-align:middle}
+.rule-num{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:15px;color:rgba(52,58,94,.5);margin-right:8px}
+.safin-note{font-size:12.5px;font-weight:300;font-style:italic;color:rgba(52,58,94,.68);margin-top:8px}
+.hero-author{font-size:11px;font-weight:400;letter-spacing:0.18em;text-transform:uppercase;color:rgba(52,58,94,.85);margin-top:18px}
+.reply{margin-top:14px;padding-top:14px;border-top:1px solid rgba(31,122,77,.32)}
+.reply-label{font-family:'Montserrat',sans-serif;font-size:12px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:#146239;margin-bottom:10px}
+.reply-text{font-family:'Montserrat',sans-serif;font-style:normal;font-size:15px;font-weight:400;line-height:1.75;color:rgba(36,40,68,.92)}
+.num-list{display:grid;gap:10px;margin-top:20px}
+.num-row{display:flex;gap:14px;align-items:flex-start;background:rgba(52,58,94,.05);border:1px solid rgba(52,58,94,.13);border-radius:14px;padding:16px 18px}
+.num-badge{flex-shrink:0;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:13px;color:#7a5410;background:rgba(212,175,110,.16);border:1px solid rgba(212,175,110,.45)}
+.num-text{font-size:14.5px;font-weight:300;line-height:1.75;color:rgba(36,40,68,.9)}
+.page-subtitle{text-wrap:balance}
+</style><style>.sl-vocab{display:none}html[data-sl-lang="de"] .sl-vocab{display:block}</style>
+<style>.sl-vocab{display:none}html[data-sl-lang="de"] .sl-vocab{display:block}</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+<div class="nebula"></div>
+
+<div class="content">
+  <div class="header">
+    <a class="back" href="index.html">Home</a>
+    <span class="page-logo">Starlight</span>
+  </div>
+
+  <h1 class="page-title">Простір і час</h1>
+  <p class="page-subtitle">Форми нашого споглядання: чому геометрія точна, а речі в собі нам невідомі</p>
+
+  <!-- Hero -->
+  <div class="section" style="animation-delay:.9s">
+    <div class="hero-quote">
+      <div class="hero-text">Простір і час — не властивості речей у собі, а форми нашого споглядання.</div>
+      <div class="hero-author">Іммануїл Кант · «Три критики»</div>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Трансцендентальна естетика -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Трансцендентальна естетика</h2>
+    <p>Хоч би як ми ставилися до предметів, безпосередньо нас пов'язує з ними <strong>споглядання</strong> — наочне уявлення. Воно виникає, коли нам дано предмет, а дано його тоді, коли він діє на душу.</p>
+    <p><strong>Чуттєвість</strong> — це сприйнятливість, здатність отримувати уявлення завдяки дії предметів. Через неї предмети нам даються, а <strong>розсудок</strong> їх мислить і породжує поняття. Усяке мислення, прямо чи опосередковано, спирається на споглядання.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Явище: зміст і форма -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Явище: зміст і форма</h2>
+    <p><strong>Відчуття</strong> — це дія предмета на здатність уявлення. Невизначений предмет дослідного споглядання називають <strong>явищем</strong>. У явищі розрізняють:</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">1</div><div class="num-text"><strong>зміст</strong> — те, що відповідає відчуттю; він дається апостеріорі;</div></div>
+      <div class="num-row"><div class="num-badge">2</div><div class="num-text"><strong>форму</strong> — те, що впорядковує многоманітний зміст. Вона не може бути відчуттям, тож перебуває в душі апріорі.</div></div>
+    </div>
+    <p>Уявлення без домішки відчуттів називають <strong>чистими</strong>.</p>
+    <p><strong>Приклад.</strong> Прибери з уявлення про тіло все, що мислить розсудок (сутність, силу, подільність), і все, що належить до відчуття (непроникність, твердість, колір). Залишаться <strong>протяжність і обриси</strong> — чисте споглядання, форма чуттєвості.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Дві чисті форми -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Дві чисті форми</h2>
+    <p>Науку про принципи апріорної чуттєвості я називаю <strong>трансцендентальною естетикою</strong>. Це перша частина загального вчення, а друга — <strong>трансцендентальна логіка</strong>, про принципи чистого мислення.</p>
+    <div class="highlight"><p>Якщо виокремити з дослідного споглядання все, що мислить розсудок, і все відчутне, отримаємо дві чисті форми споглядання як принципи апріорного пізнання: <strong>простір і час</strong>.</p></div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Зовнішнє та внутрішнє чуття -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Зовнішнє та внутрішнє чуття</h2>
+    <p><strong>Зовнішнім чуттям</strong> ми уявляємо предмети поза нами, у просторі — в ньому визначаються фігура, величина та взаємне відношення. <strong>Внутрішнє чуття</strong> дає душі самоспоглядання, але не образ самої душі. Його форма — <strong>час</strong>: усе внутрішнє уявляється у відношеннях часу.</p>
+    <p>Простір не можна уявити всередині нас, а час — поза нами.</p>
+    <div class="question-card">
+      <div class="question-label">Запитання</div>
+      <div class="question-main">Що таке простір і час: властивості самих речей чи властивості нашої форми уявлення, які залежать від душі?</div>
+    </div>
+    <p>Щоб це вирішити, треба «<strong>викласти</strong>» поняття простору — ясно уявити, що в нього входить. Тоді виявляються чотири риси.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Простір: чотири риси -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Простір: чотири риси</h2>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">1</div><div class="num-text"><strong>Це не дослідне поняття</strong>, відвернуте від зовнішніх вражень. Щоб відносити відчуття до чогось поза нами, в іншому місці, й уявляти їх поруч одне з одним, уявлення простору вже мусить бути в нас. Явище можливе тільки за нього.</div></div>
+      <div class="num-row"><div class="num-badge">2</div><div class="num-text"><strong>Це необхідне апріорне уявлення</strong>, що лежить в основі всіх зовнішніх явищ. Не можна уявити, що простору немає, хоча легко уявити, що в ньому немає предметів. Він — умова можливості явищ, а не їхнє породження.</div></div>
+      <div class="num-row"><div class="num-badge">3</div><div class="num-text"><strong>Це не загальне (дискурсивне) поняття, а чисте споглядання.</strong> Уявити можна тільки один простір, а «багато просторів» — лише частини єдиного: вони не передують цілому як складники, а мисляться в ньому. Тому всі поняття про простір мають в основі апріорне споглядання. Геометричні положення (наприклад, у трикутнику дві сторони разом більші за третю) виводяться не із загальних понять лінії та трикутника, а зі споглядання — з <strong>аподиктичною</strong> достовірністю.</div></div>
+      <div class="num-row"><div class="num-badge">4</div><div class="num-text"><strong>Це нескінченна величина, яку нам подано.</strong> Поняття містить під собою нескінченну безліч можливих уявлень, але не містить у собі нескінченної безлічі уявлень. А простір мислиться саме таким, що містить безліч у собі: усі його частини існують разом. Отже, він — споглядання, а не поняття.</div></div>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Чому можлива геометрія -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Чому можлива геометрія</h2>
+    <p><strong>Трансцендентальний виклад</strong> — це пояснення поняття як принципу, з якого можна вивести можливість синтетичних апріорних пізнань. Геометрія визначає властивості простору синтетично й апріорі. Яким має бути простір, щоб це було можливо?</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">1</div><div class="num-text">Уявленням, адже з понять синтез не виводиться.</div></div>
+      <div class="num-row"><div class="num-badge">2</div><div class="num-text">Апріорним, раніше за будь-яке сприймання: чистим, а не дослідним спогляданням.</div></div>
+    </div>
+    <p>Геометричні положення аподиктичні (наприклад, «простір має три виміри»), тож із досвіду їх не отримати.</p>
+    <div class="question-card">
+      <div class="question-label">Загадка</div>
+      <div class="question-main">Як зовнішнє уявлення може бути в душі раніше, ніж самі предмети?</div>
+    </div>
+    <p>Тільки як <strong>формальна властивість суб'єкта</strong>, спосіб приймати дію зовнішніх предметів — тобто форма зовнішнього чуття. Так стає зрозуміло, чому можлива геометрія.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Що випливає про простір -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Що випливає про простір</h2>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">1</div><div class="num-text"><strong>Простір не є властивістю речей у собі</strong>: жодне визначення речей, ні абсолютне, ні відносне, не передує їхньому буттю.</div></div>
+      <div class="num-row"><div class="num-badge">2</div><div class="num-text"><strong>Простір — форма всіх явищ зовнішніх чуттів</strong>, суб'єктивна умова чуттєвості, і тільки за неї можливе зовнішнє споглядання.</div></div>
+    </div>
+    <p>Тому про простір і протяжні істоти ми говоримо лише «<strong>з людської точки зору</strong>». Прибери умову нашого способу сприймання — і уявлення простору вже нічого не значить. Простір охоплює всі явища, але не речі в собі.</p>
+    <p>Судження «всі речі існують поруч у просторі» правильне тільки з умовою: «всі речі <strong>як зовнішні явища</strong>».</p>
+    <div class="highlight"><p>Простір має <strong>емпіричну реальність</strong> (він об'єктивно значущий для всякого можливого досвіду) і водночас <strong>трансцендентальну ідеальність</strong>: він ніщо, якщо відвернутися від умови досвіду й запитати про речі в собі.</p></div>
+    <p>Простір — єдине зовнішнє уявлення, яке можна назвати апріорно об'єктивним і яке дає синтетичні судження. Кольори, смак, тепло — не форми, а зміни суб'єкта: в різних людей вони можуть бути різними. Тож троянда «одного кольору» для всіх — ілюзія.</p>
+    <p>Наше вчення має нагадати: те, що ми уявляємо в просторі, — не речі в собі. Предмети в собі нам невідомі, а «зовнішні предмети» — лише уявлення нашої чуттєвості, форма яких — простір. Істинний корелят, <strong>річ у собі</strong>, ми не пізнаємо, та й у досвіді про нього не постає запитання.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Час: п'ять тверджень -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Час: п'ять тверджень</h2>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">1</div><div class="num-text"><strong>Не дослідне поняття</strong>: одночасність і послідовність ми помічаємо лише тому, що уявлення часу вже є.</div></div>
+      <div class="num-row"><div class="num-badge">2</div><div class="num-text"><strong>Необхідне уявлення</strong>, яке передує всім спогляданням: від часу не можна відвернутися, хоч від явищ — можна.</div></div>
+      <div class="num-row"><div class="num-badge">3</div><div class="num-text">На цій необхідності ґрунтуються <strong>аподиктичні положення</strong> про час: він має один вимір, різні часи існують не разом, а один за одним (тоді як різні простори — разом). Ці правила не з досвіду, а є умовами досвіду.</div></div>
+      <div class="num-row"><div class="num-badge">4</div><div class="num-text"><strong>Не загальне поняття, а чиста форма чуттєвого споглядання</strong>: різні часи — частини одного й того самого часу.</div></div>
+      <div class="num-row"><div class="num-badge">5</div><div class="num-text"><strong>Нескінченність часу</strong> означає, що всякий визначений час отримують, обмежуючи єдиний час. Тому первісне уявлення часу подане як необмежене — отже, воно мусить бути спогляданням, а не поняттям.</div></div>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Зміна і рух -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Зміна і рух</h2>
+    <p>Поняття <strong>зміни</strong> та <strong>руху</strong> можливі тільки через уявлення часу. Зміна — це поєднання протилежних визначень в одній речі (буття й небуття в одному й тому самому місці), а таке поєднання можливе лише в часі, коли одне йде після другого. Так пояснюється чимало синтетичних апріорних пізнань і основа плідного вчення про рух.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Три висновки про час -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Три висновки про час</h2>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">1</div><div class="num-text"><strong>Час не існує сам по собі</strong> й не є визначенням речей. Інакше він був би «дійсним, хоч і не є дійсним предметом», і не міг би передувати предметам як умова та пізнаватися апріорі.</div></div>
+      <div class="num-row"><div class="num-badge">2</div><div class="num-text"><strong>Час — форма внутрішнього чуття</strong>, самоспоглядання та наших станів. Він визначає не зовнішні явища (ні фігури, ні місця), а відношення уявлень усередині нас. Образу у внутрішнього чуття немає, тож ми за аналогією уявляємо час <strong>нескінченною лінією</strong>: вимір один, а різниця в тому, що частини лінії існують разом, а часи — послідовно.</div></div>
+      <div class="num-row"><div class="num-badge">3</div><div class="num-text"><strong>Час — формальна апріорна умова всякого явища взагалі.</strong> Простір — умова зовнішніх явищ, а всі уявлення (зовнішні чи ні) як стани душі належать до внутрішнього чуття й підпорядковані часові. Тому всі явища взагалі існують у часі.</div></div>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Реальний і водночас ідеальний -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Реальний і водночас ідеальний</h2>
+    <p>Якщо відвернутися від нашого способу самоспоглядання, час нічого не значить: об'єктивне значення він має тільки для явищ.</p>
+    <div class="compare">
+      <div class="col bad">
+        <div class="col-label">Не можна сказати</div>
+        <div class="col-text">«Всі речі існують у часі».</div>
+      </div>
+      <div class="col good">
+        <div class="col-label">Можна сказати</div>
+        <div class="col-text">«Всі речі <strong>як явища</strong> існують у часі».</div>
+      </div>
+    </div>
+    <div class="highlight"><p>Отже, час має <strong>емпіричну реальність</strong> (він об'єктивно значущий для всякого досвіду) і <strong>трансцендентальну ідеальність</strong>: поза умовами чуттєвого уявлення він «ніщо».</p></div>
+    <p>Ідеальність не означає, що чуття нас обманюють. Явище з ознаками простору й часу реальне, поки ми маємо справу з предметом досвіду.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Заперечення і відповідь -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Заперечення і відповідь</h2>
+    <div class="question-card">
+      <div class="question-label">Заперечення</div>
+      <div class="question-main">Зміни — безсумнівний факт: ми переживаємо, як одні внутрішні уявлення змінюються іншими. Зміна можлива лише в часі — то хіба час не щось дійсне?</div>
+    </div>
+    <p>Так, час дійсний — як форма внутрішнього уявлення: «<strong>не як предмет, а як спосіб уявляти себе як предмет</strong>». Він реальний для внутрішнього досвіду, але не абсолютно.</p>
+    <p>Заперечують одностайно, бо ідеальність простору приймають, а ідеальність часу — ні: зовнішні предмети ще можуть бути «просто видимістю», а внутрішнє, моє власне «я», здається безсумнівним. Але й те, й те — <strong>явища</strong>, а в явища дві сторони:</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">1</div><div class="num-text">предмет сам у собі — про нього ми нічого достовірного сказати не можемо;</div></div>
+      <div class="num-row"><div class="num-badge">2</div><div class="num-text">форма, в якій ми його уявляємо, — її треба шукати в суб'єкті.</div></div>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Два джерела апріорних знань -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Два джерела апріорних знань</h2>
+    <div class="highlight"><p>Простір і час — <strong>два джерела</strong> синтетичних апріорних пізнань (приклад — математика). Це форми чуттєвого споглядання, які можна застосувати тільки до явищ, а не до речей у собі.</p></div>
+    <p>Достовірності досвіду це не підриває. А ті, хто приймає абсолютну реальність простору й часу, мусять вибрати:</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">або припустити «<strong>дві вічні самостійні нісенітниці</strong>» (простір і час як сутності);</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">або, вважаючи їх неясними відношеннями, виведеними з досвіду, втратити аподиктичність математики.</div></div>
+    </div>
+    <p>Це вчення усуває обидві труднощі. Трансцендентальна естетика має справу лише з цими двома формами. Рух і зміна вже передбачають досвід (щось рухоме, щось, що змінюється), тому до апріорних даних вони не входять.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Тільки явища -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Тільки явища</h2>
+    <p>Усяке наше споглядання — це уявлення <strong>явища</strong>. Речі не такі, якими з'являються нам. Якби знищити суб'єктивну властивість чуттів, зникли б усі властивості й відношення предметів, і навіть простір та час.</p>
+    <p>Що відбувається з предметами в собі, нам невідомо. Ми знаємо лише спосіб, яким їх сприймаємо, — обов'язковий для людини, але не обов'язково для всякої істоти. Чисті форми цього способу — простір і час, а зміст — відчуття.</p>
+    <div class="highlight"><p>Хоч би яким ясним було явище, ми не наблизимося до речей у собі.</p></div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Проти Лейбніца і Вольфа -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Проти Лейбніца і Вольфа</h2>
+    <p>Погляд <strong>Лейбніца</strong> й <strong>Вольфа</strong>, ніби чуттєвість — лише неясне уявлення про речі, помилковий. Різниця між чуттєвим і розсудковим не логічна (ясно чи неясно), а <strong>трансцендентальна</strong>: за походженням і змістом. Якби прибрати наші суб'єктивні властивості, ми не змогли б уявляти предмет з тими ознаками, які дала чуттєвість.</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Поняття права</strong> однакове в простої людини та в теоретика (різниться лише ясність), і воно не чуттєве: вказує на властивість дій самих по собі.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Уявлення про тіло</strong> говорить тільки про явище.</div></div>
+    </div>
+    <p>Відрізняти «істотне для чуттєвості взагалі» від «випадкового для будови того чи іншого чуття» — це поділ, узятий із досвіду. Якщо ним обмежитися, наше трансцендентальне розрізнення втрачає сенс.</p>
+    <p><strong>Веселка.</strong> У фізичному сенсі можна сказати, що веселка — «явище під час дощу», а дощ — «річ у собі». Та трансцендентально і краплі, і їхня кругла форма, і простір, у якому вони падають, — лише видозміни нашої чуттєвості, а «<strong>трансцендентальний предмет</strong>» нам невідомий.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Достовірна теорія, а не гіпотеза -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Достовірна теорія, а не гіпотеза</h2>
+    <p>Естетика — не ймовірна гіпотеза, а <strong>достовірна теорія</strong>. Припустімо, що простір і час об'єктивні самі по собі. Але геометрія дає аподиктичні синтетичні судження — звідки вони?</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">1</div><div class="num-text">Поняття дають лише аналітичне.</div></div>
+      <div class="num-row"><div class="num-badge">2</div><div class="num-text">Досвід — тільки випадкове, а не всезагальне.</div></div>
+      <div class="num-row"><div class="num-badge">3</div><div class="num-text">Залишається <strong>споглядання</strong>.</div></div>
+    </div>
+    <p>Спробуй вивести з поняття прямих ліній положення «дві прямі не обмежують простору» (або «три прямі утворюють фігуру») — не вийде. Доведеться звернутися до наочного уявлення, як і роблять у геометрії. Отже, предмет дано нам у спогляданні, а це споглядання мусить бути чистим, апріорним, бо дослідне не дає необхідності.</p>
+    <p>Якби в нас не було здатності наочно уявляти апріорі, якби ця суб'єктивна умова не була загальною умовою можливості предметів зовнішнього споглядання і сам трикутник був річчю в собі, то як можна було б стверджувати, що необхідне в нашій побудові трикутника притаманне самому трикутнику?</p>
+    <div class="highlight"><p>Отже, простір і час — <strong>необхідні</strong>, а не ймовірні умови всякого досвіду. Це суб'єктивні умови нашого уявлення: ми маємо справу з предметами лише як з явищами, а про річ у собі нічого вирішити не можна.</p></div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Лише відношення -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Лише відношення</h2>
+    <p>Є й другий довід. Усе в нашому пізнанні, що стосується споглядань (крім почуття задоволення й незадоволення та волі, які не є пізнанням), має справу лише з:</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">просторовими відношеннями (<strong>протяжність</strong>);</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">зміною місць (<strong>рух</strong>);</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">законами руху (<strong>сили</strong>).</div></div>
+    </div>
+    <p>Але що саме перебуває в місці або що діє в речах, цим не сказано. Відношення не охоплюють річ у собі: зовнішнє чуття знайомить нас тільки з відношенням предмета до суб'єкта, а не з його внутрішньою стороною. Те саме з внутрішнім чуттям: час охоплює лише послідовність та одночасність.</p>
+    <p>Перед усяким мисленням стоїть споглядання, точніше, його форма, а значить, внутрішнє чуття своєю формою передує мисленню. Усе, що уявляє чуття, — явище. Отже, внутрішнє чуття уявляє суб'єкта тільки як <strong>явище</strong>, а не таким, яким він існує.</p>
+    <div class="question-card">
+      <div class="question-label">Складність</div>
+      <div class="question-main">Як суб'єкт може внутрішньо уявляти самого себе?</div>
+    </div>
+    <p>Ця складність невіддільна від будь-якої теорії. Свідомість себе — це просте уявлення «<strong>Я</strong>». У людини свідомість сприймає тільки той зміст, який дано, а це чуттєвий спосіб. Тому душа уявляє себе не безпосередньо, а в тому вигляді, в якому отримує враження зсередини: такою, якою з'являється, а не якою існує.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Явище — не видимість -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Явище — не видимість</h2>
+    <p>Коли я кажу, що в просторі й часі споглядання зовнішніх предметів і самоспоглядання душі уявляють і те, й те так, як воно діє на наші чуття, тобто як воно з'являється, — це не означає, що ці предмети лише видимість.</p>
+    <p>Явище передбачає дійсність і предметів, і їхніх властивостей. Важливо тільки розрізняти <strong>предмет як явище</strong> і <strong>річ у собі</strong>. Було б «<strong>непростимою помилкою вважати явище простою видимістю</strong>».</p>
+    <p>До видимості якраз прийшли б ті, хто приписує формам уявлення об'єктивну реальність. Тоді довелося б прийняти дві нескінченні речі, простір і час, — не сутності й не властивості, а необхідні умови буття всього. І тоді <strong>Берклі</strong> мав би рацію, а «навіть власне існування» залежало б від такої «неможливої речі», як час.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Споглядання вищої істоти -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Споглядання вищої істоти</h2>
+    <p>Споглядання найвищої істоти (предмета природного богослов'я) зазвичай вважають вільним від простору й часу. Але на якій підставі, якщо це форми речей у собі, які залишаються, навіть коли речей не стане? Тоді вони були б умовами буття взагалі й передували б Богові.</p>
+    <p>Залишається вважати їх суб'єктивними формами наших внутрішніх і зовнішніх уявлень. Вони «<strong>чуттєві</strong>», бо буття уявленого предмета від них не залежить (таку творчу силу має лише верховна істота), а самі вони залежать від дії предмета.</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">Наш спосіб споглядання — <strong>похідний</strong> (intuitus derivativus), а не <strong>первісний</strong> (intuitus originarius).</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">«<strong>Розсудкове споглядання</strong>» можна приписати лише верховній істоті, а не істоті, залежній і в бутті, і в способі уявлення.</div></div>
+    </div>
+    <p>Це зауваження — тільки пояснення, а не головний мотив теорії.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Перший крок -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Перший крок</h2>
+    <p>Зроблено перший крок до розв'язання загального завдання («<strong>як можливі синтетичні судження апріорі?</strong>»). Чисті споглядання простору та часу дають змогу в апріорних судженнях виходити за межі поняття й синтетично поєднувати те, чого в самому понятті немає.</p>
+    <div class="highlight"><p>Але такі судження стосуються тільки предметів чуттів і мають значення лише для предметів можливого досвіду.</p></div>
+    <div class="final-quote">
+      <div class="final-text">Простір і час дають нам точні апріорні знання, та лише про явища, а не про речі в собі.</div>
+    </div>
+  </div>
+
+  <div class="sl-vocab" lang="de">
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Top-Wörter dieser Lektion</h2>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">1</div><div class="num-text"><strong>der Raum, Räume</strong> — <span lang="uk">простір</span><br>Im Raum gibt es Platz für viele Dinge.</div></div>
+      <div class="num-row"><div class="num-badge">2</div><div class="num-text"><strong>die Anschauung, -en</strong> — <span lang="uk">споглядання</span><br>Ohne Anschauung bleibt ein Begriff oft nur ein leeres Wort.</div></div>
+      <div class="num-row"><div class="num-badge">3</div><div class="num-text"><strong>die Erscheinung, -en</strong> — <span lang="uk">явище</span><br>Ein Regenbogen ist eine schöne Erscheinung am Himmel.</div></div>
+      <div class="num-row"><div class="num-badge">4</div><div class="num-text"><strong>die Sinnlichkeit (ohne Plural)</strong> — <span lang="uk">чуттєвість</span><br>Die Sinnlichkeit liefert dem Verstand das Material.</div></div>
+      <div class="num-row"><div class="num-badge">5</div><div class="num-text"><strong>die Vorstellung, -en</strong> — <span lang="uk">уявлення</span><br>Meine Vorstellung vom Meer war ganz anders.</div></div>
+      <div class="num-row"><div class="num-badge">6</div><div class="num-text"><strong>die Bedingung, -en</strong> — <span lang="uk">умова</span><br>Guter Schlaf ist eine Bedingung für das Lernen.</div></div>
+      <div class="num-row"><div class="num-badge">7</div><div class="num-text"><strong>die Eigenschaft, -en</strong> — <span lang="uk">властивість</span><br>Geduld ist eine gute Eigenschaft beim Lernen.</div></div>
+      <div class="num-row"><div class="num-badge">8</div><div class="num-text"><strong>die Veränderung, -en</strong> — <span lang="uk">зміна</span><br>Jede Veränderung braucht ein bisschen Zeit.</div></div>
+      <div class="num-row"><div class="num-badge">9</div><div class="num-text"><strong>gleichzeitig</strong> — <span lang="uk">одночасний, одночасно</span><br>Man kann nicht gleichzeitig lesen und fest schlafen.</div></div>
+      <div class="num-row"><div class="num-badge">10</div><div class="num-text"><strong>wirklich</strong> — <span lang="uk">дійсний, справжній</span><br>Ist das wirklich passiert oder nur ein Traum?</div></div>
+    </div>
+  </div>
+  </div>
+
+</div>
+<script>
+const canvas=document.getElementById('stars'),ctx=canvas.getContext('2d');
+let W,H,stars=[],mx=0,my=0;
+function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight}
+resize();window.addEventListener('resize',()=>{resize();build()});
+function rand(a,b){return a+Math.random()*(b-a)}
+function build(){stars=[];const N=Math.floor(W*H/1800);for(let i=0;i<N;i++)stars.push({x:rand(0,W),y:rand(0,H),r:rand(.2,1.6),ts:rand(.004,.018),to:rand(0,Math.PI*2),b:rand(.3,1),col:Math.random()<.15?'#b9b7d6':Math.random()<.1?'#d7c9a4':'#b4bdd8',px:rand(.01,.06)})}
+build();
+document.addEventListener('mousemove',e=>{mx=(e.clientX/W-.5)*2;my=(e.clientY/H-.5)*2});
+let t=0;
+function draw(){ctx.clearRect(0,0,W,H);t+=.016;stars.forEach(s=>{const tw=.5+.5*Math.sin(t*s.ts*60+s.to),a=s.b*(.3+.7*tw),px=s.x+mx*s.px*W*.02,py=s.y+my*s.px*H*.02;ctx.beginPath();ctx.arc(px,py,s.r,0,Math.PI*2);ctx.fillStyle=s.col;ctx.globalAlpha=a;ctx.fill();ctx.globalAlpha=1});requestAnimationFrame(draw)}draw();
+function shootStar(){const el=document.createElement('div');el.className='shoot';const sx=rand(W*.1,W*.9),sy=rand(H*.05,H*.4),ang=rand(15,45),dist=rand(200,400),dur=rand(600,1000);el.style.cssText='left:'+sx+'px;top:'+sy+'px;';document.body.appendChild(el);const rad=ang*Math.PI/180;el.animate([{transform:'translate(0,0)',opacity:1},{transform:'translate('+dist*Math.cos(rad)+'px,'+dist*Math.sin(rad)+'px)',opacity:0}],{duration:dur,easing:'ease-in',fill:'forwards'}).onfinish=()=>el.remove()}
+function sched(){shootStar();setTimeout(sched,rand(4000,12000))}setTimeout(sched,3000);
+</script>
+<script>/*sl-readv2*/(function(){try{if(!localStorage.getItem("sl-migrated-v2")){var rm=[];for(var i=0;i<localStorage.length;i++){var sk=localStorage.key(i);if(sk&&sk.indexOf("sl-read-")===0)rm.push(sk);}rm.forEach(function(sk){localStorage.removeItem(sk)});localStorage.setItem("sl-migrated-v2","1");}document.querySelectorAll("a.nav-card").forEach(function(c){var h=c.getAttribute("href");if(h&&localStorage.getItem("sl-read-"+h))c.classList.add("read");});var k=location.pathname.split("/").pop();if(k&&k!=="index.html"&&k!==""){var content=document.querySelector(".content");if(content){var key="sl-read-"+k;var btn=document.createElement("button");btn.className="read-toggle";var update=function(){var isRead=!!localStorage.getItem(key);btn.textContent=isRead?"✓ Прочитано":"Позначити прочитаним";btn.classList.toggle("active",isRead);};btn.onclick=function(){if(localStorage.getItem(key))localStorage.removeItem(key);else localStorage.setItem(key,Date.now());update();};update();content.appendChild(btn);}}}catch(e){}})();</script>
+<script src="nav-drawer.js" defer></script>
+<script src="lang.js" defer></script>
+</body>
+</html>

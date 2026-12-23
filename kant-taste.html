@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<script src="theme.js" data-native="light"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Starlight — Кант: Що таке прекрасне</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Montserrat:wght@100;200;300;400&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{width:100%;min-height:100%;background:#edecf3;font-family:'Montserrat',sans-serif;color:rgba(52,58,94,.85);scroll-behavior:smooth}
+body{min-height:100vh;position:relative;overflow-x:hidden}
+canvas{position:fixed;inset:0;z-index:0}
+.nebula{position:fixed;inset:0;z-index:1;pointer-events:none}
+.nebula::before{content:'';position:absolute;width:70vw;height:70vw;top:50%;left:50%;transform:translate(-50%,-50%);background:radial-gradient(ellipse,rgba(120,160,200,.20) 0%,rgba(80,120,180,.12) 35%,transparent 70%);border-radius:50%;animation:breath 8s ease-in-out infinite alternate}
+.nebula::after{content:'';position:absolute;width:40vw;height:60vw;top:30%;left:60%;transform:translate(-50%,-50%);background:radial-gradient(ellipse,rgba(212,175,110,.16) 0%,transparent 60%);border-radius:50%;animation:breath 11s ease-in-out infinite alternate-reverse}
+@keyframes breath{from{transform:translate(-50%,-50%) scale(1)}to{transform:translate(-50%,-50%) scale(1.15)}}
+
+.content{position:relative;z-index:10;max-width:860px;margin:0 auto;padding:60px 32px 100px}
+.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:72px;opacity:0;animation:riseIn 1s .2s ease forwards}
+.back{font-size:11px;font-weight:400;letter-spacing:0.16em;color:rgba(52,58,94,.75);text-transform:uppercase;text-decoration:none;transition:color .4s;padding-bottom:4px;border-bottom:1px solid transparent}
+.back:hover{color:rgba(52,58,94,.9);border-bottom-color:rgba(52,58,94,.3)}
+.page-logo{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:24px;letter-spacing:.15em;color:transparent;background:linear-gradient(135deg,#8ab0ff,#c8d8ff,#fff,#d4af6e);-webkit-background-clip:text;background-clip:text}
+
+.page-title{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(42px,8vw,72px);letter-spacing:.1em;color:transparent;background:linear-gradient(135deg,#8ab0ff 0%,#c8d8ff 30%,#fff 50%,#d4af6e 70%,#c8d8ff 100%);-webkit-background-clip:text;background-clip:text;text-align:center;margin-bottom:16px;opacity:0;animation:riseIn 1.2s .4s ease forwards}
+.page-subtitle{text-align:center;font-size:12px;font-weight:400;letter-spacing:0.16em;color:rgba(52,58,94,.75);text-transform:uppercase;margin-bottom:64px;opacity:0;animation:riseIn 1s .7s ease forwards}
+
+.divider{display:flex;align-items:center;gap:16px;justify-content:center;margin:48px 0}
+.div-dot{width:3px;height:3px;border-radius:50%;background:rgba(52,58,94,.3)}
+.div-dot.big{width:5px;height:5px;background:rgba(52,58,94,.6);box-shadow:0 0 8px rgba(52,58,94,.3)}
+.div-line{width:60px;height:1px;background:linear-gradient(to right,transparent,rgba(52,58,94,.2),transparent)}
+
+.section{opacity:0;animation:riseIn 1s ease forwards;margin-bottom:56px}
+.section-title{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(24px,4vw,32px);letter-spacing:.08em;color:rgba(36,40,68,1);margin-bottom:24px;position:relative;padding-left:20px}
+.section-title::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:6px;height:6px;border-radius:50%;background:#8ab0ff;box-shadow:0 0 12px #8ab0ff}
+.section p{font-size:15px;font-weight:300;line-height:1.85;color:rgba(36,40,68,.9);margin-bottom:16px}
+.section p a{color:#3f4a9e;text-decoration:none;border-bottom:1px solid rgba(138,176,255,.35)}
+.section p a:hover{color:#3f4a9e}
+
+.hero-quote{text-align:center;padding:40px 20px;margin-bottom:24px;position:relative}
+.hero-quote::before,.hero-quote::after{content:'';position:absolute;left:50%;transform:translateX(-50%);width:80px;height:1px;background:linear-gradient(to right,transparent,rgba(212,175,110,.4),transparent)}
+.hero-quote::before{top:0}.hero-quote::after{bottom:0}
+.hero-text{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(22px,3.6vw,32px);line-height:1.4;color:transparent;background:linear-gradient(135deg,#8ab0ff,#c8d8ff,#fff,#d4af6e);-webkit-background-clip:text;background-clip:text;margin-bottom:18px}
+
+.phrases{display:grid;grid-template-columns:1fr;gap:16px;margin-top:20px}
+.phrase{background:rgba(52,58,94,.06);border:1px solid rgba(52,58,94,.14);border-radius:16px;padding:28px;transition:all .4s;position:relative;overflow:hidden;display:flex;gap:22px;align-items:flex-start}
+.phrase::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent);opacity:0;transition:opacity .4s}
+.phrase:hover{background:rgba(52,58,94,.10);border-color:rgba(52,58,94,.25);transform:translateY(-4px)}
+.phrase:hover::before{opacity:1}
+.phrase-icon{font-size:28px;flex-shrink:0;width:36px;text-align:center}
+.phrase-body{flex:1;min-width:0}
+.phrase-said{font-family:'Cormorant Garamond',serif;font-weight:400;font-style:italic;font-size:17px;line-height:1.5;color:rgba(36,40,68,.92);margin-bottom:12px}
+.reply-label{font-size:12px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:#3c6352;margin-bottom:6px}
+.reply-text{font-size:14px;font-weight:300;line-height:1.75;color:rgba(36,40,68,.9)}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;margin-top:20px}
+.card{background:rgba(52,58,94,.06);border:1px solid rgba(52,58,94,.14);border-radius:16px;padding:28px 24px;transition:all .4s;position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent);opacity:0;transition:opacity .4s}
+.card:hover{background:rgba(52,58,94,.10);border-color:rgba(52,58,94,.25);transform:translateY(-4px)}
+.card:hover::before{opacity:1}
+.card-icon{font-size:28px;margin-bottom:14px;display:block}
+.card-title{font-family:'Cormorant Garamond',serif;font-weight:400;font-size:18px;letter-spacing:.05em;color:rgba(36,40,68,.95);margin-bottom:10px}
+.card-text{font-size:14px;font-weight:300;line-height:1.75;color:rgba(36,40,68,.9)}
+
+.highlight{background:linear-gradient(135deg,rgba(138,176,255,.10),rgba(212,175,110,.07));border:1px solid rgba(138,176,255,.20);border-radius:20px;padding:36px 32px;margin-top:20px;position:relative;overflow:hidden}
+.highlight::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent)}
+.highlight p{font-size:15px;font-weight:300;line-height:1.85;color:rgba(36,40,68,.92);margin:0}
+.highlight em{font-style:normal;color:#7a5410}
+
+.warn{background:linear-gradient(135deg,rgba(178,60,46,.10),rgba(200,120,40,.05));border:1px solid rgba(178,60,46,.26);border-radius:20px;padding:32px 30px;margin-top:20px;position:relative;overflow:hidden}
+.warn::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(178,60,46,.4),transparent)}
+.warn p{font-size:15px;font-weight:300;line-height:1.85;color:rgba(96,44,32,.92);margin:0 0 12px}
+.warn p:last-child{margin-bottom:0}
+.warn em{font-style:normal;color:#9c2f22}
+
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
+.col{border-radius:16px;padding:24px;border:1px solid rgba(52,58,94,.14)}
+.col.bad{background:rgba(180,80,120,.06);border-color:rgba(180,80,120,.18)}
+.col.good{background:rgba(138,176,255,.06);border-color:rgba(138,176,255,.18)}
+.col-label{font-size:11px;font-weight:400;letter-spacing:0.16em;text-transform:uppercase;margin-bottom:14px}
+.col.bad .col-label{color:#242844}
+.col.good .col-label{color:#505b71}
+.col-text{font-family:'Montserrat',sans-serif;font-weight:400;font-style:normal;font-size:15px;line-height:1.75;color:rgba(36,40,68,.9)}
+.col-note{font-size:12px;font-weight:200;line-height:1.8;color:rgba(52,58,94,.85);margin-top:10px}
+@media (max-width:600px){.compare{grid-template-columns:1fr}}
+
+.question-card{background:linear-gradient(135deg,rgba(138,176,255,.08),rgba(212,175,110,.05));border:1px solid rgba(52,58,94,.15);border-radius:20px;padding:44px 36px;margin-top:24px;text-align:center;position:relative;overflow:hidden}
+.question-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(212,175,110,.5),transparent)}
+.question-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.3),transparent)}
+.question-label{font-size:11px;font-weight:400;letter-spacing:0.16em;text-transform:uppercase;color:rgba(52,58,94,.85);margin-bottom:18px}
+.question-main{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(22px,3.4vw,30px);color:transparent;background:linear-gradient(135deg,#8ab0ff,#c8d8ff,#fff,#d4af6e);-webkit-background-clip:text;background-clip:text;line-height:1.3}
+
+.final-quote{text-align:center;padding:50px 20px;margin-top:20px;position:relative}
+.final-quote::before,.final-quote::after{content:'';position:absolute;left:50%;transform:translateX(-50%);width:120px;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent)}
+.final-quote::before{top:0}.final-quote::after{bottom:0}
+.final-text{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(18px,2.6vw,24px);line-height:1.6;color:rgba(52,58,94,.88);max-width:620px;margin:0 auto}
+.final-text strong{font-weight:400;color:#7a5410}
+
+@keyframes riseIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.shoot{position:fixed;width:2px;height:2px;background:white;border-radius:50%;z-index:5;pointer-events:none}
+.shoot::after{content:'';position:absolute;top:50%;right:2px;transform:translateY(-50%);width:120px;height:1px;background:linear-gradient(to left,white,transparent)}
+.nav-card.read::after{content:'✓';position:absolute;top:12px;right:12px;width:22px;height:22px;border-radius:50%;background:rgba(212,175,110,.9);color:#080b1a;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;z-index:6;box-shadow:0 0 10px rgba(212,175,110,.5)}
+.read-toggle{display:block;margin:48px auto 0;padding:14px 32px;background:rgba(52,58,94,.06);border:1px solid rgba(52,58,94,.25);border-radius:100px;color:rgba(52,58,94,.8);font-family:'Montserrat',sans-serif;font-size:12px;font-weight:400;letter-spacing:0.14em;text-transform:uppercase;cursor:pointer;transition:all .3s;position:relative;z-index:10}.read-toggle:hover{background:rgba(212,175,110,.1);border-color:rgba(212,175,110,.4);color:rgba(36,40,68,.95)}.read-toggle.active{background:rgba(212,175,110,.18);border-color:rgba(212,175,110,.6);color:#7a5410}
+
+/* sl-light-v1 — світла тема (dark→light) */
+html{color:rgba(52,58,94,.9)!important}
+.page-title,.hero-text,.question-main,.page-logo{background:linear-gradient(135deg,#5261c2,#7a5fbe,#313868,#a9772e,#5f63bd)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
+.section-title{color:#242844!important}
+.section-title::before,.div-dot.big{background:#5261c2!important;box-shadow:0 0 12px rgba(82,97,194,.4)!important}
+.section p a{color:#5a3f9e!important;border-bottom-color:rgba(122,95,190,.45)!important}
+.section p a:hover{color:#3f4a9e!important}
+.highlight em,.final-text strong{color:#7a5410!important}
+.warn em{font-style:normal;color:#9c2f22!important}
+.warn p{color:rgba(96,44,32,.92)!important}
+.card,.phrase{background:rgba(52,58,94,.05)!important;border-color:rgba(52,58,94,.14)!important}
+.card:hover,.phrase:hover{background:rgba(52,58,94,.09)!important;border-color:rgba(52,58,94,.25)!important}
+.card-title{color:#242844!important}.card-text{color:rgba(36,40,68,.9)!important}
+.phrase-icon{color:#7a5410!important}
+.phrase-said{color:#242844!important}
+.reply-text{color:rgba(36,40,68,.92)!important}
+.reply-label{color:#146239!important}
+.highlight{background:linear-gradient(135deg,rgba(82,97,194,.08),rgba(148,103,23,.07))!important;border-color:rgba(52,58,94,.16)!important}
+.highlight p{color:rgba(36,40,68,.9)!important}
+.warn{background:linear-gradient(135deg,rgba(178,60,46,.10),rgba(200,120,40,.05))!important;border-color:rgba(178,60,46,.26)!important}
+.question-card{background:linear-gradient(135deg,rgba(82,97,194,.08),rgba(148,103,23,.06))!important;border-color:rgba(52,58,94,.15)!important}
+.col-label{color:#242844!important}
+.col.bad .col-label{color:#9c2f22!important}
+.col.good .col-label{color:#146239!important}
+.col.good{background:rgba(31,122,77,.07)!important;border-color:rgba(31,122,77,.22)!important}
+.col.bad{background:rgba(178,60,46,.06)!important;border-color:rgba(178,60,46,.20)!important}
+.col-text{color:rgba(36,40,68,.9)!important}
+.col-note{color:rgba(52,58,94,.8)!important}
+.final-text{color:rgba(52,58,94,.9)!important}
+.nebula::before{background:radial-gradient(ellipse,rgba(150,140,220,.16) 0%,rgba(120,150,230,.09) 35%,transparent 70%)!important}
+.nebula::after{background:radial-gradient(ellipse,rgba(220,150,180,.10) 0%,transparent 60%)!important}
+.shoot{background:#7a5fbe!important}
+.shoot::after{background:linear-gradient(to left,#7a5fbe,transparent)!important}
+.read-toggle{color:#4a4f78!important;border-color:rgba(52,58,94,.25)!important}
+.read-toggle:hover{background:rgba(148,103,23,.10)!important;border-color:rgba(148,103,23,.4)!important;color:#2c2c2c!important}
+.read-toggle.active{background:rgba(148,103,23,.16)!important;border-color:rgba(148,103,23,.55)!important;color:#7a5410!important}
+.soft{background:linear-gradient(135deg,rgba(110,200,160,.08),rgba(138,176,255,.05));border:1px solid rgba(110,200,160,.22);border-radius:20px;padding:32px 30px;margin-top:20px;position:relative;overflow:hidden}
+.soft p{font-size:15px;font-weight:300;line-height:1.85;color:#146239;margin:0}
+.soft em{font-style:normal;color:#146239}
+.quote-block{padding:28px 28px;border-left:2px solid rgba(148,103,23,.45);margin:24px 0;background:rgba(212,175,110,.08);border-radius:0 16px 16px 0}
+.quote-block p{font-family:'Cormorant Garamond',serif;font-weight:400;font-style:italic;font-size:18px;line-height:1.6;color:rgba(36,40,68,.94);margin-bottom:10px}
+.qa{font-size:11px;font-weight:400;letter-spacing:0.14em;text-transform:uppercase;color:#7a5410}
+.key-tag{display:inline-block;font-size:9.5px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:#7a5410;background:rgba(212,175,110,.14);border:1px solid rgba(212,175,110,.4);border-radius:100px;padding:3px 10px;margin-left:10px;vertical-align:middle}
+.rule-num{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:15px;color:rgba(52,58,94,.5);margin-right:8px}
+.safin-note{font-size:12.5px;font-weight:300;font-style:italic;color:rgba(52,58,94,.68);margin-top:8px}
+.hero-author{font-size:11px;font-weight:400;letter-spacing:0.18em;text-transform:uppercase;color:rgba(52,58,94,.85);margin-top:18px}
+.reply{margin-top:14px;padding-top:14px;border-top:1px solid rgba(31,122,77,.32)}
+.reply-label{font-family:'Montserrat',sans-serif;font-size:12px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:#146239;margin-bottom:10px}
+.reply-text{font-family:'Montserrat',sans-serif;font-style:normal;font-size:15px;font-weight:400;line-height:1.75;color:rgba(36,40,68,.92)}
+.num-list{display:grid;gap:10px;margin-top:20px}
+.num-row{display:flex;gap:14px;align-items:flex-start;background:rgba(52,58,94,.05);border:1px solid rgba(52,58,94,.13);border-radius:14px;padding:16px 18px}
+.num-badge{flex-shrink:0;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:13px;color:#7a5410;background:rgba(212,175,110,.16);border:1px solid rgba(212,175,110,.45)}
+.num-text{font-size:14.5px;font-weight:300;line-height:1.75;color:rgba(36,40,68,.9)}
+.page-subtitle{text-wrap:balance}
+</style><style>.sl-vocab{display:none}html[data-sl-lang="de"] .sl-vocab{display:block}</style>
+<style>.sl-vocab{display:none}html[data-sl-lang="de"] .sl-vocab{display:block}</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+<div class="nebula"></div>
+
+<div class="content">
+  <div class="header">
+    <a class="back" href="index.html">Home</a>
+    <span class="page-logo">Starlight</span>
+  </div>
+
+  <h1 class="page-title">Що таке прекрасне</h1>
+  <p class="page-subtitle">Незацікавлене задоволення, загальність без поняття й вільна гра уяви</p>
+
+  <!-- Hero -->
+  <div class="section" style="animation-delay:.9s">
+    <div class="hero-quote">
+      <div class="hero-text">Прекрасне — це те, що подобається всім без поняття.</div>
+      <div class="hero-author">Іммануїл Кант · «Три критики»</div>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Судження, яке нічого не пізнає -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Судження, яке нічого не пізнає</h2>
+    <p>Почнімо з <strong>аналітики прекрасного</strong> — це частина аналітики естетичної здатності судження. Судження смаку розглянемо за моментами. Перший — <strong>за якістю</strong>.</p>
+    <p>Щоб вирішити, чи щось прекрасне, ми відносимо уявлення не до предмета через <strong>розсудок</strong>, щоб його пізнати, а через <strong>уяву</strong> (можливо, поєднану з розсудком) — до суб'єкта та його почуття <strong>задоволення чи незадоволення</strong>.</p>
+    <div class="highlight"><p><strong>Судження смаку</strong> — не пізнавальне й не логічне, а <strong>естетичне</strong>: підстава, яка його визначає, може бути лише суб'єктивною.</p></div>
+    <p>Будь-яке відношення уявлень, навіть відчуттів, може бути об'єктивним — крім відношення до почуття задоволення чи незадоволення. Воно нічого не позначає в предметі: суб'єкт лише відчуває, як на нього щось діє.</p>
+    <p>Одна річ — охопити пізнанням правильну, доцільну будівлю, і зовсім інша — усвідомлювати це уявлення разом із почуттям задоволення. Тут уявлення цілком віднесене до суб'єкта, до його <strong>життєвого почуття</strong>.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Без жодного інтересу -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Без жодного інтересу</h2>
+    <p>Задоволення, яке визначає судження смаку, <strong>вільне від будь-якого інтересу</strong>.</p>
+    <div class="highlight"><p><strong>Інтерес</strong> — це задоволення, яке ми поєднуємо з уявленням про <strong>існування</strong> предмета. Тому він завжди пов'язаний зі здатністю бажання.</p></div>
+    <p>А коли ми питаємо, чи щось прекрасне, то хочемо знати не те, чи важливе для нас існування речі, а те, як ми судимо про неї в самому лише розгляданні (у спогляданні чи рефлексії).</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Приклад із палацом -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Приклад із палацом</h2>
+    <div class="question-card">
+      <div class="question-label">Запитання</div>
+      <div class="question-main">Чи прекрасний цей палац?</div>
+    </div>
+    <p>Уяви, що тебе про це питають. Можна відповісти, що речі, зроблені лише для того, щоб на них витріщалися, тобі не до душі, — як вождеві ірокезів, якому в Парижі найбільше сподобалася харчевня.</p>
+    <p>Можна, на манер Руссо, дорікнути вельможам, які витрачають піт народу на розкоші. Можна сказати, що на безлюдному острові, маючи хатину, не виникло б навіть бажання зводити таку будівлю.</p>
+    <p>Усе це припустимо, але мова не про те. Питання в тому, чи супроводжується саме уявлення предмета в тобі задоволенням — хоч би яким байдужим тобі було його існування.</p>
+    <div class="highlight"><p>Судження про красу, у яке домішано хоч крихту інтересу, <strong>упереджене</strong> й не є чистим судженням смаку. Щоб бути суддею в справах смаку, треба бути цілком байдужим до існування речі.</p></div>
+    <p>Щоб це пояснити, порівняймо <strong>незацікавлене задоволення</strong> з двома видами задоволення, які пов'язані з інтересом.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Приємне -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Приємне</h2>
+    <p>Задоволення від <strong>приємного</strong> пов'язане з інтересом. Приємне — це те, що подобається зовнішнім чуттям у відчутті.</p>
+    <p>Тут легко сплутати два значення слова «відчуття»:</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>об'єктивне</strong> — уявлення про предмет зовнішніх чуттів; воно належить до пізнання;</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>суб'єктивне</strong> — почуття задоволення чи незадоволення; жодному пізнанню воно не служить.</div></div>
+    </div>
+    <p>Щоб не плутати, суб'єктивне називатимемо <strong>почуттям</strong>. Приклад: зелений колір лугу — це об'єктивне відчуття (сприйняття), а його приємність — суб'єктивне, тобто почуття, в якому предмет постає як предмет задоволення.</p>
+    <p>Якби всяке задоволення зводилося до приємного, то всі враження, основоположення розуму й форми рефлексії були б рівноцінні. Люди могли б дорікати одне одному лише за дурість і нерозважливість, а не за ницість: усі шукають задоволення, різняться тільки засоби.</p>
+    <p>Судження «приємно» вже виражає інтерес: відчуття збуджує бажання таких предметів. Тому про приємне кажуть не тільки «подобається», а й <strong>«тішить»</strong> — виникає схильність. Тим, хто женеться лише за насолодою, судити про неї й не треба.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Добре -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Добре</h2>
+    <p>Задоволення від <strong>доброго</strong> теж пов'язане з інтересом. Добре — це те, що подобається завдяки розуму, через саме лише поняття.</p>
+    <p>Добре буває двох видів:</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>добре для чогось</strong> — корисне, тобто засіб;</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>добре саме по собі</strong>.</div></div>
+    </div>
+    <p>В обох випадках є поняття мети, тобто відношення розуму до волі, — а отже, задоволення від існування предмета. Це і є інтерес.</p>
+    <p>Щоб назвати щось добрим, треба знати, що це за річ, тобто мати поняття; щоб назвати прекрасним — не треба. Квіти, химерні візерунки, лінії, що переплітаються без усякої мети («різьблення»), нічого не означають і не залежать від жодного поняття — а все ж подобаються.</p>
+    <p>Задоволення від прекрасного залежить від рефлексії над предметом, яка веде до якогось (невизначеного) поняття. Цим воно й відрізняється від приємного, що ґрунтується на відчутті.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Приємне й добре в повсякденному житті -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Приємне й добре в повсякденному житті</h2>
+    <p>Різницю між приємним і добрим видно вже зі звичайної мови.</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">Гостра страва приємна одразу, але не «добра»: розум зважає на наслідки.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">Здоров'я приємне одразу (бо нічого не болить), але «добре» воно лише як умова для наших справ.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">Щастя — це найбільша сума приємностей життя. Проте розум не погоджується визнати найвищим благом існування того, хто живе тільки заради насолоди, — навіть якщо така людина, як засіб, допомагає іншим.</div></div>
+    </div>
+    <div class="highlight"><p><strong>Абсолютну цінність</strong> існуванню особи надає лише те, що людина робить, не зважаючи на задоволення, — вільно й незалежно від дарів природи.</p></div>
+    <p>Приємне й добре сходяться в тому, що обидва пов'язані з інтересом: добре — це об'єкт волі, а «хотіти чогось і мати задоволення від його існування» — одне й те саме.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Три види задоволення -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Три види задоволення</h2>
+    <p><strong>Приємне</strong> й <strong>добре</strong> стосуються здатності бажання: перше дає задоволення, патологічно зумовлене (спонуками), друге — суто практичне. В обох подобається саме існування предмета.</p>
+    <p>А судження смаку — <strong>споглядальне</strong> (contemplativ): байдуже до існування предмета, воно поєднує з почуттям задоволення тільки його властивості. І на поняттях воно не ґрунтується: це не пізнання — ні теоретичне, ні практичне.</p>
+    <p>Отже, є три відношення уявлення до почуття:</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">1</div><div class="num-text"><strong>Приємним</strong> кожен називає те, що його тішить.</div></div>
+      <div class="num-row"><div class="num-badge">2</div><div class="num-text"><strong>Прекрасним</strong> — те, що йому просто подобається.</div></div>
+      <div class="num-row"><div class="num-badge">3</div><div class="num-text"><strong>Добрим</strong> — те, що він цінує, схвалює, в чому бачить об'єктивне значення.</div></div>
+    </div>
+    <p>Приємне має значення й для нерозумних тварин; краса — лише для людей, істот водночас розумних і тваринних; добре — для кожної розумної істоти взагалі.</p>
+    <div class="highlight"><p>З трьох видів лише задоволення від прекрасного <strong>незацікавлене й вільне</strong>: жоден інтерес — ні чуттів, ні розуму — не змушує до схвалення. Кожен інтерес припускає потребу (або породжує її) і позбавляє судження свободи.</p></div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Коли смак справді видно -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Коли смак справді видно</h2>
+    <div class="quote-block"><p>«Голод — найкращий кухар».</p></div>
+    <p>Голодному подобається все їстівне — це не вибір за смаком. Смак видно лише тоді, коли потребу вже задоволено.</p>
+    <p>Буває моральність без чесноти, ввічливість без доброти, пристойність без чесності.</p>
+    <p>Там, де говорить <strong>моральний закон</strong>, об'єктивно вже немає вільного вибору. А смак «тільки грає з предметами задоволення, не прикипаючи до жодного».</p>
+    <div class="highlight"><p><strong>Визначення з першого моменту (за якістю):</strong> смак — це здатність судити про предмет або спосіб його уявлення на підставі задоволення чи незадоволення <strong>без будь-якого інтересу</strong>; предмет такого задоволення називається <strong>прекрасним</strong>.</p></div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Другий момент: для всіх, але без поняття -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Другий момент: для всіх, але без поняття</h2>
+    <p>Тепер розглянемо судження смаку <strong>за кількістю</strong>.</p>
+    <div class="highlight"><p><strong>Прекрасне</strong> — це те, що без поняття уявляється як об'єкт <strong>всезагального</strong> задоволення.</p></div>
+    <p>Це випливає з незацікавленості. Хто усвідомлює, що задоволення не пов'язане для нього з жодним інтересом, не може спиратися на якісь приватні умови, властиві лише йому. Тож він має припускати, що є підстава чекати того самого задоволення від кожного.</p>
+    <p>Тому про прекрасне говорять так, ніби краса — це властивість предмета, а судження — логічне, хоча воно лише естетичне й виражає відношення уявлення до суб'єкта.</p>
+    <p>Але така загальність не може походити з понять: від понять немає переходу до почуття задоволення. Виняток — чисті практичні закони, та вони вносять інтерес, а це несумісно зі смаком.</p>
+    <div class="highlight"><p>Отже, судження смаку претендує бути значущим <strong>для кожного</strong>, але без загальності, що спиралася б на предмет, — тобто на <strong>суб'єктивну всезагальність</strong>.</p></div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- «Приємно мені» чи «прекрасно для всіх» -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">«Приємно мені» чи «прекрасно для всіх»</h2>
+    <p>Щодо приємного кожен згоден, що його судження обмежене його власною особою.</p>
+    <div class="compare">
+      <div class="col bad">
+        <div class="col-label">Неточно</div>
+        <div class="col-text">«Канарське вино приємне».</div>
+      </div>
+      <div class="col good">
+        <div class="col-label">Точніше</div>
+        <div class="col-text">«Воно приємне <strong>мені</strong>» — так справедливо поправить співрозмовник.</div>
+      </div>
+    </div>
+    <p>Фіолетовий колір для однієї людини ніжний, для іншої — мертвий і блідий; хтось любить духові інструменти, а хтось — струнні. Сперечатися тут безглуздо: «кожен має свій смак (зовнішніх чуттів)».</p>
+    <p>З прекрасним — навпаки. Було б смішно, якби людина, яка претендує на смак, казала: «Це прекрасно для мене» — про будівлю, одяг, музику чи вірш.</p>
+    <p>Називаючи щось прекрасним, ти <strong>вимагаєш</strong> згоди інших, а не просто чекаєш її з досвіду, і незгодним дорікаєш, що їм бракує смаку. Тут не скажеш «кожен має свій смак»: інакше смаку взагалі не було б — не могло б бути естетичних суджень із правом на визнання всіх.</p>
+    <p>Згода щодо приємного теж трапляється. Про того, хто вміє прийняти гостей і догодити всім їхнім чуттям, кажуть, що він «має смак». Але це лише загальність (generale) емпіричних правил, а не всезагальність (universale) — а саме на останню претендує смак.</p>
+    <p>Судження про добре теж мають право бути значущими для кожного. Проте добре постає об'єктом всезагального задоволення тільки <strong>через поняття</strong> — а цього не має ні приємне, ні прекрасне.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Дивна претензія -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Дивна претензія</h2>
+    <p>Загальність задоволення в судженні смаку уявляється лише як <strong>суб'єктивна</strong>. Це щось особливе — не для логіків, а для трансцендентальних філософів: воно відкриває властивість пізнавальної здатності, яка інакше лишилася б невідомою.</p>
+    <p>Претензія на загальну значущість настільки суттєва для судження «це прекрасно», що без думки про неї ніхто й не вживав би цього слова. Усе, що подобається без поняття, відносили б до приємного, де «кожен має свій смак».</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Смак зовнішніх чуттів</strong> — судження тільки приватні.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Смак рефлексії</strong> — судження, нібито загальнозначущі, суспільні.</div></div>
+    </div>
+    <p>І ось що дивно: у чуттєвому смаку кожен сам скромно не вимагає згоди інших, а в смаку рефлексії — вимагає, хоча досвід показує, що відсіч трапляється нерідко. Сперечаються про окремі випадки застосування цієї здатності, але не про саму можливість такої претензії.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Загальнозначущість -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Загальнозначущість</h2>
+    <p>Естетична загальність — не логічна: вона містить не об'єктивну кількість судження, а тільки суб'єктивну. Для неї є окремий вираз — <strong>загальнозначущість</strong> (значущість відношення уявлення до почуття задоволення для кожного суб'єкта).</p>
+    <p>Від суб'єктивної загальнозначущості не можна робити висновок про логічну: судження смаку не стосується об'єкта. За логічною кількістю всі судження смаку — <strong>одиничні</strong>.</p>
+    <p>Порівняй три судження:</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">«Ця троянда, яку я бачу, прекрасна» — судження смаку;</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">«Троянди загалом прекрасні» — вже логічне судження, побудоване на естетичному;</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">«Троянда (у моєму досвіді) приємна» — одиничне естетичне судження зовнішніх чуттів, але не судження смаку.</div></div>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Жодне правило не змусить -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Жодне правило не змусить</h2>
+    <p>Якщо судити про предмети лише за поняттями, зникає будь-яке уявлення про красу. Тому немає правил, за якими когось можна було б примусити визнати річ прекрасною — сукню, будинок чи квітку.</p>
+    <p>Кожен хоче роздивитися предмет власними очима, наче задоволення залежить від відчуття. І все ж, називаючи річ прекрасною, люди думають, що на їхньому боці <strong>всезагальний голос</strong>, і вимагають згоди кожного.</p>
+    <div class="highlight"><p>Судження смаку не <strong>постулює</strong> згоду (так роблять логічні судження, які можуть доводити), а лише <strong>вимагає</strong> її — як випадок правила, підтвердження якому чекає не від понять, а від згоди інших. Всезагальний голос — це тільки <strong>ідея</strong>.</p></div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Що раніше: задоволення чи оцінка? -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Що раніше: задоволення чи оцінка?</h2>
+    <div class="question-card">
+      <div class="question-label">Ключ до критики смаку</div>
+      <div class="question-main">Чи передує в судженні смаку задоволення оцінці предмета, чи навпаки?</div>
+    </div>
+    <p>Якби спершу йшло задоволення від предмета, а оцінка зводилася б до того, що це задоволення можна передати іншим, вийшла б суперечність: таке задоволення було б лише чуттєвою приємністю й мало б приватне значення.</p>
+    <div class="highlight"><p>Отже, в основі судження смаку лежить те, що <strong>стан душі</strong> при цьому уявленні можна передати всім, а задоволення — його <strong>наслідок</strong>.</p></div>
+    <p>Але передати всім можна тільки пізнання й уявлення, наскільки воно стосується пізнання. Якщо підстава такої передаваності мислиться без поняття про предмет, вона може бути лише станом душі у взаємному відношенні здатностей уявлення — <strong>вільною грою уяви та розсудку</strong>: пізнавальні сили не обмежені жодним певним правилом пізнання.</p>
+    <p>Для пізнання потрібні <strong>уява</strong> (вона поєднує різнорідне в спогляданні) і <strong>розсудок</strong> (він дає єдність поняття).</p>
+    <p>Естетична оцінка предмета передує задоволенню й є підставою задоволення від гармонії пізнавальних здатностей. На цій загальності суб'єктивних умов і тримається всезагальна суб'єктивна значущість задоволення, коли ми називаємо предмет прекрасним.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Радість ділитися і «дружна» гра -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Радість ділитися і «дружна» гра</h2>
+    <p>Уже те, що свій стан душі можна передати іншим, приносить задоволення. Це можна довести емпірично — природною схильністю людини до товариськості. Але для критики цього замало: питання, чи можливі апріорні естетичні судження і як саме, поки відкладаю.</p>
+    <p>Як ми усвідомлюємо взаємну відповідність пізнавальних сил — інтелектуально чи естетично? Якби це було поняття, яке об'єднує розсудок і уяву, свідомість була б інтелектуальною (як у схематизмі), і судження не було б судженням смаку.</p>
+    <p>Тут же суб'єктивна єдність стає помітною через <strong>відчуття</strong>: обидві здатності прагнуть невизначеної, але «дружної» діяльності, придатної для пізнання взагалі. Це і є те відчуття, загальну передаваність якого постулює судження смаку.</p>
+    <p>Уявлення, яке є одиничним і без порівняння з іншими все ж відповідає умовам загальності, приводить пізнавальну здатність у <strong>гармонійний лад</strong>, потрібний для будь-якого пізнання, — і тому значуще для кожного.</p>
+    <div class="highlight"><p><strong>Визначення з другого моменту (за кількістю):</strong> прекрасне — це те, що <strong>подобається всім без поняття</strong>.</p></div>
+    <div class="final-quote">
+      <div class="final-text">Коли ти кажеш «прекрасно», ти не просто ділишся своїм смаком — ти кличеш усіх погодитися.</div>
+    </div>
+  </div>
+
+  <div class="sl-vocab" lang="de">
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Top-Wörter dieser Lektion</h2>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">1</div><div class="num-text"><strong>das Geschmacksurteil, -e</strong> — <span lang="uk">судження смаку</span><br>Ein Geschmacksurteil sagt nichts über die Eigenschaften eines Dings.</div></div>
+      <div class="num-row"><div class="num-badge">2</div><div class="num-text"><strong>das Wohlgefallen</strong> — <span lang="uk">задоволення, уподобання</span><br>Das Wohlgefallen am Bild war ganz frei von jedem Interesse.</div></div>
+      <div class="num-row"><div class="num-badge">3</div><div class="num-text"><strong>gefallen</strong> — <span lang="uk">подобатися</span><br>Diese alten Lieder gefallen mir sehr, obwohl ich wenig verstehe.</div></div>
+      <div class="num-row"><div class="num-badge">4</div><div class="num-text"><strong>angenehm</strong> — <span lang="uk">приємний</span><br>Nach einem langen Tag ist ein warmer Tee sehr angenehm.</div></div>
+      <div class="num-row"><div class="num-badge">5</div><div class="num-text"><strong>das Vergnügen, -</strong> — <span lang="uk">втіха, задоволення</span><br>Das Baden im See war für alle ein großes Vergnügen.</div></div>
+      <div class="num-row"><div class="num-badge">6</div><div class="num-text"><strong>gleichgültig</strong> — <span lang="uk">байдужий</span><br>Mir ist nicht gleichgültig, wie es dir geht.</div></div>
+      <div class="num-row"><div class="num-badge">7</div><div class="num-text"><strong>der Anspruch, Ansprüche</strong> — <span lang="uk">претензія, домагання</span><br>Wer viel verlangt, erhebt oft einen hohen Anspruch an andere.</div></div>
+      <div class="num-row"><div class="num-badge">8</div><div class="num-text"><strong>die Zustimmung, -en</strong> — <span lang="uk">згода, схвалення</span><br>Für den neuen Plan brauchen wir die Zustimmung aller.</div></div>
+      <div class="num-row"><div class="num-badge">9</div><div class="num-text"><strong>mitteilen</strong> — <span lang="uk">повідомляти, передавати</span><br>Kinder möchten ihre Freude sofort allen anderen mitteilen.</div></div>
+      <div class="num-row"><div class="num-badge">10</div><div class="num-text"><strong>das Bedürfnis, -se</strong> — <span lang="uk">потреба</span><br>Schlaf ist ein Bedürfnis, das man nicht lange ignorieren kann.</div></div>
+    </div>
+  </div>
+  </div>
+
+</div>
+<script>
+const canvas=document.getElementById('stars'),ctx=canvas.getContext('2d');
+let W,H,stars=[],mx=0,my=0;
+function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight}
+resize();window.addEventListener('resize',()=>{resize();build()});
+function rand(a,b){return a+Math.random()*(b-a)}
+function build(){stars=[];const N=Math.floor(W*H/1800);for(let i=0;i<N;i++)stars.push({x:rand(0,W),y:rand(0,H),r:rand(.2,1.6),ts:rand(.004,.018),to:rand(0,Math.PI*2),b:rand(.3,1),col:Math.random()<.15?'#b9b7d6':Math.random()<.1?'#d7c9a4':'#b4bdd8',px:rand(.01,.06)})}
+build();
+document.addEventListener('mousemove',e=>{mx=(e.clientX/W-.5)*2;my=(e.clientY/H-.5)*2});
+let t=0;
+function draw(){ctx.clearRect(0,0,W,H);t+=.016;stars.forEach(s=>{const tw=.5+.5*Math.sin(t*s.ts*60+s.to),a=s.b*(.3+.7*tw),px=s.x+mx*s.px*W*.02,py=s.y+my*s.px*H*.02;ctx.beginPath();ctx.arc(px,py,s.r,0,Math.PI*2);ctx.fillStyle=s.col;ctx.globalAlpha=a;ctx.fill();ctx.globalAlpha=1});requestAnimationFrame(draw)}draw();
+function shootStar(){const el=document.createElement('div');el.className='shoot';const sx=rand(W*.1,W*.9),sy=rand(H*.05,H*.4),ang=rand(15,45),dist=rand(200,400),dur=rand(600,1000);el.style.cssText='left:'+sx+'px;top:'+sy+'px;';document.body.appendChild(el);const rad=ang*Math.PI/180;el.animate([{transform:'translate(0,0)',opacity:1},{transform:'translate('+dist*Math.cos(rad)+'px,'+dist*Math.sin(rad)+'px)',opacity:0}],{duration:dur,easing:'ease-in',fill:'forwards'}).onfinish=()=>el.remove()}
+function sched(){shootStar();setTimeout(sched,rand(4000,12000))}setTimeout(sched,3000);
+</script>
+<script>/*sl-readv2*/(function(){try{if(!localStorage.getItem("sl-migrated-v2")){var rm=[];for(var i=0;i<localStorage.length;i++){var sk=localStorage.key(i);if(sk&&sk.indexOf("sl-read-")===0)rm.push(sk);}rm.forEach(function(sk){localStorage.removeItem(sk)});localStorage.setItem("sl-migrated-v2","1");}document.querySelectorAll("a.nav-card").forEach(function(c){var h=c.getAttribute("href");if(h&&localStorage.getItem("sl-read-"+h))c.classList.add("read");});var k=location.pathname.split("/").pop();if(k&&k!=="index.html"&&k!==""){var content=document.querySelector(".content");if(content){var key="sl-read-"+k;var btn=document.createElement("button");btn.className="read-toggle";var update=function(){var isRead=!!localStorage.getItem(key);btn.textContent=isRead?"✓ Прочитано":"Позначити прочитаним";btn.classList.toggle("active",isRead);};btn.onclick=function(){if(localStorage.getItem(key))localStorage.removeItem(key);else localStorage.setItem(key,Date.now());update();};update();content.appendChild(btn);}}}catch(e){}})();</script>
+<script src="nav-drawer.js" defer></script>
+<script src="lang.js" defer></script>
+</body>
+</html>
