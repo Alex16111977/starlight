@@ -188,11 +188,37 @@
     busy = true; fixToggle(); busy = false;
   }
 
-  function setLang(l) {
+  /* German runs longer than Ukrainian, so after a switch the same paragraph would sit somewhere else on the
+     screen. Remember which block is being read and how far down it, and put that spot back afterwards. */
+  var PLACE = 'h1,h2,h3,h4,h5,h6,p,li,blockquote,dt,dd,td,th,summary,figcaption,div';
+  function keepPlace() {
+    var none = function () {};
+    if (window.pageYOffset < 40) return none;          /* at the very top there is nothing to lose */
+    var line = Math.min(window.innerHeight * 0.3, 260), els = document.body.querySelectorAll(PLACE);
+    var el, r, i;
+    for (i = 0; i < els.length; i++) {
+      el = els[i];
+      if (el.closest(SKIPSEL) || el.querySelector(PLACE) || !/\S/.test(el.textContent)) continue;
+      r = el.getBoundingClientRect();
+      if (r.height && r.bottom > line) break;
+    }
+    if (i === els.length) return none;
+    var part = Math.max(0, line - r.top) / r.height, at = r.top + part * r.height;
+    function back() {
+      var n = el.getBoundingClientRect(), by = n.top + part * n.height - at;
+      if (n.height && Math.abs(by) >= 1) window.scrollBy({ top: by, left: 0, behavior: 'instant' });
+    }
+    return function () { back(); if (window.requestAnimationFrame) window.requestAnimationFrame(back); };
+  }
+
+  /* byReader: the switch was asked for with the button, so the reader's place has to be kept */
+  function setLang(l, byReader) {
     if (l === 'de') {
       if (state === 'de') return;
       loadData(function (data) {
         if (!data) { try { console.warn('Starlight: no German version of ' + slug); } catch (e) {} return; }
+        if (state === 'de') return;                    /* a second tap arrived while the file was loading */
+        var back = byReader ? keepPlace() : null;
         applied = applyTo(document.body, data);
         state = 'de';
         d.setAttribute('lang', 'de');
@@ -200,9 +226,11 @@
         write('de');
         watchToggle();
         ui();
+        if (back) back();
       });
     } else {
       if (state === 'uk') { write('uk'); return; }
+      var back = byReader ? keepPlace() : null;
       if (applied) undo(applied);
       applied = null;
       state = 'uk';
@@ -210,6 +238,7 @@
       document.title = origTitle;
       write('uk');
       ui();
+      if (back) back();
     }
   }
 
@@ -233,7 +262,7 @@
     btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'sl-nd-btn sl-lang-btn';
-    btn.addEventListener('click', function () { setLang(state === 'de' ? 'uk' : 'de'); });
+    btn.addEventListener('click', function () { setLang(state === 'de' ? 'uk' : 'de', true); });
     document.body.appendChild(btn);
     ui();
     var q = /[?&]lang=(de|uk|ua)\b/.exec(location.search);
