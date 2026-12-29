@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<script src="theme.js" data-native="light"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Starlight — На твоєму боці: Нова історія</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Montserrat:wght@100;200;300;400&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{width:100%;min-height:100%;background:#edecf3;font-family:'Montserrat',sans-serif;color:rgba(52,58,94,.85);scroll-behavior:smooth}
+body{min-height:100vh;position:relative;overflow-x:hidden}
+canvas{position:fixed;inset:0;z-index:0}
+.nebula{position:fixed;inset:0;z-index:1;pointer-events:none}
+.nebula::before{content:'';position:absolute;width:70vw;height:70vw;top:50%;left:50%;transform:translate(-50%,-50%);background:radial-gradient(ellipse,rgba(120,160,200,.20) 0%,rgba(80,120,180,.12) 35%,transparent 70%);border-radius:50%;animation:breath 8s ease-in-out infinite alternate}
+.nebula::after{content:'';position:absolute;width:40vw;height:60vw;top:30%;left:60%;transform:translate(-50%,-50%);background:radial-gradient(ellipse,rgba(212,175,110,.16) 0%,transparent 60%);border-radius:50%;animation:breath 11s ease-in-out infinite alternate-reverse}
+@keyframes breath{from{transform:translate(-50%,-50%) scale(1)}to{transform:translate(-50%,-50%) scale(1.15)}}
+
+.content{position:relative;z-index:10;max-width:860px;margin:0 auto;padding:60px 32px 100px}
+.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:72px;opacity:0;animation:riseIn 1s .2s ease forwards}
+.back{font-size:11px;font-weight:400;letter-spacing:0.16em;color:rgba(52,58,94,.75);text-transform:uppercase;text-decoration:none;transition:color .4s;padding-bottom:4px;border-bottom:1px solid transparent}
+.back:hover{color:rgba(52,58,94,.9);border-bottom-color:rgba(52,58,94,.3)}
+.page-logo{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:24px;letter-spacing:.15em;color:transparent;background:linear-gradient(135deg,#8ab0ff,#c8d8ff,#fff,#d4af6e);-webkit-background-clip:text;background-clip:text}
+
+.page-title{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(42px,8vw,72px);letter-spacing:.1em;color:transparent;background:linear-gradient(135deg,#8ab0ff 0%,#c8d8ff 30%,#fff 50%,#d4af6e 70%,#c8d8ff 100%);-webkit-background-clip:text;background-clip:text;text-align:center;margin-bottom:16px;opacity:0;animation:riseIn 1.2s .4s ease forwards}
+.page-subtitle{text-align:center;font-size:12px;font-weight:400;letter-spacing:0.16em;color:rgba(52,58,94,.75);text-transform:uppercase;margin-bottom:64px;opacity:0;animation:riseIn 1s .7s ease forwards}
+
+.divider{display:flex;align-items:center;gap:16px;justify-content:center;margin:48px 0}
+.div-dot{width:3px;height:3px;border-radius:50%;background:rgba(52,58,94,.3)}
+.div-dot.big{width:5px;height:5px;background:rgba(52,58,94,.6);box-shadow:0 0 8px rgba(52,58,94,.3)}
+.div-line{width:60px;height:1px;background:linear-gradient(to right,transparent,rgba(52,58,94,.2),transparent)}
+
+.section{opacity:0;animation:riseIn 1s ease forwards;margin-bottom:56px}
+.section-title{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(24px,4vw,32px);letter-spacing:.08em;color:rgba(36,40,68,1);margin-bottom:24px;position:relative;padding-left:20px}
+.section-title::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:6px;height:6px;border-radius:50%;background:#8ab0ff;box-shadow:0 0 12px #8ab0ff}
+.section p{font-size:15px;font-weight:300;line-height:1.85;color:rgba(36,40,68,.9);margin-bottom:16px}
+.section p a{color:#3f4a9e;text-decoration:none;border-bottom:1px solid rgba(138,176,255,.35)}
+.section p a:hover{color:#3f4a9e}
+
+.hero-quote{text-align:center;padding:40px 20px;margin-bottom:24px;position:relative}
+.hero-quote::before,.hero-quote::after{content:'';position:absolute;left:50%;transform:translateX(-50%);width:80px;height:1px;background:linear-gradient(to right,transparent,rgba(212,175,110,.4),transparent)}
+.hero-quote::before{top:0}.hero-quote::after{bottom:0}
+.hero-text{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(22px,3.6vw,32px);line-height:1.4;color:transparent;background:linear-gradient(135deg,#8ab0ff,#c8d8ff,#fff,#d4af6e);-webkit-background-clip:text;background-clip:text;margin-bottom:18px}
+
+.phrases{display:grid;grid-template-columns:1fr;gap:16px;margin-top:20px}
+.phrase{background:rgba(52,58,94,.06);border:1px solid rgba(52,58,94,.14);border-radius:16px;padding:28px;transition:all .4s;position:relative;overflow:hidden;display:flex;gap:22px;align-items:flex-start}
+.phrase::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent);opacity:0;transition:opacity .4s}
+.phrase:hover{background:rgba(52,58,94,.10);border-color:rgba(52,58,94,.25);transform:translateY(-4px)}
+.phrase:hover::before{opacity:1}
+.phrase-icon{font-size:28px;flex-shrink:0;width:36px;text-align:center}
+.phrase-body{flex:1;min-width:0}
+.phrase-said{font-family:'Cormorant Garamond',serif;font-weight:400;font-style:italic;font-size:17px;line-height:1.5;color:rgba(36,40,68,.92);margin-bottom:12px}
+.reply-label{font-size:12px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:#3c6352;margin-bottom:6px}
+.reply-text{font-size:14px;font-weight:300;line-height:1.75;color:rgba(36,40,68,.9)}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;margin-top:20px}
+.card{background:rgba(52,58,94,.06);border:1px solid rgba(52,58,94,.14);border-radius:16px;padding:28px 24px;transition:all .4s;position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent);opacity:0;transition:opacity .4s}
+.card:hover{background:rgba(52,58,94,.10);border-color:rgba(52,58,94,.25);transform:translateY(-4px)}
+.card:hover::before{opacity:1}
+.card-icon{font-size:28px;margin-bottom:14px;display:block}
+.card-title{font-family:'Cormorant Garamond',serif;font-weight:400;font-size:18px;letter-spacing:.05em;color:rgba(36,40,68,.95);margin-bottom:10px}
+.card-text{font-size:14px;font-weight:300;line-height:1.75;color:rgba(36,40,68,.9)}
+
+.highlight{background:linear-gradient(135deg,rgba(138,176,255,.10),rgba(212,175,110,.07));border:1px solid rgba(138,176,255,.20);border-radius:20px;padding:36px 32px;margin-top:20px;position:relative;overflow:hidden}
+.highlight::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent)}
+.highlight p{font-size:15px;font-weight:300;line-height:1.85;color:rgba(36,40,68,.92);margin:0}
+.highlight em{font-style:normal;color:#7a5410}
+
+.warn{background:linear-gradient(135deg,rgba(178,60,46,.10),rgba(200,120,40,.05));border:1px solid rgba(178,60,46,.26);border-radius:20px;padding:32px 30px;margin-top:20px;position:relative;overflow:hidden}
+.warn::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(178,60,46,.4),transparent)}
+.warn p{font-size:15px;font-weight:300;line-height:1.85;color:rgba(96,44,32,.92);margin:0 0 12px}
+.warn p:last-child{margin-bottom:0}
+.warn em{font-style:normal;color:#9c2f22}
+
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
+.col{border-radius:16px;padding:24px;border:1px solid rgba(52,58,94,.14)}
+.col.bad{background:rgba(180,80,120,.06);border-color:rgba(180,80,120,.18)}
+.col.good{background:rgba(138,176,255,.06);border-color:rgba(138,176,255,.18)}
+.col-label{font-size:11px;font-weight:400;letter-spacing:0.16em;text-transform:uppercase;margin-bottom:14px}
+.col.bad .col-label{color:#242844}
+.col.good .col-label{color:#505b71}
+.col-text{font-family:'Montserrat',sans-serif;font-weight:400;font-style:normal;font-size:15px;line-height:1.75;color:rgba(36,40,68,.9)}
+.col-note{font-size:12px;font-weight:200;line-height:1.8;color:rgba(52,58,94,.85);margin-top:10px}
+@media (max-width:600px){.compare{grid-template-columns:1fr}}
+
+.question-card{background:linear-gradient(135deg,rgba(138,176,255,.08),rgba(212,175,110,.05));border:1px solid rgba(52,58,94,.15);border-radius:20px;padding:44px 36px;margin-top:24px;text-align:center;position:relative;overflow:hidden}
+.question-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(212,175,110,.5),transparent)}
+.question-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.3),transparent)}
+.question-label{font-size:11px;font-weight:400;letter-spacing:0.16em;text-transform:uppercase;color:rgba(52,58,94,.85);margin-bottom:18px}
+.question-main{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(22px,3.4vw,30px);color:transparent;background:linear-gradient(135deg,#8ab0ff,#c8d8ff,#fff,#d4af6e);-webkit-background-clip:text;background-clip:text;line-height:1.3}
+
+.final-quote{text-align:center;padding:50px 20px;margin-top:20px;position:relative}
+.final-quote::before,.final-quote::after{content:'';position:absolute;left:50%;transform:translateX(-50%);width:120px;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent)}
+.final-quote::before{top:0}.final-quote::after{bottom:0}
+.final-text{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(18px,2.6vw,24px);line-height:1.6;color:rgba(52,58,94,.88);max-width:620px;margin:0 auto}
+.final-text strong{font-weight:400;color:#7a5410}
+
+@keyframes riseIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.shoot{position:fixed;width:2px;height:2px;background:white;border-radius:50%;z-index:5;pointer-events:none}
+.shoot::after{content:'';position:absolute;top:50%;right:2px;transform:translateY(-50%);width:120px;height:1px;background:linear-gradient(to left,white,transparent)}
+.nav-card.read::after{content:'✓';position:absolute;top:12px;right:12px;width:22px;height:22px;border-radius:50%;background:rgba(212,175,110,.9);color:#080b1a;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;z-index:6;box-shadow:0 0 10px rgba(212,175,110,.5)}
+.read-toggle{display:block;margin:48px auto 0;padding:14px 32px;background:rgba(52,58,94,.06);border:1px solid rgba(52,58,94,.25);border-radius:100px;color:rgba(52,58,94,.8);font-family:'Montserrat',sans-serif;font-size:12px;font-weight:400;letter-spacing:0.14em;text-transform:uppercase;cursor:pointer;transition:all .3s;position:relative;z-index:10}.read-toggle:hover{background:rgba(212,175,110,.1);border-color:rgba(212,175,110,.4);color:rgba(36,40,68,.95)}.read-toggle.active{background:rgba(212,175,110,.18);border-color:rgba(212,175,110,.6);color:#7a5410}
+
+/* sl-light-v1 — світла тема (dark→light) */
+html{color:rgba(52,58,94,.9)!important}
+.page-title,.hero-text,.question-main,.page-logo{background:linear-gradient(135deg,#5261c2,#7a5fbe,#313868,#a9772e,#5f63bd)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
+.section-title{color:#242844!important}
+.section-title::before,.div-dot.big{background:#5261c2!important;box-shadow:0 0 12px rgba(82,97,194,.4)!important}
+.section p a{color:#5a3f9e!important;border-bottom-color:rgba(122,95,190,.45)!important}
+.section p a:hover{color:#3f4a9e!important}
+.highlight em,.final-text strong{color:#7a5410!important}
+.warn em{font-style:normal;color:#9c2f22!important}
+.warn p{color:rgba(96,44,32,.92)!important}
+.card,.phrase{background:rgba(52,58,94,.05)!important;border-color:rgba(52,58,94,.14)!important}
+.card:hover,.phrase:hover{background:rgba(52,58,94,.09)!important;border-color:rgba(52,58,94,.25)!important}
+.card-title{color:#242844!important}.card-text{color:rgba(36,40,68,.9)!important}
+.phrase-icon{color:#7a5410!important}
+.phrase-said{color:#242844!important}
+.reply-text{color:rgba(36,40,68,.92)!important}
+.reply-label{color:#146239!important}
+.highlight{background:linear-gradient(135deg,rgba(82,97,194,.08),rgba(148,103,23,.07))!important;border-color:rgba(52,58,94,.16)!important}
+.highlight p{color:rgba(36,40,68,.9)!important}
+.warn{background:linear-gradient(135deg,rgba(178,60,46,.10),rgba(200,120,40,.05))!important;border-color:rgba(178,60,46,.26)!important}
+.question-card{background:linear-gradient(135deg,rgba(82,97,194,.08),rgba(148,103,23,.06))!important;border-color:rgba(52,58,94,.15)!important}
+.col-label{color:#242844!important}
+.col.bad .col-label{color:#9c2f22!important}
+.col.good .col-label{color:#146239!important}
+.col.good{background:rgba(31,122,77,.07)!important;border-color:rgba(31,122,77,.22)!important}
+.col.bad{background:rgba(178,60,46,.06)!important;border-color:rgba(178,60,46,.20)!important}
+.col-text{color:rgba(36,40,68,.9)!important}
+.col-note{color:rgba(52,58,94,.8)!important}
+.final-text{color:rgba(52,58,94,.9)!important}
+.nebula::before{background:radial-gradient(ellipse,rgba(150,140,220,.16) 0%,rgba(120,150,230,.09) 35%,transparent 70%)!important}
+.nebula::after{background:radial-gradient(ellipse,rgba(220,150,180,.10) 0%,transparent 60%)!important}
+.shoot{background:#7a5fbe!important}
+.shoot::after{background:linear-gradient(to left,#7a5fbe,transparent)!important}
+.read-toggle{color:#4a4f78!important;border-color:rgba(52,58,94,.25)!important}
+.read-toggle:hover{background:rgba(148,103,23,.10)!important;border-color:rgba(148,103,23,.4)!important;color:#2c2c2c!important}
+.read-toggle.active{background:rgba(148,103,23,.16)!important;border-color:rgba(148,103,23,.55)!important;color:#7a5410!important}
+.soft{background:linear-gradient(135deg,rgba(110,200,160,.08),rgba(138,176,255,.05));border:1px solid rgba(110,200,160,.22);border-radius:20px;padding:32px 30px;margin-top:20px;position:relative;overflow:hidden}
+.soft p{font-size:15px;font-weight:300;line-height:1.85;color:#146239;margin:0}
+.soft em{font-style:normal;color:#146239}
+.quote-block{padding:28px 28px;border-left:2px solid rgba(148,103,23,.45);margin:24px 0;background:rgba(212,175,110,.08);border-radius:0 16px 16px 0}
+.quote-block p{font-family:'Cormorant Garamond',serif;font-weight:400;font-style:italic;font-size:18px;line-height:1.6;color:rgba(36,40,68,.94);margin-bottom:10px}
+.qa{font-size:11px;font-weight:400;letter-spacing:0.14em;text-transform:uppercase;color:#7a5410}
+.key-tag{display:inline-block;font-size:9.5px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:#7a5410;background:rgba(212,175,110,.14);border:1px solid rgba(212,175,110,.4);border-radius:100px;padding:3px 10px;margin-left:10px;vertical-align:middle}
+.rule-num{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:15px;color:rgba(52,58,94,.5);margin-right:8px}
+.safin-note{font-size:12.5px;font-weight:300;font-style:italic;color:rgba(52,58,94,.68);margin-top:8px}
+.hero-author{font-size:11px;font-weight:400;letter-spacing:0.18em;text-transform:uppercase;color:rgba(52,58,94,.85);margin-top:18px}
+.reply{margin-top:14px;padding-top:14px;border-top:1px solid rgba(31,122,77,.32)}
+.reply-label{font-family:'Montserrat',sans-serif;font-size:12px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:#146239;margin-bottom:10px}
+.reply-text{font-family:'Montserrat',sans-serif;font-style:normal;font-size:15px;font-weight:400;line-height:1.75;color:rgba(36,40,68,.92)}
+.num-list{display:grid;gap:10px;margin-top:20px}
+.num-row{display:flex;gap:14px;align-items:flex-start;background:rgba(52,58,94,.05);border:1px solid rgba(52,58,94,.13);border-radius:14px;padding:16px 18px}
+.num-badge{flex-shrink:0;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:13px;color:#7a5410;background:rgba(212,175,110,.16);border:1px solid rgba(212,175,110,.45)}
+.num-text{font-size:14.5px;font-weight:300;line-height:1.75;color:rgba(36,40,68,.9)}
+.page-subtitle{text-wrap:balance}
+</style><style>.sl-vocab{display:none}html[data-sl-lang="de"] .sl-vocab{display:block}</style>
+<style>.sl-vocab{display:none}html[data-sl-lang="de"] .sl-vocab{display:block}</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+<div class="nebula"></div>
+
+<div class="content">
+  <div class="header">
+    <a class="back" href="index.html">Home</a>
+    <span class="page-logo">Starlight</span>
+  </div>
+
+  <h1 class="page-title">Нова історія</h1>
+  <p class="page-subtitle">Образи, слова, «стрибки» й «приземлення» та притча про каное</p>
+
+  <!-- Hero -->
+  <div class="section" style="animation-delay:.9s">
+    <div class="hero-quote">
+      <div class="hero-text">Перехід від старої історії до нової — це «стрибок», натхненний вірою.</div>
+      <div class="hero-author">Деб Дана · «Тіло на твоєму боці»</div>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Дослідження 9.3. Створюємо в уяві нову історію -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Дослідження 9.3. Створюємо в уяві нову історію</h2>
+    <p><strong>Основна ідея:</strong> уявні образи посилюють сприйняття, і нервова система отримує дедалі значущіші підказки. Є твердження, що навіть хвилина утримання образу впливає на автономну нервову систему. Це дослідження показує, як образ впливає на історію, яку ми створюємо. Кроки:</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">1</div><div class="num-text">встанови контакт зі станом захисту чи взаємозв'язку;</div></div>
+      <div class="num-row"><div class="num-badge">2</div><div class="num-text">створи уявний образ, який відображає вибраний стан, і доповни його кольором, звуками, запахами, відчуттям енергії та іншими властивостями, що роблять його повнішим;</div></div>
+      <div class="num-row"><div class="num-badge">3</div><div class="num-text">прислухайся до історії цього образу;</div></div>
+      <div class="num-row"><div class="num-badge">4</div><div class="num-text">зміни образ, додавши або прибравши деталь; одна деталь має пробуджувати частку енергії, заснованої на вентральній регуляції; зупинися й поспостерігай, як змінюються відчуття та історія;</div></div>
+      <div class="num-row"><div class="num-badge">5</div><div class="num-text">повторюй, змінюючи ще одну деталь і щоразу визначаючи, як це вплинуло на історію, доки не з'явиться достатня «розтяжка», яка не переходить у стрес; зупинися на межі між «розтяжкою» та стресом;</div></div>
+      <div class="num-row"><div class="num-badge">6</div><div class="num-text">утримуй оновлений образ і слухай нову історію; деякий час побудь у стані «задоволення».</div></div>
+    </div>
+    <p>Якщо ти досліджуєш захист (симпатичну мобілізацію чи дорсальне блокування), мета — маленькими змінами образу прийти до історії, яка допомагає перейти в безпеку та взаємозв'язок. Якщо досліджуєш стан взаємозв'язку, мета — злегка змінювати образ, щоб посилити історію, в якій ти почуваєшся в безпеці.</p>
+    <p>Щоб посилити ефект, пропоную три кроки «задоволення»:</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">1</div><div class="num-text">зосередитися на новому образі та історії (<strong>увага</strong>);</div></div>
+      <div class="num-row"><div class="num-badge">2</div><div class="num-text">відчути багатство образу та слів (<strong>оцінка</strong>);</div></div>
+      <div class="num-row"><div class="num-badge">3</div><div class="num-text">утримувати цей стан близько тридцяти секунд (<strong>посилення</strong>).</div></div>
+    </div>
+    <p>Мій приклад: я досліджувала дорсальне відчуття порушеного взаємозв'язку.</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Початковий образ</strong> — пустир, де немає нічого живого, лише відтінки сірого; історія: я невидима й живу в непривітному світі.</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Перша зміна</strong> — трохи відтінків синього; непривітний світ став просто «дрімотним».</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text"><strong>Друга</strong> — маленька зелена рослина, яка тільки починає пускати паростки; з'явилося відчуття зародження життя, світ наче прокидався.</div></div>
+    </div>
+    <p>На досягнутій «розтяжці» я зупинилася, бо далі вже був би стрес.</p>
+    <div class="highlight"><p><strong>Пояснення:</strong> невеликі правки в уявній картинці (колір, деталь) можуть зсунути історію від безнадії до надії.</p></div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Дослідження 9.4. Історії зі словами -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Дослідження 9.4. Історії зі словами</h2>
+    <p>Мова — одна з найважливіших складових, які роблять нас людьми. Дібрані слова можуть допомогти вийти із захисного патерну та поглибити відчуття безпеки й взаємозв'язку; іноді досить змінити одне-два слова, щоб стан нервової системи помітно зсунувся. Кроки:</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">1</div><div class="num-text">напиши речення, яке відображає твої переконання про захист і взаємозв'язок;</div></div>
+      <div class="num-row"><div class="num-badge">2</div><div class="num-text">почни змінювати його: заміняй слова, прибирай чи додавай; звертай увагу на переконання, які виражають ставлення до стану захисту, і дивися, які правки зсувають їх у бік вентрального взаємозв'язку. Приклад: фраза про те, що стосунки небезпечні й тому краще самотність, перетворюється на «деякі стосунки можуть бути небезпечними, тому іноді краще побути наодинці»; категоричність змінюється гнучкістю;</div></div>
+      <div class="num-row"><div class="num-badge">3</div><div class="num-text">потім шукай правки, які посилюють уже наявний вентральний взаємозв'язок. Приклад: «У мене є зв'язок із якорем безпеки та взаємозв'язку» змінюється на «У мене є надійний зв'язок із…»: слово «надійний» посилює відчуття зв'язку;</div></div>
+      <div class="num-row"><div class="num-badge">4</div><div class="num-text">спостерігай, що відбувається з автономною нервовою системою та історією під впливом правок.</div></div>
+    </div>
+    <p>Далі — практика з кількома фразами:</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">1</div><div class="num-text">склади фразу, яка описує захисний стан із дорсальними відтінками, і трохи зміни одне-два слова так, щоб вона описувала можливість вентрального взаємозв'язку, а потім проаналізуй, як змінюються самопочуття та історія;</div></div>
+      <div class="num-row"><div class="num-badge">2</div><div class="num-text">склади фразу, яка схиляє нервову систему до симпатичного захисту, і знову злегка заміни слова, спрямовуючи переконання до взаємозв'язку зі світом;</div></div>
+      <div class="num-row"><div class="num-badge">3</div><div class="num-text">напиши фразу, натхненну вірою в можливість безпечного зв'язку, і зміни її так, щоб вона виражала ще глибше занурення у відчуття вентрального взаємозв'язку.</div></div>
+    </div>
+    <p>Підсумок: змінюючи одне-два слова, можна «почути» початок нової історії.</p>
+    <div class="highlight"><p><strong>Пояснення:</strong> формулювання впливають на стан тіла, тому пом'якшення й уточнення слів може наблизити до безпеки.</p></div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Досвід перебування в проміжному стані -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Досвід перебування в проміжному стані</h2>
+    <p>Звернуся до походження слова «хаос»: воно пов'язане з «порожнім простором», який існує до появи чогось нового. Проміжний стан потрібен для створення нового й виникає, коли ми змінюємо свою історію. У ньому людина вразлива й має вміти орієнтуватися: стару історію залишено, а опори в новій ще немає. Це як акробат, який відпустив одну трапецію, а за другу ще не схопився. Перехід у такий стан — це «стрибок», натхненний вірою, і перехід на наступний етап. Численні «стрибки» й «приземлення» знайомі мені з власного досвіду. Пригадай свої: деякі, можливо, закінчилися м'якше за інші.</p>
+    <div class="highlight"><p><strong>Пояснення:</strong> між старою та новою історією неминучий період невизначеності, і це нормальна частина переміни.</p></div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Дослідження 9.5. «Стрибки» та «приземлення» -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Дослідження 9.5. «Стрибки» та «приземлення»</h2>
+    <p>Кожному ще не раз доведеться «стрибати» й «приземлятися». Щоб процес ішов легше, пропоную чотири кроки: вивчити поточний стан, подумки «відпустити» те, що відбувається, здійснити «стрибок» і безпечно «приземлитися».</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Вивчаємо свій поточний стан -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Вивчаємо свій поточний стан</h2>
+    <p>Подумай про патерн, заснований на режимі виживання, який не живить нервову систему енергією, деякий час поспостерігай за ним і зрозумій, як він працює. Раджу вести щоденник і записувати все, що варто запам'ятати.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Відпускаємо -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Відпускаємо</h2>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">1</div><div class="num-text">Уяви, як це було б — «відпустити» свій патерн, і подумки почни з нього виходити.</div></div>
+      <div class="num-row"><div class="num-badge">2</div><div class="num-text">Помічай хвилювання, яке виникає, і кілька разів закінчуй фразу «Якщо я виходжу з цього патерну, то …», доки не стане зрозуміло, які причини для неспокою заважають «відпусканню».</div></div>
+      <div class="num-row"><div class="num-badge">3</div><div class="num-text">Тією самою фразою налаштуйся на появу надії, повтори кілька разів і відчуй, як надія допомагає відпустити патерн.</div></div>
+      <div class="num-row"><div class="num-badge">4</div><div class="num-text">Простеж, що відбувається з нервовою системою під час уявного «відпускання».</div></div>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Здійснюємо стрибок -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Здійснюємо стрибок</h2>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">1</div><div class="num-text">Спираючись на зібрану інформацію, уяви крок зі звичного патерну виживання назустріч невідомому. Образи можуть бути такими: перша сходинка сходів, міст, який тягнеться вдалину, відчуття себе акробатом у польоті.</div></div>
+      <div class="num-row"><div class="num-badge">2</div><div class="num-text">Пам'ятай, що невідомо, куди перенесе стрибок; важливо лише мати готовність вийти з патерну.</div></div>
+      <div class="num-row"><div class="num-badge">3</div><div class="num-text">Додай досить вентральної вагальної енергії та регуляції, щоб продовжувати рух.</div></div>
+      <div class="num-row"><div class="num-badge">4</div><div class="num-text">Запиши в щоденник відчуття й думки, які виникли під час стрибка.</div></div>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Безпечне приземлення -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Безпечне приземлення</h2>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">1</div><div class="num-text">Уяви приземлення в новому місці; не обов'язково бачити всі деталі.</div></div>
+      <div class="num-row"><div class="num-badge">2</div><div class="num-text">Відчуй, як вентральна вагальна система тримає тебе в безпеці та пробуджує цікавість; цілком нормально бути подумки в місці, про яке нічого не відомо.</div></div>
+      <div class="num-row"><div class="num-badge">3</div><div class="num-text">Роззирнися й запиши, що ти бачиш у місці приземлення.</div></div>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Завершення вправи -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Завершення вправи</h2>
+    <p>Повернися до того, що відкрилося на кожному з чотирьох кроків, і пригадай, які це були стани, як вони змінювалися і як вдавалося «розтягувати» нервову систему, слухаючи історію.</p>
+    <p>Оціни, чи вистачило ознак безпеки, щоб уявити, як ти доводиш розпочате до кінця. За потреби повернися до «стрибка» та «приземлення» й додай елементи, які посилюють вентральну регуляцію та відчуття взаємозв'язку. Чотириетапний процес можна повторювати, коли помічаєш, що історія почала змінюватися й настає проміжний стан, і використовувати його як джерело сил перед «стрибком».</p>
+    <div class="highlight"><p><strong>Пояснення:</strong> переміна схожа на стрибок із підготовкою: спершу розібратися, потім відпустити, стрибнути й м'яко приземлитися, не поспішаючи.</p></div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Притча «Подорож» -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Притча «Подорож»</h2>
+    <p>Наприкінці — розповідь про «переміну». У ній є чотири кроки «стрибків і приземлень», «проблиски» у вигляді сонячних променів і благодатна сила співрегуляції, яка виникає під час спілкування з тваринами. Ці елементи пов'язані зі створенням безпечних умов, у яких можна написати нову історію.</p>
+    <p>Давним-давно молода жінка вирушила в дорогу пішки. Як і всі жінки її родини, вона несла на спині важке каное. Дорога була кам'яниста, і не раз їй хотілося здатися, але щоразу, коли здавалося, що йти далі вже несила, на неї падав сонячний промінь, і на душі теплішало. Дійшовши до берега бурхливої ріки, за якою був зелений луг, вона подумала, що варто туди дістатися, і тоді можна буде відпочити. Вона спустила каное на воду, але течія понесла човен. Зрозумівши, що опиратися марно, вона віддалася потоку, вхопилася за гілку дерева, яке нависало над водою, вибралася на берег, витягла каное й лягла під ним, згорнувшись клубочком, щоб сховатися та відпочити.</p>
+    <p>Потім вона знову понесла каное й захотіла дослідити цей берег. Серед пагорбів і долин їй зустрілися приязні тварини. Вони запитали, навіщо вона носить човен; вона відповіла, що так роблять усі жінки її родини, бо без каное не переправитися через ріку. Тварини сказали, що в цій частині краю рік немає і без човна йти легше. Вона поклала каное на землю та спробувала йти без ваги, але їй стало якось дивно, і вона знову звалила човен на спину: вона не уявляла, що можна зробити інакше.</p>
+    <p>Попереду була гора, а за нею, як вона сподівалася, луг із квітами. З каное на гору не видертися. Жінка не знала, чи можна вірити тваринам, і замислилася, чи можливе життя без цієї ноші. Тварини весь цей час сиділи поруч і чекали. Вона вирішила, що їм, можливо, можна довіряти й що нести човен, найімовірніше, більше не потрібно: каное доведеться залишити, а спогади про нього залишаться назавжди.</p>
+    <p>Зі сльозами на очах вона опустила каное на землю. Вона робила так багато разів, і хтозна, чим усе скінчиться. Сонячні промені, які гріли їй душу, злилися в один яскравий промінь. Тварини, з якими вона потоваришувала, вирішили йти з нею. Підйом буде важким, але перешкоди вона вже долала, зокрема й бурхливу ріку. Востаннє торкнувшись каное, вона обернулася, поглянула на гору й разом із тваринами почала підніматися.</p>
+    <div class="highlight"><p><strong>Пояснення:</strong> притча показує переміну історії: можна залишити звичну ношу, спираючись на безпечні «промені» та підтримку інших живих істот.</p></div>
+    <div class="final-quote">
+      <div class="final-text">Залиш звичну ношу, спираючись на безпечні «промені», — і починай свою нову історію.</div>
+    </div>
+  </div>
+
+  <div class="sl-vocab" lang="de">
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Top-Wörter dieser Lektion</h2>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">1</div><div class="num-text"><strong>der Sprung, die Sprünge</strong> — <span lang="uk">стрибок</span><br>Der Sprung ins Wasser hat Mut gekostet.</div></div>
+      <div class="num-row"><div class="num-badge">2</div><div class="num-text"><strong>die Landung, die Landungen</strong> — <span lang="uk">приземлення</span><br>Nach dem Flug war die Landung ganz weich.</div></div>
+      <div class="num-row"><div class="num-badge">3</div><div class="num-text"><strong>loslassen</strong> — <span lang="uk">відпускати</span><br>Ich möchte alte Sorgen endlich loslassen.</div></div>
+      <div class="num-row"><div class="num-badge">4</div><div class="num-text"><strong>die Last, die Lasten</strong> — <span lang="uk">ноша</span><br>Mit Freunden wird jede Last leichter.</div></div>
+      <div class="num-row"><div class="num-badge">5</div><div class="num-text"><strong>erschaffen</strong> — <span lang="uk">створювати</span><br>Mit Worten kann man neue Welten erschaffen.</div></div>
+      <div class="num-row"><div class="num-badge">6</div><div class="num-text"><strong>die Vorstellung, die Vorstellungen</strong> — <span lang="uk">уява</span><br>In meiner Vorstellung sitze ich am Meer.</div></div>
+      <div class="num-row"><div class="num-badge">7</div><div class="num-text"><strong>verletzlich</strong> — <span lang="uk">вразливий</span><br>Wer etwas Neues beginnt, ist kurz verletzlich.</div></div>
+      <div class="num-row"><div class="num-badge">8</div><div class="num-text"><strong>die Unruhe (kein Plural)</strong> — <span lang="uk">хвилювання</span><br>Vor der Reise spüre ich eine leise Unruhe.</div></div>
+      <div class="num-row"><div class="num-badge">9</div><div class="num-text"><strong>wagen</strong> — <span lang="uk">наважуватися</span><br>Manchmal muss man etwas Neues wagen.</div></div>
+      <div class="num-row"><div class="num-badge">10</div><div class="num-text"><strong>die Strömung, die Strömungen</strong> — <span lang="uk">течія</span><br>Die Strömung im Fluss ist heute sehr stark.</div></div>
+    </div>
+  </div>
+  </div>
+
+</div>
+<script>
+const canvas=document.getElementById('stars'),ctx=canvas.getContext('2d');
+let W,H,stars=[],mx=0,my=0;
+function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight}
+resize();window.addEventListener('resize',()=>{resize();build()});
+function rand(a,b){return a+Math.random()*(b-a)}
+function build(){stars=[];const N=Math.floor(W*H/1800);for(let i=0;i<N;i++)stars.push({x:rand(0,W),y:rand(0,H),r:rand(.2,1.6),ts:rand(.004,.018),to:rand(0,Math.PI*2),b:rand(.3,1),col:Math.random()<.15?'#b9b7d6':Math.random()<.1?'#d7c9a4':'#b4bdd8',px:rand(.01,.06)})}
+build();
+document.addEventListener('mousemove',e=>{mx=(e.clientX/W-.5)*2;my=(e.clientY/H-.5)*2});
+let t=0;
+function draw(){ctx.clearRect(0,0,W,H);t+=.016;stars.forEach(s=>{const tw=.5+.5*Math.sin(t*s.ts*60+s.to),a=s.b*(.3+.7*tw),px=s.x+mx*s.px*W*.02,py=s.y+my*s.px*H*.02;ctx.beginPath();ctx.arc(px,py,s.r,0,Math.PI*2);ctx.fillStyle=s.col;ctx.globalAlpha=a;ctx.fill();ctx.globalAlpha=1});requestAnimationFrame(draw)}draw();
+function shootStar(){const el=document.createElement('div');el.className='shoot';const sx=rand(W*.1,W*.9),sy=rand(H*.05,H*.4),ang=rand(15,45),dist=rand(200,400),dur=rand(600,1000);el.style.cssText='left:'+sx+'px;top:'+sy+'px;';document.body.appendChild(el);const rad=ang*Math.PI/180;el.animate([{transform:'translate(0,0)',opacity:1},{transform:'translate('+dist*Math.cos(rad)+'px,'+dist*Math.sin(rad)+'px)',opacity:0}],{duration:dur,easing:'ease-in',fill:'forwards'}).onfinish=()=>el.remove()}
+function sched(){shootStar();setTimeout(sched,rand(4000,12000))}setTimeout(sched,3000);
+</script>
+<script>/*sl-readv2*/(function(){try{if(!localStorage.getItem("sl-migrated-v2")){var rm=[];for(var i=0;i<localStorage.length;i++){var sk=localStorage.key(i);if(sk&&sk.indexOf("sl-read-")===0)rm.push(sk);}rm.forEach(function(sk){localStorage.removeItem(sk)});localStorage.setItem("sl-migrated-v2","1");}document.querySelectorAll("a.nav-card").forEach(function(c){var h=c.getAttribute("href");if(h&&localStorage.getItem("sl-read-"+h))c.classList.add("read");});var k=location.pathname.split("/").pop();if(k&&k!=="index.html"&&k!==""){var content=document.querySelector(".content");if(content){var key="sl-read-"+k;var btn=document.createElement("button");btn.className="read-toggle";var update=function(){var isRead=!!localStorage.getItem(key);btn.textContent=isRead?"✓ Прочитано":"Позначити прочитаним";btn.classList.toggle("active",isRead);};btn.onclick=function(){if(localStorage.getItem(key))localStorage.removeItem(key);else localStorage.setItem(key,Date.now());update();};update();content.appendChild(btn);}}}catch(e){}})();</script>
+<script src="nav-drawer.js" defer></script>
+<script src="lang.js" defer></script>
+</body>
+</html>

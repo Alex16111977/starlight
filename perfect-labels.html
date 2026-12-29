@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<script src="theme.js" data-native="light"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Starlight — Краще за ідеал: Ярлики й самооцінка</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Montserrat:wght@100;200;300;400&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{width:100%;min-height:100%;background:#edecf3;font-family:'Montserrat',sans-serif;color:rgba(52,58,94,.85);scroll-behavior:smooth}
+body{min-height:100vh;position:relative;overflow-x:hidden}
+canvas{position:fixed;inset:0;z-index:0}
+.nebula{position:fixed;inset:0;z-index:1;pointer-events:none}
+.nebula::before{content:'';position:absolute;width:70vw;height:70vw;top:50%;left:50%;transform:translate(-50%,-50%);background:radial-gradient(ellipse,rgba(120,160,200,.20) 0%,rgba(80,120,180,.12) 35%,transparent 70%);border-radius:50%;animation:breath 8s ease-in-out infinite alternate}
+.nebula::after{content:'';position:absolute;width:40vw;height:60vw;top:30%;left:60%;transform:translate(-50%,-50%);background:radial-gradient(ellipse,rgba(212,175,110,.16) 0%,transparent 60%);border-radius:50%;animation:breath 11s ease-in-out infinite alternate-reverse}
+@keyframes breath{from{transform:translate(-50%,-50%) scale(1)}to{transform:translate(-50%,-50%) scale(1.15)}}
+
+.content{position:relative;z-index:10;max-width:860px;margin:0 auto;padding:60px 32px 100px}
+.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:72px;opacity:0;animation:riseIn 1s .2s ease forwards}
+.back{font-size:11px;font-weight:400;letter-spacing:0.16em;color:rgba(52,58,94,.75);text-transform:uppercase;text-decoration:none;transition:color .4s;padding-bottom:4px;border-bottom:1px solid transparent}
+.back:hover{color:rgba(52,58,94,.9);border-bottom-color:rgba(52,58,94,.3)}
+.page-logo{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:24px;letter-spacing:.15em;color:transparent;background:linear-gradient(135deg,#8ab0ff,#c8d8ff,#fff,#d4af6e);-webkit-background-clip:text;background-clip:text}
+
+.page-title{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(42px,8vw,72px);letter-spacing:.1em;color:transparent;background:linear-gradient(135deg,#8ab0ff 0%,#c8d8ff 30%,#fff 50%,#d4af6e 70%,#c8d8ff 100%);-webkit-background-clip:text;background-clip:text;text-align:center;margin-bottom:16px;opacity:0;animation:riseIn 1.2s .4s ease forwards}
+.page-subtitle{text-align:center;font-size:12px;font-weight:400;letter-spacing:0.16em;color:rgba(52,58,94,.75);text-transform:uppercase;margin-bottom:64px;opacity:0;animation:riseIn 1s .7s ease forwards}
+
+.divider{display:flex;align-items:center;gap:16px;justify-content:center;margin:48px 0}
+.div-dot{width:3px;height:3px;border-radius:50%;background:rgba(52,58,94,.3)}
+.div-dot.big{width:5px;height:5px;background:rgba(52,58,94,.6);box-shadow:0 0 8px rgba(52,58,94,.3)}
+.div-line{width:60px;height:1px;background:linear-gradient(to right,transparent,rgba(52,58,94,.2),transparent)}
+
+.section{opacity:0;animation:riseIn 1s ease forwards;margin-bottom:56px}
+.section-title{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(24px,4vw,32px);letter-spacing:.08em;color:rgba(36,40,68,1);margin-bottom:24px;position:relative;padding-left:20px}
+.section-title::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:6px;height:6px;border-radius:50%;background:#8ab0ff;box-shadow:0 0 12px #8ab0ff}
+.section p{font-size:15px;font-weight:300;line-height:1.85;color:rgba(36,40,68,.9);margin-bottom:16px}
+.section p a{color:#3f4a9e;text-decoration:none;border-bottom:1px solid rgba(138,176,255,.35)}
+.section p a:hover{color:#3f4a9e}
+
+.hero-quote{text-align:center;padding:40px 20px;margin-bottom:24px;position:relative}
+.hero-quote::before,.hero-quote::after{content:'';position:absolute;left:50%;transform:translateX(-50%);width:80px;height:1px;background:linear-gradient(to right,transparent,rgba(212,175,110,.4),transparent)}
+.hero-quote::before{top:0}.hero-quote::after{bottom:0}
+.hero-text{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(22px,3.6vw,32px);line-height:1.4;color:transparent;background:linear-gradient(135deg,#8ab0ff,#c8d8ff,#fff,#d4af6e);-webkit-background-clip:text;background-clip:text;margin-bottom:18px}
+
+.phrases{display:grid;grid-template-columns:1fr;gap:16px;margin-top:20px}
+.phrase{background:rgba(52,58,94,.06);border:1px solid rgba(52,58,94,.14);border-radius:16px;padding:28px;transition:all .4s;position:relative;overflow:hidden;display:flex;gap:22px;align-items:flex-start}
+.phrase::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent);opacity:0;transition:opacity .4s}
+.phrase:hover{background:rgba(52,58,94,.10);border-color:rgba(52,58,94,.25);transform:translateY(-4px)}
+.phrase:hover::before{opacity:1}
+.phrase-icon{font-size:28px;flex-shrink:0;width:36px;text-align:center}
+.phrase-body{flex:1;min-width:0}
+.phrase-said{font-family:'Cormorant Garamond',serif;font-weight:400;font-style:italic;font-size:17px;line-height:1.5;color:rgba(36,40,68,.92);margin-bottom:12px}
+.reply-label{font-size:12px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:#3c6352;margin-bottom:6px}
+.reply-text{font-size:14px;font-weight:300;line-height:1.75;color:rgba(36,40,68,.9)}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;margin-top:20px}
+.card{background:rgba(52,58,94,.06);border:1px solid rgba(52,58,94,.14);border-radius:16px;padding:28px 24px;transition:all .4s;position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent);opacity:0;transition:opacity .4s}
+.card:hover{background:rgba(52,58,94,.10);border-color:rgba(52,58,94,.25);transform:translateY(-4px)}
+.card:hover::before{opacity:1}
+.card-icon{font-size:28px;margin-bottom:14px;display:block}
+.card-title{font-family:'Cormorant Garamond',serif;font-weight:400;font-size:18px;letter-spacing:.05em;color:rgba(36,40,68,.95);margin-bottom:10px}
+.card-text{font-size:14px;font-weight:300;line-height:1.75;color:rgba(36,40,68,.9)}
+
+.highlight{background:linear-gradient(135deg,rgba(138,176,255,.10),rgba(212,175,110,.07));border:1px solid rgba(138,176,255,.20);border-radius:20px;padding:36px 32px;margin-top:20px;position:relative;overflow:hidden}
+.highlight::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent)}
+.highlight p{font-size:15px;font-weight:300;line-height:1.85;color:rgba(36,40,68,.92);margin:0}
+.highlight em{font-style:normal;color:#7a5410}
+
+.warn{background:linear-gradient(135deg,rgba(178,60,46,.10),rgba(200,120,40,.05));border:1px solid rgba(178,60,46,.26);border-radius:20px;padding:32px 30px;margin-top:20px;position:relative;overflow:hidden}
+.warn::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(178,60,46,.4),transparent)}
+.warn p{font-size:15px;font-weight:300;line-height:1.85;color:rgba(96,44,32,.92);margin:0 0 12px}
+.warn p:last-child{margin-bottom:0}
+.warn em{font-style:normal;color:#9c2f22}
+
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
+.col{border-radius:16px;padding:24px;border:1px solid rgba(52,58,94,.14)}
+.col.bad{background:rgba(180,80,120,.06);border-color:rgba(180,80,120,.18)}
+.col.good{background:rgba(138,176,255,.06);border-color:rgba(138,176,255,.18)}
+.col-label{font-size:11px;font-weight:400;letter-spacing:0.16em;text-transform:uppercase;margin-bottom:14px}
+.col.bad .col-label{color:#242844}
+.col.good .col-label{color:#505b71}
+.col-text{font-family:'Montserrat',sans-serif;font-weight:400;font-style:normal;font-size:15px;line-height:1.75;color:rgba(36,40,68,.9)}
+.col-note{font-size:12px;font-weight:200;line-height:1.8;color:rgba(52,58,94,.85);margin-top:10px}
+@media (max-width:600px){.compare{grid-template-columns:1fr}}
+
+.question-card{background:linear-gradient(135deg,rgba(138,176,255,.08),rgba(212,175,110,.05));border:1px solid rgba(52,58,94,.15);border-radius:20px;padding:44px 36px;margin-top:24px;text-align:center;position:relative;overflow:hidden}
+.question-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(212,175,110,.5),transparent)}
+.question-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.3),transparent)}
+.question-label{font-size:11px;font-weight:400;letter-spacing:0.16em;text-transform:uppercase;color:rgba(52,58,94,.85);margin-bottom:18px}
+.question-main{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(22px,3.4vw,30px);color:transparent;background:linear-gradient(135deg,#8ab0ff,#c8d8ff,#fff,#d4af6e);-webkit-background-clip:text;background-clip:text;line-height:1.3}
+
+.final-quote{text-align:center;padding:50px 20px;margin-top:20px;position:relative}
+.final-quote::before,.final-quote::after{content:'';position:absolute;left:50%;transform:translateX(-50%);width:120px;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent)}
+.final-quote::before{top:0}.final-quote::after{bottom:0}
+.final-text{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(18px,2.6vw,24px);line-height:1.6;color:rgba(52,58,94,.88);max-width:620px;margin:0 auto}
+.final-text strong{font-weight:400;color:#7a5410}
+
+@keyframes riseIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.shoot{position:fixed;width:2px;height:2px;background:white;border-radius:50%;z-index:5;pointer-events:none}
+.shoot::after{content:'';position:absolute;top:50%;right:2px;transform:translateY(-50%);width:120px;height:1px;background:linear-gradient(to left,white,transparent)}
+.nav-card.read::after{content:'✓';position:absolute;top:12px;right:12px;width:22px;height:22px;border-radius:50%;background:rgba(212,175,110,.9);color:#080b1a;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;z-index:6;box-shadow:0 0 10px rgba(212,175,110,.5)}
+.read-toggle{display:block;margin:48px auto 0;padding:14px 32px;background:rgba(52,58,94,.06);border:1px solid rgba(52,58,94,.25);border-radius:100px;color:rgba(52,58,94,.8);font-family:'Montserrat',sans-serif;font-size:12px;font-weight:400;letter-spacing:0.14em;text-transform:uppercase;cursor:pointer;transition:all .3s;position:relative;z-index:10}.read-toggle:hover{background:rgba(212,175,110,.1);border-color:rgba(212,175,110,.4);color:rgba(36,40,68,.95)}.read-toggle.active{background:rgba(212,175,110,.18);border-color:rgba(212,175,110,.6);color:#7a5410}
+
+/* sl-light-v1 — світла тема (dark→light) */
+html{color:rgba(52,58,94,.9)!important}
+.page-title,.hero-text,.question-main,.page-logo{background:linear-gradient(135deg,#5261c2,#7a5fbe,#313868,#a9772e,#5f63bd)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
+.section-title{color:#242844!important}
+.section-title::before,.div-dot.big{background:#5261c2!important;box-shadow:0 0 12px rgba(82,97,194,.4)!important}
+.section p a{color:#5a3f9e!important;border-bottom-color:rgba(122,95,190,.45)!important}
+.section p a:hover{color:#3f4a9e!important}
+.highlight em,.final-text strong{color:#7a5410!important}
+.warn em{font-style:normal;color:#9c2f22!important}
+.warn p{color:rgba(96,44,32,.92)!important}
+.card,.phrase{background:rgba(52,58,94,.05)!important;border-color:rgba(52,58,94,.14)!important}
+.card:hover,.phrase:hover{background:rgba(52,58,94,.09)!important;border-color:rgba(52,58,94,.25)!important}
+.card-title{color:#242844!important}.card-text{color:rgba(36,40,68,.9)!important}
+.phrase-icon{color:#7a5410!important}
+.phrase-said{color:#242844!important}
+.reply-text{color:rgba(36,40,68,.92)!important}
+.reply-label{color:#146239!important}
+.highlight{background:linear-gradient(135deg,rgba(82,97,194,.08),rgba(148,103,23,.07))!important;border-color:rgba(52,58,94,.16)!important}
+.highlight p{color:rgba(36,40,68,.9)!important}
+.warn{background:linear-gradient(135deg,rgba(178,60,46,.10),rgba(200,120,40,.05))!important;border-color:rgba(178,60,46,.26)!important}
+.question-card{background:linear-gradient(135deg,rgba(82,97,194,.08),rgba(148,103,23,.06))!important;border-color:rgba(52,58,94,.15)!important}
+.col-label{color:#242844!important}
+.col.bad .col-label{color:#9c2f22!important}
+.col.good .col-label{color:#146239!important}
+.col.good{background:rgba(31,122,77,.07)!important;border-color:rgba(31,122,77,.22)!important}
+.col.bad{background:rgba(178,60,46,.06)!important;border-color:rgba(178,60,46,.20)!important}
+.col-text{color:rgba(36,40,68,.9)!important}
+.col-note{color:rgba(52,58,94,.8)!important}
+.final-text{color:rgba(52,58,94,.9)!important}
+.nebula::before{background:radial-gradient(ellipse,rgba(150,140,220,.16) 0%,rgba(120,150,230,.09) 35%,transparent 70%)!important}
+.nebula::after{background:radial-gradient(ellipse,rgba(220,150,180,.10) 0%,transparent 60%)!important}
+.shoot{background:#7a5fbe!important}
+.shoot::after{background:linear-gradient(to left,#7a5fbe,transparent)!important}
+.read-toggle{color:#4a4f78!important;border-color:rgba(52,58,94,.25)!important}
+.read-toggle:hover{background:rgba(148,103,23,.10)!important;border-color:rgba(148,103,23,.4)!important;color:#2c2c2c!important}
+.read-toggle.active{background:rgba(148,103,23,.16)!important;border-color:rgba(148,103,23,.55)!important;color:#7a5410!important}
+.soft{background:linear-gradient(135deg,rgba(110,200,160,.08),rgba(138,176,255,.05));border:1px solid rgba(110,200,160,.22);border-radius:20px;padding:32px 30px;margin-top:20px;position:relative;overflow:hidden}
+.soft p{font-size:15px;font-weight:300;line-height:1.85;color:#146239;margin:0}
+.soft em{font-style:normal;color:#146239}
+.quote-block{padding:28px 28px;border-left:2px solid rgba(148,103,23,.45);margin:24px 0;background:rgba(212,175,110,.08);border-radius:0 16px 16px 0}
+.quote-block p{font-family:'Cormorant Garamond',serif;font-weight:400;font-style:italic;font-size:18px;line-height:1.6;color:rgba(36,40,68,.94);margin-bottom:10px}
+.qa{font-size:11px;font-weight:400;letter-spacing:0.14em;text-transform:uppercase;color:#7a5410}
+.key-tag{display:inline-block;font-size:9.5px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:#7a5410;background:rgba(212,175,110,.14);border:1px solid rgba(212,175,110,.4);border-radius:100px;padding:3px 10px;margin-left:10px;vertical-align:middle}
+.rule-num{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:15px;color:rgba(52,58,94,.5);margin-right:8px}
+.safin-note{font-size:12.5px;font-weight:300;font-style:italic;color:rgba(52,58,94,.68);margin-top:8px}
+.hero-author{font-size:11px;font-weight:400;letter-spacing:0.18em;text-transform:uppercase;color:rgba(52,58,94,.85);margin-top:18px}
+.reply{margin-top:14px;padding-top:14px;border-top:1px solid rgba(31,122,77,.32)}
+.reply-label{font-family:'Montserrat',sans-serif;font-size:12px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:#146239;margin-bottom:10px}
+.reply-text{font-family:'Montserrat',sans-serif;font-style:normal;font-size:15px;font-weight:400;line-height:1.75;color:rgba(36,40,68,.92)}
+.num-list{display:grid;gap:10px;margin-top:20px}
+.num-row{display:flex;gap:14px;align-items:flex-start;background:rgba(52,58,94,.05);border:1px solid rgba(52,58,94,.13);border-radius:14px;padding:16px 18px}
+.num-badge{flex-shrink:0;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:13px;color:#7a5410;background:rgba(212,175,110,.16);border:1px solid rgba(212,175,110,.45)}
+.num-text{font-size:14.5px;font-weight:300;line-height:1.75;color:rgba(36,40,68,.9)}
+.page-subtitle{text-wrap:balance}
+</style><style>.sl-vocab{display:none}html[data-sl-lang="de"] .sl-vocab{display:block}</style>
+<style>.sl-vocab{display:none}html[data-sl-lang="de"] .sl-vocab{display:block}</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+<div class="nebula"></div>
+
+<div class="content">
+  <div class="header">
+    <a class="back" href="index.html">Home</a>
+    <span class="page-logo">Starlight</span>
+  </div>
+
+  <h1 class="page-title">Ярлики й самооцінка</h1>
+  <p class="page-subtitle">Чому досить сказати «дякую», як ярлики керують стосунками й чого ти вартуєш без них</p>
+
+  <!-- Hero -->
+  <div class="section" style="animation-delay:.9s">
+    <div class="hero-quote">
+      <div class="hero-text">Ярлик працює як окуляри: підказує, що ми бачимо, і штовхає людину поводитися відповідно.</div>
+      <div class="hero-author">Елізабет Ломбардо · «Краще за досконалість»</div>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Порада «краще за досконалість»: кажи «дякую» -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Порада «краще за досконалість»: кажи «дякую»</h2>
+    <p>Пишатися досягненнями й вихвалятися — не одне й те саме. Нас учили, що вихвалятися негарно (жінкам це особливо знайоме), і багато хто вважає неправильним радіти своїм успіхам чи показувати цю радість. Постійно говорити про свої заслуги й справді ні до чого, але мене турбує не ця крайність. Коли тебе хвалять чи вітають, не треба заперечувати свої заслуги: досить сказати «дякую» й дозволити собі відчути вдячність за добрі слова та за власне досягнення. Уміння дякувати — важлива частина життя за принципом «краще за досконалість».</p>
+    <p>Поміркуй: що зміниться, якщо перестати мислити крайнощами й не применшувати свої заслуги? Чи можна пишатися досягнутим, навіть якщо ще багато чого треба зробити? Наприклад, друг мріє працювати в медицині й закінчив бакалаврат. Ти навряд чи скажеш йому: «Добре, але ще треба вступити до медичного вишу», а поділиш його радість і підбадьориш. Тож стався до себе так само, як до друга, й уяви, як це — по-справжньому пишатися зробленим без домішки марнославства.</p>
+    <div class="highlight"><p><strong>Пояснення:</strong> просте «дякую» у відповідь на похвалу вчить приймати власні успіхи.</p></div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Навішування ярликів -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Навішування ярликів</h2>
+    <p>Ярлики — це крайні судження про людей. Приклади: «вона вічно все накручує», «він ледар», «у мене паршива робота», «мій брат егоїст», «колега мене недолюблює», «я невдаха».</p>
+    <p>Зізнаюся: я вагалася, чи варто вживати слово «перфекціоніст», бо не хотіла, щоб люди чіпляли його на себе: ярлик стає лінзою, крізь яку ми дивимося на інших і на себе. Я не люблю ярликів і не бачу в них користі, адже коли людина визначає себе ярликом, в оточення з'являються щодо неї очікування.</p>
+    <p>Телеведучий Едді Хуан влучно помітив: ярлик задає очікування.</p>
+    <p>Можливе заперечення: ярлики відображають реальність, бо спираються на минулий досвід. Моя відповідь: навіть якщо ярлик правильно описує минулі вчинки, його подальше вживання впливає на теперішні й майбутні стосунки.</p>
+    <div class="highlight"><p><strong>Пояснення:</strong> ярлик працює як окуляри: він підказує, що ми бачимо, і підштовхує людину поводитися відповідно.</p></div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Ситуація 1: чоловік повертається з роботи -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Ситуація 1: чоловік повертається з роботи</h2>
+    <p>Чоловік вітається, переодягається в домашнє, сідає на диван і кладе ноги на журнальний столик.</p>
+    <div class="compare">
+      <div class="col good">
+        <div class="col-label">Ярлик «люблячий чоловік, який багато працює»</div>
+        <div class="col-text"><strong>Думка:</strong> він відпочиває після важкого дня. <strong>Поведінка:</strong> усміхнутися, поцілувати, запитати, як минув день, посидіти поруч. <strong>Підсумок:</strong> він відповість вдячністю, а після вечері сам запропонує тобі відпочити й помиє посуд.</div>
+      </div>
+      <div class="col bad">
+        <div class="col-label">Ярлик «ледачий чоловік»</div>
+        <div class="col-text"><strong>Думка:</strong> приємно відпочивати, поки інший працює. <strong>Поведінка:</strong> роздратовані коментарі, уникання. <strong>Підсумок:</strong> він уникатиме тебе й не стане мити посуд.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Ситуація 2: нова співробітниця -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Ситуація 2: нова співробітниця</h2>
+    <div class="quote-block"><p>Ярлики потрібні для тек із документами та для одягу, але не для людей. — тенісистка Мартіна Навратілова</p></div>
+    <p>Нову співробітницю рекомендували як суперпрофесіоналку. Першого дня вона мовчазна й трохи замкнена.</p>
+    <div class="compare">
+      <div class="col good">
+        <div class="col-label">Ярлик «вона соромиться»</div>
+        <div class="col-text"><strong>Думка:</strong> новенькій важко в незнайомому колективі. <strong>Поведінка:</strong> познайомитися, запросити пообідати. <strong>Підсумок:</strong> виявляється, що вона скромна й дуже цікава.</div>
+      </div>
+      <div class="col bad">
+        <div class="col-label">Ярлик «вона зарозуміла»</div>
+        <div class="col-text"><strong>Думка:</strong> вона не хоче з тобою спілкуватися. <strong>Підсумок:</strong> стосунки так і не складаються.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Ситуація 3: відмова -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Ситуація 3: відмова</h2>
+    <p>Ти подаєш заявку на бажане (роботу, волонтерство, навчання) — і отримуєш відмову.</p>
+    <div class="compare">
+      <div class="col good">
+        <div class="col-label">Ярлик 1: «Це не робить мене менш успішною людиною»</div>
+        <div class="col-text"><strong>Думка:</strong> знайду іншу цікаву пропозицію. <strong>Поведінка:</strong> ти дізнаєшся про варіанти, знаходиш, можливо, навіть вигідніший, подаєш заявку й отримуєш запрошення.</div>
+      </div>
+      <div class="col bad">
+        <div class="col-label">Ярлик 2: «Моє життя нікчемне»</div>
+        <div class="col-text"><strong>Думка:</strong> не варто було й пробувати, таке все життя. <strong>Поведінка:</strong> нових спроб немає, ти злишся й почуваєшся безнадійно.</div>
+      </div>
+    </div>
+    <p>Ярлики, які чіпляєш на себе, шкодять не менше, ніж ті, що чіпляєш на інших, тож варто стежити за негативними ярликами.</p>
+    <div class="highlight"><p><strong>Пояснення:</strong> той самий факт під різними ярликами веде до різних думок, учинків і наслідків.</p></div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Порада «краще за досконалість»: інші ярлики -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Порада «краще за досконалість»: інші ярлики</h2>
+    <p>Спробуй замінити ярлики, які ти даєш людям довкола. Якщо колега, сусідка чи родич здається сварливим, подумай, чи не пригнічена ця людина, чи не переживає стрес, і подивися, чи зміниться твоє ставлення. Пригадай принцип «недо-пере»: дивитися на інших і на себе з меншим осудом і більшим співчуттям. Варто стежити, як при цьому змінюються світогляд, думки, поведінка й почуття.</p>
+    <div class="highlight"><p><strong>Пояснення:</strong> досить спробувати м'якше пояснення чужої поведінки, щоб ставлення до людини полагіднішало.</p></div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Яка моя цінність? Умовна самооцінка -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Яка моя цінність? Умовна самооцінка</h2>
+    <p>Перфекціоністи впадають у крайнощі (персоналізують невдачі, читають думки, применшують заслуги, чіпляють ярлики) через умовну самооцінку: їхнє почуття власної гідності залежить від умов, тобто від зовнішніх подій, від того, що вони роблять, і від того, як їх оцінюють інші.</p>
+    <p>Показова історія Памели. У телешоу ведучий запитав, чи мусить її шокувати поведінка доньки-підлітка, яка повертається додому лише під ранок і поводиться так, ніби їй усе дозволено. Памела намагалася привчити дівчинку до правил, але безуспішно. На запитання, як вона спілкується з донькою, Памела відповіла, що хоче бути їй другом. Я порадила бути матір'ю.</p>
+    <p>Бажання подобатися дітям природне, але батьки мають дати дитині основу для майбутніх успіхів: навчити моральності, чесності, принциповості, стійкості й цілеспрямованості. Діти мають знати сімейні правила й наслідки їх порушення. Підлітки від природи перевіряють авторитети на міцність, тому батькам треба послідовно дотримуватися правил і покарань. Любити дітей треба безумовно, залишаючись при цьому батьками, — і саме цього, на мою думку, діти від них чекають. Свою цінність не варто визначати тим, як тебе сприймають діти чи люди довкола.</p>
+    <div class="highlight"><p><strong>Пояснення:</strong> якщо самоповага тримається на чужій реакції, людина змушена догоджати; безумовна опора потрібна всередині.</p></div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Вправа «Яка твоя цінність?» -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Вправа «Яка твоя цінність?»</h2>
+    <p>Чи не міряєш ти самоповагу реакцією інших? Спробуй відповісти на чотири запитання:</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">1</div><div class="num-text">Пригадай ситуацію, коли в тебе було відчуття задоволення собою, й опиши, що саме його викликало.</div></div>
+      <div class="num-row"><div class="num-badge">2</div><div class="num-text">Опиши, що має статися, щоб тебе переповнило захоплення собою.</div></div>
+      <div class="num-row"><div class="num-badge">3</div><div class="num-text">Які дії чи досягнення змусили б тебе полюбити себе?</div></div>
+      <div class="num-row"><div class="num-badge">4</div><div class="num-text">Що мають зробити інші щодо тебе, щоб у тебе лишилося задоволення собою?</div></div>
+    </div>
+    <div class="highlight"><p><strong>Пояснення:</strong> відповіді показують, від яких зовнішніх умов ти зараз ставиш у залежність свою самоповагу.</p></div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Крайнощі в поведінці: приклад Мередіт -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Крайнощі в поведінці: приклад Мередіт</h2>
+    <p>Самооцінка більшості людей залежить від зовнішніх подій, але перфекціоністи доводять цю залежність до крайності: вони не тільки мислять крайнощами, а й самі стають їхнім втіленням. Енні набрала зайву вагу через радикальне мислення, і той самий спосіб думок може привести й до протилежного результату.</p>
+    <p>Ось 21-річна Мередіт. Вона мала дуже худий вигляд і казала, що батько постійно критикує її за харчування й вагу. У Мередіт явний дефіцит маси тіла. Та на запитання про свою вагу дівчина відповідала, що їй треба скинути ще трохи.</p>
+    <p>Нервова анорексія — це розлад, за якого людина прагне худнути й не набирати вагу за допомогою інтенсивних навантажень і (або) недостатнього харчування. Під час лікування зазвичай з'ясовується, що проблеми з їжею — лише симптом глибших труднощів. Люди з анорексією діють радикально, щоб відчути контроль, підняти самооцінку й стати щасливими, але не бачать власної худоби, а їхнє уявлення про «стрункість» стає дедалі жорсткішим. Приклад такого мислення: якщо я не худа, значить, я товста; якщо товста, значить, невдаха.</p>
+    <p>Анорексія піддається лікуванню: за підтримки та під наглядом фахівців людина може знайти інші джерела відчуття контролю, пом'якшити радикальність мислення, спокійніше ставитися до їжі й навчитися безумовно приймати себе.</p>
+    <div class="highlight"><p><strong>Пояснення:</strong> радикальне мислення веде до небезпечних крайнощів в обидва боки, і за серйозних проблем потрібна допомога фахівців.</p></div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Слова, що виражають крайнощі -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Слова, що виражають крайнощі</h2>
+    <div class="quote-block"><p>Я завжди кажу правду, навіть коли брешу. — Аль Пачіно у фільмі «Обличчя зі шрамом»</p></div>
+    <p>Слова сильно впливають на мислення, і ті, що позначають крайні ступені, підштовхують до крайніх думок. Подумай, як часто ми кажемо «завжди», «ніколи», «вічно», «ніхто», «усі», «нічого», «тільки», «абсолютний» (абсолютний провал), «повний» (повний невдаха). Ці слова — тривожні сигнали: «пригальмуй, ти впадаєш у крайнощі». Вони викликають непотрібний стрес і небажану поведінку.</p>
+    <p>Приклад: Енні переконана, що ніколи не схудне й завжди буде повною. Глибоко вкорінені радикальні переконання рано чи пізно здійснюються: те, у що ми віримо щодо себе, впливає на думки, дії й почуття, і ми отримуємо те, у що віримо, навіть проти власного бажання. Багато моїх клієнтів, які хочуть покращити своє тіло, стикаються з цим: якщо не змінити сприйняття себе, результати не тримаються. Мета програми «Краще за досконалість» — допомогти виробити мислення, яке буде реалістичним і корисним.</p>
+    <div class="highlight"><p><strong>Пояснення:</strong> слова на кшталт «завжди» й «ніколи» працюють як сигнал тривоги: помітивши їх, зупинись і перевір думку ще раз.</p></div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Позитивний настрій і стосунки -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Позитивний настрій і стосунки</h2>
+    <p>Чим щасливіша людина, тим імовірніше, що до неї прийде партнер із таким самим позитивним мисленням і відповідними цінностями. Самотнім раджу бувати на людях і дбати про настрій та здоров'я: робити фізичні вправи, вчитися чогось захопливого, волонтерити, корисно харчуватися й досить спати. Енергійні люди притягують таких самих, і шанси зустріти позитивну людину зростають.</p>
+    <p>Мислення крайнощами викривлює картину світу: абсолютних крайнощів у житті майже немає, бо всі ми люди. «Добра» людина часом чинить погано, і навпаки; у здорових стосунках бувають неприємні моменти, а в нездорових — приємні. Риси характеру партнерів не можна ділити на «чорні» й «білі».</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Коли риси стають крайнощами -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Коли риси стають крайнощами</h2>
+    <p>Приклад із практики: на першій консультації нещасливі в шлюбі пари скаржаться в дусі «все або нічого»: «Він завжди такий ледачий», «Вона постійно на нервах», — і роблять висновок, що разом їм ніколи не буде добре. Я прошу пригадати, що спочатку приваблювало їх у партнерові. Зазвичай відповідають: він був невимушеним, вона — сповнена енергії й легка на підйом. На терапії люди критикують саме ті самі риси, але вже в крайньому ступені.</p>
+    <p>Є навіть таблиця-зразок «Якості, що перейшли в крайність»: привабливі риси, які стали відштовхувати. Хто захоче бути поруч із нервовою, імпульсивною й безвідповідальною людиною? А от «турботливий» чи «легкий на підйом» звучить набагато привабливіше.</p>
+    <div class="highlight"><p><strong>Пояснення:</strong> риси партнера, які нас дратують, часто ті самі, що подобалися раніше, тільки доведені до крайності.</p></div>
+    <div class="final-quote">
+      <div class="final-text">Менше «завжди» та «ніколи», більше доброти до себе — і картина світу стає набагато кольоровішою.</div>
+    </div>
+  </div>
+
+  <div class="sl-vocab" lang="de">
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Top-Wörter dieser Lektion</h2>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">1</div><div class="num-text"><strong>das Etikett, -en</strong> — <span lang="uk">ярлик</span><br>Ein Etikett bleibt oft viel länger kleben, als man denkt.</div></div>
+      <div class="num-row"><div class="num-badge">2</div><div class="num-text"><strong>das Lob (ohne Plural)</strong> — <span lang="uk">похвала</span><br>Über das Lob meiner Lehrerin habe ich mich sehr gefreut.</div></div>
+      <div class="num-row"><div class="num-badge">3</div><div class="num-text"><strong>die Absage, -n</strong> — <span lang="uk">відмова</span><br>Nach der Absage schickte er gleich die nächste Bewerbung ab.</div></div>
+      <div class="num-row"><div class="num-badge">4</div><div class="num-text"><strong>die Selbstachtung (ohne Plural)</strong> — <span lang="uk">самоповага</span><br>Wer für sich selbst einsteht, stärkt seine Selbstachtung.</div></div>
+      <div class="num-row"><div class="num-badge">5</div><div class="num-text"><strong>die Überzeugung, -en</strong> — <span lang="uk">переконання</span><br>Alte Überzeugungen lassen sich mit Geduld verändern.</div></div>
+      <div class="num-row"><div class="num-badge">6</div><div class="num-text"><strong>das Mitgefühl (ohne Plural)</strong> — <span lang="uk">співчуття</span><br>Ein wenig Mitgefühl macht jeden Streit leichter.</div></div>
+      <div class="num-row"><div class="num-badge">7</div><div class="num-text"><strong>stolz</strong> — <span lang="uk">гордий</span><br>Ich bin richtig stolz auf meine kleine Schwester.</div></div>
+      <div class="num-row"><div class="num-badge">8</div><div class="num-text"><strong>bescheiden</strong> — <span lang="uk">скромний</span><br>Trotz ihres großen Erfolgs ist sie sehr bescheiden geblieben.</div></div>
+      <div class="num-row"><div class="num-badge">9</div><div class="num-text"><strong>der Einwand, ¨-e</strong> — <span lang="uk">заперечення</span><br>Ich habe nur einen kleinen Einwand gegen deinen Plan.</div></div>
+      <div class="num-row"><div class="num-badge">10</div><div class="num-text"><strong>das Extrem, -e</strong> — <span lang="uk">крайність</span><br>Zwischen zwei Extremen gibt es immer viele Wege.</div></div>
+    </div>
+  </div>
+  </div>
+
+</div>
+<script>
+const canvas=document.getElementById('stars'),ctx=canvas.getContext('2d');
+let W,H,stars=[],mx=0,my=0;
+function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight}
+resize();window.addEventListener('resize',()=>{resize();build()});
+function rand(a,b){return a+Math.random()*(b-a)}
+function build(){stars=[];const N=Math.floor(W*H/1800);for(let i=0;i<N;i++)stars.push({x:rand(0,W),y:rand(0,H),r:rand(.2,1.6),ts:rand(.004,.018),to:rand(0,Math.PI*2),b:rand(.3,1),col:Math.random()<.15?'#b9b7d6':Math.random()<.1?'#d7c9a4':'#b4bdd8',px:rand(.01,.06)})}
+build();
+document.addEventListener('mousemove',e=>{mx=(e.clientX/W-.5)*2;my=(e.clientY/H-.5)*2});
+let t=0;
+function draw(){ctx.clearRect(0,0,W,H);t+=.016;stars.forEach(s=>{const tw=.5+.5*Math.sin(t*s.ts*60+s.to),a=s.b*(.3+.7*tw),px=s.x+mx*s.px*W*.02,py=s.y+my*s.px*H*.02;ctx.beginPath();ctx.arc(px,py,s.r,0,Math.PI*2);ctx.fillStyle=s.col;ctx.globalAlpha=a;ctx.fill();ctx.globalAlpha=1});requestAnimationFrame(draw)}draw();
+function shootStar(){const el=document.createElement('div');el.className='shoot';const sx=rand(W*.1,W*.9),sy=rand(H*.05,H*.4),ang=rand(15,45),dist=rand(200,400),dur=rand(600,1000);el.style.cssText='left:'+sx+'px;top:'+sy+'px;';document.body.appendChild(el);const rad=ang*Math.PI/180;el.animate([{transform:'translate(0,0)',opacity:1},{transform:'translate('+dist*Math.cos(rad)+'px,'+dist*Math.sin(rad)+'px)',opacity:0}],{duration:dur,easing:'ease-in',fill:'forwards'}).onfinish=()=>el.remove()}
+function sched(){shootStar();setTimeout(sched,rand(4000,12000))}setTimeout(sched,3000);
+</script>
+<script>/*sl-readv2*/(function(){try{if(!localStorage.getItem("sl-migrated-v2")){var rm=[];for(var i=0;i<localStorage.length;i++){var sk=localStorage.key(i);if(sk&&sk.indexOf("sl-read-")===0)rm.push(sk);}rm.forEach(function(sk){localStorage.removeItem(sk)});localStorage.setItem("sl-migrated-v2","1");}document.querySelectorAll("a.nav-card").forEach(function(c){var h=c.getAttribute("href");if(h&&localStorage.getItem("sl-read-"+h))c.classList.add("read");});var k=location.pathname.split("/").pop();if(k&&k!=="index.html"&&k!==""){var content=document.querySelector(".content");if(content){var key="sl-read-"+k;var btn=document.createElement("button");btn.className="read-toggle";var update=function(){var isRead=!!localStorage.getItem(key);btn.textContent=isRead?"✓ Прочитано":"Позначити прочитаним";btn.classList.toggle("active",isRead);};btn.onclick=function(){if(localStorage.getItem(key))localStorage.removeItem(key);else localStorage.setItem(key,Date.now());update();};update();content.appendChild(btn);}}}catch(e){}})();</script>
+<script src="nav-drawer.js" defer></script>
+<script src="lang.js" defer></script>
+</body>
+</html>
