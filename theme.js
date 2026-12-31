@@ -67,10 +67,12 @@
     if (e.key === KEY && (e.newValue === 'dark' || e.newValue === 'light')) apply(e.newValue);
   });
 
-  /* the «copy the lesson» button lives in copy.js, next to this file */
+  /* the «copy the lesson» button (copy.js) and the German word buttons (say.js) live next to this file */
   if (cs && cs.src) {
-    var copy = document.createElement('script');
-    copy.src = cs.src.replace(/[^\/]*$/, '') + 'copy.js';
-    (document.head || d).appendChild(copy);
+    ['copy.js', 'say.js'].forEach(function (file) {
+      var script = document.createElement('script');
+      script.src = cs.src.replace(/[^\/]*$/, '') + file;
+      (document.head || d).appendChild(script);
+    });
   }
 })();
