@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<script src="theme.js" data-native="light"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Starlight — Вправи</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Montserrat:wght@200;300;400;500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{width:100%;min-height:100%;background:#edecf3;color:#242844;font-family:'Montserrat',sans-serif}
+body{min-height:100vh;position:relative;overflow-x:hidden}
+.nebula{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 50% 40%,rgba(150,140,220,.16),transparent 70%),radial-gradient(ellipse at 70% 20%,rgba(220,150,180,.10),transparent 60%)}
+.content{position:relative;z-index:10;max-width:760px;margin:0 auto;padding:60px 24px 110px}
+.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:48px}
+.back{font-size:11px;letter-spacing:.16em;color:rgba(52,58,94,.75);text-transform:uppercase;text-decoration:none}
+.page-logo,.page-title{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;background:linear-gradient(135deg,#5261c2,#7a5fbe,#313868,#a9772e,#5f63bd);-webkit-background-clip:text;background-clip:text;color:transparent}
+.page-logo{font-size:24px;letter-spacing:.15em}
+.page-title{font-size:clamp(42px,8vw,68px);letter-spacing:.08em;text-align:center;margin-bottom:12px;line-height:1.2}
+.page-subtitle{text-align:center;font-size:12px;letter-spacing:.16em;color:rgba(52,58,94,.75);text-transform:uppercase;line-height:1.7;margin-bottom:32px}
+.vp-search{display:block;width:100%;padding:13px 20px;border-radius:999px;border:1px solid rgba(122,95,190,.34);background:rgba(255,255,255,.8);font:300 16px 'Montserrat',sans-serif;color:#242844;outline:none}
+.vp-search:focus{border-color:#7a5fbe}
+.vp-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
+.vp-chip,.vp-btn{font:400 13px/1.3 'Montserrat',sans-serif;cursor:pointer;border-radius:999px;border:1px solid rgba(122,95,190,.34);background:rgba(255,255,255,.72);color:#242844;padding:9px 16px;text-decoration:none;transition:background .2s,border-color .2s}
+.vp-chip:hover,.vp-btn:hover{background:#fff;border-color:rgba(122,95,190,.7)}
+.vp-chip[aria-pressed="true"]{background:#5f54a8;border-color:#5f54a8;color:#fff}
+.vp-back{display:inline-flex;align-items:center;min-height:44px;margin-bottom:16px;padding:10px 22px;border-radius:999px;border:1px solid rgba(122,95,190,.5);background:#fff;font:500 14px 'Montserrat',sans-serif;color:#4b4296;cursor:pointer}
+.vp-back:hover{background:#f4f1fc;border-color:#7a5fbe}
+.vp-back[hidden]{display:none}
+.vp-fab{position:fixed;right:22px;bottom:22px;z-index:8999;margin:0;box-shadow:0 6px 20px rgba(52,58,94,.22);opacity:0;pointer-events:none;transition:opacity .2s}
+.vp-fab.show{opacity:1;pointer-events:auto}
+.vp-count{text-align:center;font-size:11px;letter-spacing:.1em;color:rgba(52,58,94,.7);margin:0 0 20px;text-transform:uppercase}
+.vp-view{margin-top:26px}
+.vp-crumbs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;line-height:1.5;margin-bottom:16px}
+.vp-crumbs a{color:#4b4296;text-decoration:none;padding:6px 11px;border-radius:999px;background:rgba(122,95,190,.11)}
+.vp-crumbs a:hover{background:rgba(122,95,190,.22)}
+.vp-sep{color:rgba(52,58,94,.45)}
+.vp-here{font-weight:500;padding:6px 4px}
+.vp-top{text-align:center;margin:4px 0 20px}
+.vp-top .vp-emoji{display:block;font-size:40px}
+.vp-top h2{font:400 italic 30px/1.25 'Cormorant Garamond',serif;margin-top:4px}
+.vp-top p{font-size:13px;font-weight:300;line-height:1.7;color:rgba(52,58,94,.75);margin-top:6px}
+.vp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.vp-grid.vp-big{grid-template-columns:repeat(2,minmax(0,1fr))}
+.vp-tile{display:flex;flex-direction:column;gap:6px;min-width:0;padding:20px 18px;border-radius:18px;background:rgba(255,255,255,.7);border:1px solid rgba(52,58,94,.16);text-decoration:none;color:#242844;overflow-wrap:break-word;transition:transform .2s,border-color .2s,background .2s}
+.vp-tile:hover,.vp-lrow:hover{transform:translateY(-2px);background:#fff;border-color:rgba(122,95,190,.6)}
+.vp-emoji{font-size:30px;line-height:1.3}
+.vp-name{font-family:'Cormorant Garamond',serif;font-size:21px;line-height:1.25}
+.vp-sub{font-size:12px;font-weight:300;line-height:1.55;color:rgba(52,58,94,.75);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.vp-meta{align-self:flex-start;margin-top:auto;font-size:11px;color:#3f4a9e;background:rgba(122,95,190,.12);border-radius:999px;padding:4px 10px}
+.vp-big .vp-tile{align-items:center;text-align:center;padding:28px 12px}
+.vp-big .vp-emoji{font-size:42px}
+.vp-big .vp-meta{align-self:center}
+.vp-block{border:1px solid rgba(52,58,94,.18);border-radius:18px;background:rgba(255,255,255,.5);margin-bottom:10px}
+.vp-block>summary{cursor:pointer;list-style:none;display:flex;gap:12px;align-items:center;padding:17px 18px;font-family:'Cormorant Garamond',serif;font-size:21px;line-height:1.3}
+.vp-block>summary::-webkit-details-marker{display:none}
+.vp-block>summary b{margin-left:auto;flex:none;font:400 12px 'Montserrat',sans-serif;color:#3f4a9e;background:rgba(122,95,190,.12);border-radius:999px;padding:4px 10px}
+.vp-block>summary::after{content:'›';flex:none;font:300 22px 'Montserrat',sans-serif;color:#7a5fbe;transition:transform .2s}
+.vp-block[open]>summary::after{transform:rotate(90deg)}
+.vp-in{padding:0 10px 4px}
+.vp-label{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:rgba(52,58,94,.7);margin:18px 4px 8px}
+.vp-lrow{display:flex;gap:12px;align-items:center;padding:12px 14px;margin-bottom:8px;border-radius:14px;background:#fff;border:1px solid rgba(52,58,94,.14);text-decoration:none;color:#242844;transition:transform .2s,border-color .2s}
+.vp-lrow .vp-emoji{flex:none;font-size:24px}
+.vp-mid{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.vp-lrow .vp-name{font-size:19px}
+.vp-lrow .vp-sub{-webkit-line-clamp:2}
+.vp-lrow .vp-meta{flex:none;align-self:center;margin:0}
+.vp-lesson{margin:0 0 28px}
+.vp-lesson .vp-crumbs{margin:0 0 6px}
+.vp-lesson-title{display:block;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:23px;line-height:1.3;color:#242844;text-decoration:none;margin:4px 4px 10px}
+.vp-lesson-title:hover{color:#5f54a8}
+.vp-card{background:#fff;border:1px solid rgba(52,58,94,.14);border-radius:16px;margin-bottom:10px;overflow-wrap:break-word}
+.vp-card>summary{list-style:none;cursor:pointer;display:flex;gap:12px;align-items:flex-start;padding:14px 8px 14px 16px}
+.vp-card>summary::-webkit-details-marker{display:none}
+.vp-num{flex:none;width:24px;height:24px;margin-top:1px;border-radius:50%;background:rgba(122,95,190,.14);color:#4b4296;font-size:12px;display:flex;align-items:center;justify-content:center}
+.vp-head{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.vp-title{font-size:14.5px;font-weight:500;line-height:1.5;color:#4b4296}
+.vp-preview{font-size:12.5px;font-weight:300;line-height:1.6;color:rgba(52,58,94,.72);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.vp-card[open] .vp-preview{display:none}
+.vp-body{padding:0 18px 18px;hyphens:auto;-webkit-hyphens:auto}
+.vp-body h4{font:500 14px/1.6 'Montserrat',sans-serif;margin:12px 0 6px}
+.vp-body p,.vp-body li,.vp-body td,.vp-body th{font-size:14px;font-weight:300;line-height:1.8}
+.vp-body p+p,.vp-body ul,.vp-body ol,.vp-body table,.vp-body blockquote{margin-top:8px}
+.vp-body ul,.vp-body ol{padding-left:22px}
+.vp-body table{display:block;overflow-x:auto;border-collapse:collapse}
+.vp-body td,.vp-body th{border:1px solid rgba(52,58,94,.16);padding:6px 10px;vertical-align:top}
+.vp-body strong,.vp-body b{font-weight:500}
+.vp-star{flex:none;width:36px;height:36px;margin-top:-6px;border-radius:50%;border:0;background:none;cursor:pointer;font-size:20px;line-height:1;color:#8b86b8}
+.vp-star[aria-pressed="true"]{color:#c8922e}
+.vp-random{border:1px solid rgba(122,95,190,.5);border-radius:20px;padding:14px 14px 4px;margin-bottom:24px;background:rgba(122,95,190,.08)}
+.vp-random .vp-lesson{margin-bottom:6px}
+.vp-random .vp-row{margin:0 0 10px}
+.vp-empty{text-align:center;font-size:14px;font-weight:300;line-height:1.7;padding:30px 0;color:rgba(52,58,94,.75)}
+@media(max-width:560px){.content{padding:36px 14px 100px}.vp-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.vp-tile{padding:16px 12px}.vp-name{font-size:19px}.vp-lrow{padding:11px 12px;gap:10px}.vp-lrow .vp-meta{font-size:10px;padding:3px 8px}}
+</style>
+</head>
+<body>
+<div class="nebula"></div>
+<div class="content">
+  <div class="header">
+    <a class="back" href="index.html">Home</a>
+    <span class="page-logo">Starlight</span>
+  </div>
+  <h1 class="page-title">Вправи</h1>
+  <p class="page-subtitle">Усі вправи з уроків — щоб перечитувати</p>
+  <div class="vp-app" id="vp-app"></div>
+</div>
+<script src="vpravy-data.js"></script>
+<script>
+(function () {
+  'use strict';
+  var D = window.SL_VPR, d = document.documentElement, app = document.getElementById('vp-app');
+  if (!D) return;
+  var UI = {
+    uk: { back: '← Назад', search: 'Пошук у вправах…', all: 'Усе', ex: 'Вправи', q: 'Запитання собі', random: '🎲 Випадкова вправа', again: '🎲 Ще одну',
+          root: 'Усі вправи', t: 'Теми', b: 'Книжки', s: 'Альберт Сафін', k: '3knowledge', star: 'Мої вправи',
+          go: 'Відкрити урок →', openAll: 'Відкрити всі', closeAll: 'Закрити всі', more: 'Показати ще', none: 'Нічого не знайдено',
+          nostar: 'Натисни ☆ біля вправи — і вона з’явиться тут', save: 'Зберегти вправу',
+          n: { lesson: ['урок', 'уроки', 'уроків'], ex: ['вправа', 'вправи', 'вправ'], t: ['тема', 'теми', 'тем'], b: ['книжка', 'книжки', 'книжок'], saved: ['збережена', 'збережені', 'збережених'] } },
+    de: { back: '← Zurück', search: 'In den Übungen suchen…', all: 'Alle', ex: 'Übungen', q: 'Fragen an dich', random: '🎲 Zufällige Übung', again: '🎲 Noch eine',
+          root: 'Alle Übungen', t: 'Themen', b: 'Bücher', s: 'Albert Safin', k: '3knowledge', star: 'Meine Übungen',
+          go: 'Zur Lektion →', openAll: 'Alle öffnen', closeAll: 'Alle schließen', more: 'Mehr zeigen', none: 'Nichts gefunden',
+          nostar: 'Tippe auf ☆ bei einer Übung – dann erscheint sie hier', save: 'Übung speichern',
+          n: { lesson: ['Lektion', 'Lektionen'], ex: ['Übung', 'Übungen'], t: ['Thema', 'Themen'], b: ['Buch', 'Bücher'], saved: ['gespeichert', 'gespeichert'] } }
+  };
+  var ICON = { t: '🧭', b: '📚', s: '🎬', k: '🌀' };
+  var QUESTION = /^(запитай себе|питання|запитання|які запитання|перевір себе)/i;
+  var KEY = 'sl-vpravy-stars', PAGE = 20;
+  var type = 'all', queries = {}, shown = PAGE, picked = null, de = null, loading = false, openBlocks = {}, scrolls = {};
+  var stars = {};
+  try { JSON.parse(localStorage.getItem(KEY) || '[]').forEach(function (k) { stars[k] = 1; }); } catch (e) {}
+
+  var has = Object.prototype.hasOwnProperty;
+  function hash(s) { for (var h = 5381, i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0; return h.toString(36); }
+  var items = [], bySlug = {}, hubAt = {};
+  D.h.forEach(function (h, n) { hubAt[h.s] = n; });
+  D.l.forEach(function (l) {
+    bySlug[l[0]] = l;
+    l[5].forEach(function (x, i) { items.push({ l: l, h: D.h[l[1]], i: i, id: l[0] + ':' + hash(x[0] + x[1]), q: QUESTION.test(x[0]) }); });
+  });
+
+  function lang() {
+    var v = d.getAttribute('data-sl-lang');
+    if (!v) { try { v = localStorage.getItem('sl-lang'); } catch (e) {} }
+    return v === 'de' ? 'de' : 'uk';
+  }
+  function T() { return UI[lang()]; }
+  function ger() { return lang() === 'de'; }
+  function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; }
+  function link(cls, to, text) { var a = el('a', cls, text); a.href = '#' + to; return a; }
+  function button(cls, text, click) { var b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', click); return b; }
+  function plural(n, f) {
+    if (ger()) return n + ' ' + f[n === 1 ? 0 : 1];
+    var a = n % 10, b = n % 100;
+    return n + ' ' + f[a === 1 && b !== 11 ? 0 : a >= 2 && a <= 4 && (b < 12 || b > 14) ? 1 : 2];
+  }
+  function hubName(h) { return ger() ? h.d : h.t; }
+  function hubSub(h) { return ger() ? h.v : h.u; }
+  function blockName(h, i) { return h.b[i] ? h.b[i][ger() ? 1 : 0] : ''; }
+  function title(l) { return ger() ? l[4] : l[3]; }
+  function desc(l) { return ger() ? l[8] : l[7]; }
+  function exercise(it) {
+    var t = ger() && de && de[it.l[0]];
+    return (t && t[it.i]) || it.l[5][it.i];
+  }
+
+  /* ---------- where we are: the address after # ---------- */
+  function route() {
+    var s = decodeURIComponent(location.hash.slice(1)), p = s.split('/');
+    if (p[0] === 'folder' && (p[1] === 't' || p[1] === 'b')) return { kind: 'folder', f: p[1], key: s, depth: 1 };
+    if (p[0] === 'hub' && has.call(hubAt, p[1])) return { kind: 'hub', h: hubAt[p[1]], block: p[2], key: 'hub/' + p[1], depth: 2 };
+    if (s === 'stars') return { kind: 'stars', key: s, depth: 1 };
+    if (has.call(bySlug, s)) return { kind: 'lesson', l: bySlug[s], key: s, depth: 3 };
+    return { kind: 'root', key: '', depth: 0 };
+  }
+  function scope(r) {
+    if (r.kind === 'folder') return items.filter(function (it) { return it.h.f === r.f; });
+    if (r.kind === 'hub') return items.filter(function (it) { return it.l[1] === r.h; });
+    return items;
+  }
+  function query() { return (queries[route().key] || '').trim().toLowerCase().replace(/[’ʼ]/g, "'"); }
+  function fits(it) {
+    if ((type === 'ex' && it.q) || (type === 'q' && !it.q)) return false;
+    var words = query();
+    if (!words) return true;
+    var x = exercise(it), hay = (title(it.l) + ' ' + x[0] + ' ' + x[1].replace(/<[^>]+>/g, ' ')).toLowerCase().replace(/[’ʼ]/g, "'");
+    return words.split(/\s+/).every(function (w) { return hay.indexOf(w) !== -1; });
+  }
+  function byLesson(list) {
+    var out = [], last = null;
+    list.forEach(function (it) {
+      if (!last || last[0].l !== it.l) out.push(last = []);
+      last.push(it);
+    });
+    return out;
+  }
+  function count(list, what) {
+    var seen = {}, n = 0;
+    list.forEach(function (it) { var k = what(it); if (!seen[k]) { seen[k] = 1; n++; } });
+    return n;
+  }
+  function lessonsIn(list) { return count(list, function (it) { return it.l[0]; }); }
+
+  /* ---------- pieces ---------- */
+  function crumbs(parts) {
+    var nav = el('nav', 'vp-crumbs');
+    parts.forEach(function (p, i) {
+      if (i) nav.appendChild(el('span', 'vp-sep', '›'));
+      nav.appendChild(p[1] === null ? el('span', 'vp-here', p[0]) : link('', p[1], p[0]));
+    });
+    return nav;
+  }
+  function path(h, block) {
+    var out = [[T().root, '']];
+    if (h.f === 't' || h.f === 'b') out.push([T()[h.f], 'folder/' + h.f]);
+    out.push([hubName(h), 'hub/' + h.s]);
+    if (block !== undefined && h.b.length > 1 && blockName(h, block)) out.push([blockName(h, block), 'hub/' + h.s + '/' + block]);
+    return out;
+  }
+  function top(emoji, name, sub) {
+    var box = el('div', 'vp-top');
+    box.appendChild(el('span', 'vp-emoji', emoji));
+    box.appendChild(el('h2', '', name));
+    if (sub) box.appendChild(el('p', '', sub));
+    return box;
+  }
+  function tile(to, emoji, name, sub, meta) {
+    var a = link('vp-tile', to);
+    a.appendChild(el('span', 'vp-emoji', emoji));
+    a.appendChild(el('span', 'vp-name', name));
+    if (sub) a.appendChild(el('span', 'vp-sub', sub));
+    a.appendChild(el('span', 'vp-meta', meta));
+    return a;
+  }
+  function row(part) {
+    var l = part[0].l, a = link('vp-lrow', l[0]), mid = el('span', 'vp-mid');
+    a.appendChild(el('span', 'vp-emoji', l[2]));
+    mid.appendChild(el('span', 'vp-name', title(l)));
+    if (desc(l)) mid.appendChild(el('span', 'vp-sub', desc(l)));
+    a.appendChild(mid);
+    a.appendChild(el('span', 'vp-meta', plural(part.length, T().n.ex)));
+    return a;
+  }
+  function card(it, num, opened) {
+    var x = exercise(it), box = el('details', 'vp-card'), sum = el('summary'), head = el('span', 'vp-head'),
+        name = el('span', 'vp-title'), pre = el('span', 'vp-preview'), body = el('div', 'vp-body');
+    box.lang = ger() && de && de[it.l[0]] ? 'de' : 'uk';
+    name.innerHTML = x[0];
+    pre.innerHTML = x[1].replace(/<[^>]+>/g, ' ');
+    body.innerHTML = x[1];
+    var star = button('vp-star', '', function (e) {
+      e.preventDefault(); e.stopPropagation();
+      if (stars[it.id]) delete stars[it.id]; else stars[it.id] = 1;
+      try { localStorage.setItem(KEY, JSON.stringify(Object.keys(stars))); } catch (err) {}
+      paint();
+    });
+    function paint() { star.textContent = stars[it.id] ? '★' : '☆'; star.setAttribute('aria-pressed', stars[it.id] ? 'true' : 'false'); }
+    star.setAttribute('aria-label', T().save);
+    paint();
+    if (num) sum.appendChild(el('span', 'vp-num', String(num)));
+    head.appendChild(name); head.appendChild(pre);
+    sum.appendChild(head); sum.appendChild(star);
+    box.appendChild(sum); box.appendChild(body);
+    box.open = !!opened;
+    return box;
+  }
+  /* exercises of one lesson under their path: for search results, saved ones and the random one */
+  function lessonBlock(part, opened) {
+    var l = part[0].l, box = el('section', 'vp-lesson');
+    box.appendChild(crumbs(path(part[0].h, l[6]).slice(1)));
+    box.appendChild(link('vp-lesson-title', l[0], l[2] + ' ' + title(l) + ' →'));
+    part.forEach(function (it) { box.appendChild(card(it, 0, opened)); });
+    return box;
+  }
+  function lessonList(list) {
+    var parts = byLesson(list);
+    parts.slice(0, shown).forEach(function (part) { view.appendChild(lessonBlock(part)); });
+    if (parts.length > shown) {
+      var wrap = el('div', 'vp-row');
+      wrap.appendChild(button('vp-btn', T().more, function () { shown += PAGE; draw(); }));
+      view.appendChild(wrap);
+    }
+  }
+
+  /* ---------- the screens ---------- */
+  function rootScreen(pool) {
+    var grid = el('div', 'vp-grid vp-big');
+    ['t', 'b', 's', 'k'].forEach(function (f) {
+      var mine = pool.filter(function (it) { return it.h.f === f; });
+      if (!mine.length) return;
+      var many = f === 't' || f === 'b';
+      grid.appendChild(tile(many ? 'folder/' + f : 'hub/' + mine[0].h.s, ICON[f], T()[f], '',
+        (many ? plural(count(mine, function (it) { return it.h.s; }), T().n[f]) + ' · ' : '') + plural(lessonsIn(mine), T().n.lesson)));
+    });
+    grid.appendChild(tile('stars', '⭐', T().star, '', plural(items.filter(function (it) { return stars[it.id]; }).length, T().n.saved)));
+    view.appendChild(grid);
+  }
+  function folderScreen(f, pool) {
+    var grid = el('div', 'vp-grid');
+    D.h.forEach(function (h, n) {
+      var mine = h.f === f ? pool.filter(function (it) { return it.l[1] === n; }) : [];
+      if (mine.length) grid.appendChild(tile('hub/' + h.s, h.e, hubName(h), hubSub(h), plural(lessonsIn(mine), T().n.lesson)));
+    });
+    view.appendChild(grid);
+  }
+  function hubScreen(r, pool) {
+    var h = D.h[r.h], blocks = [], inBlock = {};
+    byLesson(pool).forEach(function (part) {
+      var b = part[0].l[6];
+      if (!inBlock[b]) { inBlock[b] = []; blocks.push(b); }
+      inBlock[b].push(part);
+    });
+    var flat = blocks.length === 1 || lessonsIn(pool) <= 6;
+    blocks.forEach(function (b) {
+      var name = blockName(h, b) || hubName(h);
+      if (flat) {
+        if (blocks.length > 1) view.appendChild(el('div', 'vp-label', name));
+        inBlock[b].forEach(function (part) { view.appendChild(row(part)); });
+        return;
+      }
+      var key = h.s + '/' + b, box = el('details', 'vp-block'), sum = el('summary'), inner = el('div', 'vp-in');
+      sum.appendChild(el('span', '', name));
+      sum.appendChild(el('b', '', plural(inBlock[b].length, T().n.lesson)));
+      inBlock[b].forEach(function (part) { inner.appendChild(row(part)); });
+      box.appendChild(sum); box.appendChild(inner);
+      if (r.block === String(b)) openBlocks[key] = true;
+      box.open = !!openBlocks[key];
+      box.addEventListener('toggle', function () { openBlocks[key] = box.open; });
+      view.appendChild(box);
+    });
+  }
+  function lessonScreen(l) {
+    var h = D.h[l[1]], list = items.filter(function (it) { return it.l === l; }), few = list.length <= 2;
+    view.appendChild(crumbs(path(h, l[6])));
+    view.appendChild(top(l[2], title(l), desc(l)));
+    var tools2 = el('div', 'vp-row'), go = el('a', 'vp-btn', T().go);
+    go.href = l[0] + '.html';
+    tools2.appendChild(go);
+    var cards = list.map(function (it, i) { return card(it, i + 1, few); });
+    if (!few) {
+      var all = button('vp-btn', T().openAll, function () {
+        var open = cards.some(function (c) { return !c.open; });
+        cards.forEach(function (c) { c.open = open; });
+        all.textContent = open ? T().closeAll : T().openAll;
+      });
+      tools2.appendChild(all);
+    }
+    tools2.style.marginBottom = '18px';
+    view.appendChild(tools2);
+    cards.forEach(function (c) { view.appendChild(c); });
+  }
+  function starScreen() {
+    view.appendChild(crumbs([[T().root, ''], [T().star, null]]));
+    var list = items.filter(function (it) { return stars[it.id]; });
+    if (list.length) lessonList(list);
+    else view.appendChild(el('div', 'vp-empty', T().nostar));
+  }
+  /* one step back: close the random one or the search, else the screen before, else the folder above */
+  function above(r) {
+    if (r.kind === 'lesson') { var h = D.h[r.l[1]]; return 'hub/' + h.s + (h.b.length > 1 ? '/' + r.l[6] : ''); }
+    if (r.kind === 'hub') { var f = D.h[r.h].f; return f === 't' || f === 'b' ? 'folder/' + f : ''; }
+    return '';
+  }
+  function goBack() {
+    var r = route(), cameFromSite = document.referrer.indexOf(location.origin + '/') === 0 && history.length > 1;
+    if (picked) { picked = null; draw(); }
+    else if (!tools.hidden && query()) { queries[r.key] = search.value = ''; shown = PAGE; draw(); }
+    else if (step > 0 || cameFromSite) history.back();
+    else location.hash = above(r);
+  }
+  function drawBack(r) {
+    var needed = r.kind !== 'root' || !!query() || !!picked;
+    [back, fab].forEach(function (b) { b.textContent = T().back; });
+    back.hidden = !needed;
+    if (!needed) fab.classList.remove('show');
+  }
+  function draw() {
+    var r = route();
+    view.textContent = '';
+    drawBack(r);
+    tools.hidden = r.kind === 'lesson' || r.kind === 'stars';
+    if (r.kind === 'lesson') return lessonScreen(r.l);
+    if (r.kind === 'stars') return starScreen();
+    var pool = scope(r).filter(fits);
+    if (r.kind === 'folder') view.appendChild(crumbs([[T().root, ''], [T()[r.f], null]]));
+    if (r.kind === 'hub') {
+      var h = D.h[r.h];
+      view.appendChild(crumbs(path(h).slice(0, -1).concat([[hubName(h), null]])));
+      view.appendChild(top(h.e, hubName(h), hubSub(h)));
+    }
+    if (picked) {
+      var box = el('div', 'vp-random'), again = el('div', 'vp-row');
+      box.appendChild(lessonBlock([picked], true));
+      again.appendChild(button('vp-btn', T().again, random));
+      box.appendChild(again);
+      view.appendChild(box);
+    }
+    if (!pool.length) return view.appendChild(el('div', 'vp-empty', T().none));
+    if (query()) {
+      view.appendChild(el('div', 'vp-count', plural(pool.length, T().n.ex) + ' · ' + plural(lessonsIn(pool), T().n.lesson)));
+      return lessonList(pool);
+    }
+    if (r.kind === 'folder') folderScreen(r.f, pool);
+    else if (r.kind === 'hub') hubScreen(r, pool);
+    else rootScreen(pool);
+  }
+  function random() {
+    var pool = scope(route()).filter(fits);
+    if (!pool.length) return;
+    var next = picked;
+    do { next = pool[Math.floor(Math.random() * pool.length)]; } while (next === picked && pool.length > 1);
+    picked = next;
+    draw();
+    var box = view.querySelector('.vp-random');
+    if (box) box.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }
+
+  var tools = el('div'), search = el('input', 'vp-search'), chips = el('div', 'vp-row'), view = el('div', 'vp-view');
+  var back = button('vp-back', '', goBack), fab = button('vp-back vp-fab', '', goBack);
+  app.appendChild(back); document.body.appendChild(fab);
+  /* the floating copy shows up once the one at the top has scrolled away */
+  if (window.IntersectionObserver) new IntersectionObserver(function (seen) {
+    fab.classList.toggle('show', !seen[0].isIntersecting && !back.hidden);
+  }).observe(back);
+  search.type = 'search';
+  search.addEventListener('input', function () { queries[route().key] = search.value; shown = PAGE; picked = null; draw(); });
+  tools.appendChild(search); tools.appendChild(chips);
+  app.appendChild(tools); app.appendChild(view);
+
+  function drawChips() {
+    chips.textContent = '';
+    ['all', 'ex', 'q'].forEach(function (k) {
+      var b = button('vp-chip', T()[k], function () { type = k; shown = PAGE; picked = null; render(); });
+      b.setAttribute('aria-pressed', type === k ? 'true' : 'false');
+      chips.appendChild(b);
+    });
+    chips.appendChild(button('vp-btn', T().random, random));
+  }
+
+  /* the German texts are a second file, fetched only when the reader asks for German */
+  function render() {
+    if (ger() && !de) {
+      if (window.SL_VPR_DE) de = window.SL_VPR_DE;
+      else if (!loading) {
+        loading = true;
+        var s = document.createElement('script');
+        s.src = 'vpravy-data-de.js';
+        s.onload = function () { de = window.SL_VPR_DE; render(); };
+        document.head.appendChild(s);
+      }
+    }
+    search.placeholder = T().search;
+    search.setAttribute('aria-label', T().search);
+    search.value = queries[route().key] || '';
+    drawChips();
+    draw();
+  }
+
+  /* going back up returns to the same spot, going deeper starts at the top */
+  var at = location.hash, depth = route().depth;
+  var step = (history.state && history.state.vp) || 0;   /* screens opened inside this page */
+  history.replaceState({ vp: step }, '');
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  window.addEventListener('hashchange', function () {
+    if (!history.state || history.state.vp === undefined) history.replaceState({ vp: step + 1 }, '');
+    step = history.state.vp;
+    var r = route(), up = r.depth < depth;
+    scrolls[at] = window.pageYOffset;
+    at = location.hash; depth = r.depth;
+    picked = null; shown = PAGE;
+    render();
+    window.scrollTo(0, up ? scrolls[at] || 0 : 0);
+  });
+  if (window.MutationObserver) new MutationObserver(render).observe(d, { attributes: true, attributeFilter: ['data-sl-lang'] });
+  render();
+})();
+</script>
+<script src="nav-drawer.js" defer></script>
+<script src="lang.js" defer></script>
+</body>
+</html>

@@ -67,7 +67,7 @@
   function lesson() {
     var c = document.querySelector('.content');
     if (!c || !c.querySelector('.page-title')) return null;
-    if (/harada-2027(\.html)?$/.test(location.pathname)) return null;
+    if (/(harada-2027|vpravy)(\.html)?$/.test(location.pathname)) return null;
     if (c.querySelector('.nav-card') && !c.querySelector('.card-text,.num-text')) return null;   /* a menu */
     return c;
   }
