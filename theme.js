@@ -66,4 +66,11 @@
   window.addEventListener('storage', function (e) {
     if (e.key === KEY && (e.newValue === 'dark' || e.newValue === 'light')) apply(e.newValue);
   });
+
+  /* the «copy the lesson» button lives in copy.js, next to this file */
+  if (cs && cs.src) {
+    var copy = document.createElement('script');
+    copy.src = cs.src.replace(/[^\/]*$/, '') + 'copy.js';
+    (document.head || d).appendChild(copy);
+  }
 })();
