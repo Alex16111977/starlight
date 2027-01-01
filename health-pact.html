@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<script src="theme.js" data-native="light"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Starlight — Помилки здоров'я: Угода з собою про здоров'я</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Montserrat:wght@100;200;300;400&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{width:100%;min-height:100%;background:#edecf3;font-family:'Montserrat',sans-serif;color:rgba(52,58,94,.85);scroll-behavior:smooth}
+body{min-height:100vh;position:relative;overflow-x:hidden}
+canvas{position:fixed;inset:0;z-index:0}
+.nebula{position:fixed;inset:0;z-index:1;pointer-events:none}
+.nebula::before{content:'';position:absolute;width:70vw;height:70vw;top:50%;left:50%;transform:translate(-50%,-50%);background:radial-gradient(ellipse,rgba(120,160,200,.20) 0%,rgba(80,120,180,.12) 35%,transparent 70%);border-radius:50%;animation:breath 8s ease-in-out infinite alternate}
+.nebula::after{content:'';position:absolute;width:40vw;height:60vw;top:30%;left:60%;transform:translate(-50%,-50%);background:radial-gradient(ellipse,rgba(212,175,110,.16) 0%,transparent 60%);border-radius:50%;animation:breath 11s ease-in-out infinite alternate-reverse}
+@keyframes breath{from{transform:translate(-50%,-50%) scale(1)}to{transform:translate(-50%,-50%) scale(1.15)}}
+
+.content{position:relative;z-index:10;max-width:860px;margin:0 auto;padding:60px 32px 100px}
+.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:72px;opacity:0;animation:riseIn 1s .2s ease forwards}
+.back{font-size:11px;font-weight:400;letter-spacing:0.16em;color:rgba(52,58,94,.75);text-transform:uppercase;text-decoration:none;transition:color .4s;padding-bottom:4px;border-bottom:1px solid transparent}
+.back:hover{color:rgba(52,58,94,.9);border-bottom-color:rgba(52,58,94,.3)}
+.page-logo{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:24px;letter-spacing:.15em;color:transparent;background:linear-gradient(135deg,#8ab0ff,#c8d8ff,#fff,#d4af6e);-webkit-background-clip:text;background-clip:text}
+
+.page-title{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(42px,8vw,72px);letter-spacing:.1em;color:transparent;background:linear-gradient(135deg,#8ab0ff 0%,#c8d8ff 30%,#fff 50%,#d4af6e 70%,#c8d8ff 100%);-webkit-background-clip:text;background-clip:text;text-align:center;margin-bottom:16px;opacity:0;animation:riseIn 1.2s .4s ease forwards}
+.page-subtitle{text-align:center;font-size:12px;font-weight:400;letter-spacing:0.16em;color:rgba(52,58,94,.75);text-transform:uppercase;margin-bottom:64px;opacity:0;animation:riseIn 1s .7s ease forwards}
+
+.divider{display:flex;align-items:center;gap:16px;justify-content:center;margin:48px 0}
+.div-dot{width:3px;height:3px;border-radius:50%;background:rgba(52,58,94,.3)}
+.div-dot.big{width:5px;height:5px;background:rgba(52,58,94,.6);box-shadow:0 0 8px rgba(52,58,94,.3)}
+.div-line{width:60px;height:1px;background:linear-gradient(to right,transparent,rgba(52,58,94,.2),transparent)}
+
+.section{opacity:0;animation:riseIn 1s ease forwards;margin-bottom:56px}
+.section-title{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(24px,4vw,32px);letter-spacing:.08em;color:rgba(36,40,68,1);margin-bottom:24px;position:relative;padding-left:20px}
+.section-title::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:6px;height:6px;border-radius:50%;background:#8ab0ff;box-shadow:0 0 12px #8ab0ff}
+.section p{font-size:15px;font-weight:300;line-height:1.85;color:rgba(36,40,68,.9);margin-bottom:16px}
+.section p a{color:#3f4a9e;text-decoration:none;border-bottom:1px solid rgba(138,176,255,.35)}
+.section p a:hover{color:#3f4a9e}
+
+.hero-quote{text-align:center;padding:40px 20px;margin-bottom:24px;position:relative}
+.hero-quote::before,.hero-quote::after{content:'';position:absolute;left:50%;transform:translateX(-50%);width:80px;height:1px;background:linear-gradient(to right,transparent,rgba(212,175,110,.4),transparent)}
+.hero-quote::before{top:0}.hero-quote::after{bottom:0}
+.hero-text{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(22px,3.6vw,32px);line-height:1.4;color:transparent;background:linear-gradient(135deg,#8ab0ff,#c8d8ff,#fff,#d4af6e);-webkit-background-clip:text;background-clip:text;margin-bottom:18px}
+
+.phrases{display:grid;grid-template-columns:1fr;gap:16px;margin-top:20px}
+.phrase{background:rgba(52,58,94,.06);border:1px solid rgba(52,58,94,.14);border-radius:16px;padding:28px;transition:all .4s;position:relative;overflow:hidden;display:flex;gap:22px;align-items:flex-start}
+.phrase::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent);opacity:0;transition:opacity .4s}
+.phrase:hover{background:rgba(52,58,94,.10);border-color:rgba(52,58,94,.25);transform:translateY(-4px)}
+.phrase:hover::before{opacity:1}
+.phrase-icon{font-size:28px;flex-shrink:0;width:36px;text-align:center}
+.phrase-body{flex:1;min-width:0}
+.phrase-said{font-family:'Cormorant Garamond',serif;font-weight:400;font-style:italic;font-size:17px;line-height:1.5;color:rgba(36,40,68,.92);margin-bottom:12px}
+.reply-label{font-size:12px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:#3c6352;margin-bottom:6px}
+.reply-text{font-size:14px;font-weight:300;line-height:1.75;color:rgba(36,40,68,.9)}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;margin-top:20px}
+.card{background:rgba(52,58,94,.06);border:1px solid rgba(52,58,94,.14);border-radius:16px;padding:28px 24px;transition:all .4s;position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent);opacity:0;transition:opacity .4s}
+.card:hover{background:rgba(52,58,94,.10);border-color:rgba(52,58,94,.25);transform:translateY(-4px)}
+.card:hover::before{opacity:1}
+.card-icon{font-size:28px;margin-bottom:14px;display:block}
+.card-title{font-family:'Cormorant Garamond',serif;font-weight:400;font-size:18px;letter-spacing:.05em;color:rgba(36,40,68,.95);margin-bottom:10px}
+.card-text{font-size:14px;font-weight:300;line-height:1.75;color:rgba(36,40,68,.9)}
+
+.highlight{background:linear-gradient(135deg,rgba(138,176,255,.10),rgba(212,175,110,.07));border:1px solid rgba(138,176,255,.20);border-radius:20px;padding:36px 32px;margin-top:20px;position:relative;overflow:hidden}
+.highlight::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent)}
+.highlight p{font-size:15px;font-weight:300;line-height:1.85;color:rgba(36,40,68,.92);margin:0}
+.highlight em{font-style:normal;color:#7a5410}
+
+.warn{background:linear-gradient(135deg,rgba(178,60,46,.10),rgba(200,120,40,.05));border:1px solid rgba(178,60,46,.26);border-radius:20px;padding:32px 30px;margin-top:20px;position:relative;overflow:hidden}
+.warn::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(178,60,46,.4),transparent)}
+.warn p{font-size:15px;font-weight:300;line-height:1.85;color:rgba(96,44,32,.92);margin:0 0 12px}
+.warn p:last-child{margin-bottom:0}
+.warn em{font-style:normal;color:#9c2f22}
+
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
+.col{border-radius:16px;padding:24px;border:1px solid rgba(52,58,94,.14)}
+.col.bad{background:rgba(180,80,120,.06);border-color:rgba(180,80,120,.18)}
+.col.good{background:rgba(138,176,255,.06);border-color:rgba(138,176,255,.18)}
+.col-label{font-size:11px;font-weight:400;letter-spacing:0.16em;text-transform:uppercase;margin-bottom:14px}
+.col.bad .col-label{color:#242844}
+.col.good .col-label{color:#505b71}
+.col-text{font-family:'Montserrat',sans-serif;font-weight:400;font-style:normal;font-size:15px;line-height:1.75;color:rgba(36,40,68,.9)}
+.col-note{font-size:12px;font-weight:200;line-height:1.8;color:rgba(52,58,94,.85);margin-top:10px}
+@media (max-width:600px){.compare{grid-template-columns:1fr}}
+
+.question-card{background:linear-gradient(135deg,rgba(138,176,255,.08),rgba(212,175,110,.05));border:1px solid rgba(52,58,94,.15);border-radius:20px;padding:44px 36px;margin-top:24px;text-align:center;position:relative;overflow:hidden}
+.question-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(212,175,110,.5),transparent)}
+.question-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.3),transparent)}
+.question-label{font-size:11px;font-weight:400;letter-spacing:0.16em;text-transform:uppercase;color:rgba(52,58,94,.85);margin-bottom:18px}
+.question-main{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(22px,3.4vw,30px);color:transparent;background:linear-gradient(135deg,#8ab0ff,#c8d8ff,#fff,#d4af6e);-webkit-background-clip:text;background-clip:text;line-height:1.3}
+
+.final-quote{text-align:center;padding:50px 20px;margin-top:20px;position:relative}
+.final-quote::before,.final-quote::after{content:'';position:absolute;left:50%;transform:translateX(-50%);width:120px;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent)}
+.final-quote::before{top:0}.final-quote::after{bottom:0}
+.final-text{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(18px,2.6vw,24px);line-height:1.6;color:rgba(52,58,94,.88);max-width:620px;margin:0 auto}
+.final-text strong{font-weight:400;color:#7a5410}
+
+@keyframes riseIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.shoot{position:fixed;width:2px;height:2px;background:white;border-radius:50%;z-index:5;pointer-events:none}
+.shoot::after{content:'';position:absolute;top:50%;right:2px;transform:translateY(-50%);width:120px;height:1px;background:linear-gradient(to left,white,transparent)}
+.nav-card.read::after{content:'✓';position:absolute;top:12px;right:12px;width:22px;height:22px;border-radius:50%;background:rgba(212,175,110,.9);color:#080b1a;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;z-index:6;box-shadow:0 0 10px rgba(212,175,110,.5)}
+.read-toggle{display:block;margin:48px auto 0;padding:14px 32px;background:rgba(52,58,94,.06);border:1px solid rgba(52,58,94,.25);border-radius:100px;color:rgba(52,58,94,.8);font-family:'Montserrat',sans-serif;font-size:12px;font-weight:400;letter-spacing:0.14em;text-transform:uppercase;cursor:pointer;transition:all .3s;position:relative;z-index:10}.read-toggle:hover{background:rgba(212,175,110,.1);border-color:rgba(212,175,110,.4);color:rgba(36,40,68,.95)}.read-toggle.active{background:rgba(212,175,110,.18);border-color:rgba(212,175,110,.6);color:#7a5410}
+
+/* sl-light-v1 — світла тема (dark→light) */
+html{color:rgba(52,58,94,.9)!important}
+.page-title,.hero-text,.question-main,.page-logo{background:linear-gradient(135deg,#5261c2,#7a5fbe,#313868,#a9772e,#5f63bd)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
+.section-title{color:#242844!important}
+.section-title::before,.div-dot.big{background:#5261c2!important;box-shadow:0 0 12px rgba(82,97,194,.4)!important}
+.section p a{color:#5a3f9e!important;border-bottom-color:rgba(122,95,190,.45)!important}
+.section p a:hover{color:#3f4a9e!important}
+.highlight em,.final-text strong{color:#7a5410!important}
+.warn em{font-style:normal;color:#9c2f22!important}
+.warn p{color:rgba(96,44,32,.92)!important}
+.card,.phrase{background:rgba(52,58,94,.05)!important;border-color:rgba(52,58,94,.14)!important}
+.card:hover,.phrase:hover{background:rgba(52,58,94,.09)!important;border-color:rgba(52,58,94,.25)!important}
+.card-title{color:#242844!important}.card-text{color:rgba(36,40,68,.9)!important}
+.phrase-icon{color:#7a5410!important}
+.phrase-said{color:#242844!important}
+.reply-text{color:rgba(36,40,68,.92)!important}
+.reply-label{color:#146239!important}
+.highlight{background:linear-gradient(135deg,rgba(82,97,194,.08),rgba(148,103,23,.07))!important;border-color:rgba(52,58,94,.16)!important}
+.highlight p{color:rgba(36,40,68,.9)!important}
+.warn{background:linear-gradient(135deg,rgba(178,60,46,.10),rgba(200,120,40,.05))!important;border-color:rgba(178,60,46,.26)!important}
+.question-card{background:linear-gradient(135deg,rgba(82,97,194,.08),rgba(148,103,23,.06))!important;border-color:rgba(52,58,94,.15)!important}
+.col-label{color:#242844!important}
+.col.bad .col-label{color:#9c2f22!important}
+.col.good .col-label{color:#146239!important}
+.col.good{background:rgba(31,122,77,.07)!important;border-color:rgba(31,122,77,.22)!important}
+.col.bad{background:rgba(178,60,46,.06)!important;border-color:rgba(178,60,46,.20)!important}
+.col-text{color:rgba(36,40,68,.9)!important}
+.col-note{color:rgba(52,58,94,.8)!important}
+.final-text{color:rgba(52,58,94,.9)!important}
+.nebula::before{background:radial-gradient(ellipse,rgba(150,140,220,.16) 0%,rgba(120,150,230,.09) 35%,transparent 70%)!important}
+.nebula::after{background:radial-gradient(ellipse,rgba(220,150,180,.10) 0%,transparent 60%)!important}
+.shoot{background:#7a5fbe!important}
+.shoot::after{background:linear-gradient(to left,#7a5fbe,transparent)!important}
+.read-toggle{color:#4a4f78!important;border-color:rgba(52,58,94,.25)!important}
+.read-toggle:hover{background:rgba(148,103,23,.10)!important;border-color:rgba(148,103,23,.4)!important;color:#2c2c2c!important}
+.read-toggle.active{background:rgba(148,103,23,.16)!important;border-color:rgba(148,103,23,.55)!important;color:#7a5410!important}
+.soft{background:linear-gradient(135deg,rgba(110,200,160,.08),rgba(138,176,255,.05));border:1px solid rgba(110,200,160,.22);border-radius:20px;padding:32px 30px;margin-top:20px;position:relative;overflow:hidden}
+.soft p{font-size:15px;font-weight:300;line-height:1.85;color:#146239;margin:0}
+.soft em{font-style:normal;color:#146239}
+.quote-block{padding:28px 28px;border-left:2px solid rgba(148,103,23,.45);margin:24px 0;background:rgba(212,175,110,.08);border-radius:0 16px 16px 0}
+.quote-block p{font-family:'Cormorant Garamond',serif;font-weight:400;font-style:italic;font-size:18px;line-height:1.6;color:rgba(36,40,68,.94);margin-bottom:10px}
+.qa{font-size:11px;font-weight:400;letter-spacing:0.14em;text-transform:uppercase;color:#7a5410}
+.key-tag{display:inline-block;font-size:9.5px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:#7a5410;background:rgba(212,175,110,.14);border:1px solid rgba(212,175,110,.4);border-radius:100px;padding:3px 10px;margin-left:10px;vertical-align:middle}
+.rule-num{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:15px;color:rgba(52,58,94,.5);margin-right:8px}
+.safin-note{font-size:12.5px;font-weight:300;font-style:italic;color:rgba(52,58,94,.68);margin-top:8px}
+.hero-author{font-size:11px;font-weight:400;letter-spacing:0.18em;text-transform:uppercase;color:rgba(52,58,94,.85);margin-top:18px}
+.reply{margin-top:14px;padding-top:14px;border-top:1px solid rgba(31,122,77,.32)}
+.reply-label{font-family:'Montserrat',sans-serif;font-size:12px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:#146239;margin-bottom:10px}
+.reply-text{font-family:'Montserrat',sans-serif;font-style:normal;font-size:15px;font-weight:400;line-height:1.75;color:rgba(36,40,68,.92)}
+.num-list{display:grid;gap:10px;margin-top:20px}
+.num-row{display:flex;gap:14px;align-items:flex-start;background:rgba(52,58,94,.05);border:1px solid rgba(52,58,94,.13);border-radius:14px;padding:16px 18px}
+.num-badge{flex-shrink:0;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:13px;color:#7a5410;background:rgba(212,175,110,.16);border:1px solid rgba(212,175,110,.45)}
+.num-text{font-size:14.5px;font-weight:300;line-height:1.75;color:rgba(36,40,68,.9)}
+.page-subtitle{text-wrap:balance}
+</style><style>.sl-vocab{display:none}html[data-sl-lang="de"] .sl-vocab{display:block}</style>
+<style>.sl-vocab{display:none}html[data-sl-lang="de"] .sl-vocab{display:block}</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+<div class="nebula"></div>
+
+<div class="content">
+  <div class="header">
+    <a class="back" href="index.html">Home</a>
+    <span class="page-logo">Starlight</span>
+  </div>
+
+  <h1 class="page-title">Угода з собою про здоров'я</h1>
+  <p class="page-subtitle">Невроз відповідальності, плюси й мінуси, зони впливу та три години на себе щодня</p>
+
+  <!-- Hero -->
+  <div class="section" style="animation-delay:.9s">
+    <div class="hero-quote">
+      <div class="hero-text">Людина має бути господарем свого режиму, а не його рабом.</div>
+      <div class="hero-author">Володимир Леві · «Помилки здоров'я»</div>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Лист колезі триває -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Лист колезі триває</h2>
+    <p>Продовжую відповідь колезі, який всерйоз подумує про лікарню. Лікарня, навіть якщо там і полегшає, головного питання не закриє, ще й є ризик нажити пару нових діагнозів. А лікарняна обстановка — «ну, ти ж розумієш», тут і слів не треба.</p>
+    <p>Справжня небезпека, як на мене, в іншому — в «інвалідизації самооцінки». Це коли людина приміряє на себе роль хворого, налаштовується на хворобу й сама, власними руками, програмує її. Я ж переконаний, що колега цілком здатен працювати на найвищому рівні. І тут же жарт із гірчинкою: чи дякувати за це Богові, не знаю, але лікувати мені чомусь доводиться здебільшого добрих людей. З мерзотниками, мабуть, було б простіше.</p>
+    <div class="highlight"><p><strong>Пояснення:</strong> Найбільшої шкоди часто завдає не сам діагноз, а звичка бачити в собі хворого.</p></div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Невроз відповідальності доброї людини -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Невроз відповідальності доброї людини</h2>
+    <p>Пацієнт у мене типовий: невроз відповідальності — той самий, що буває в порядних людей. Завжди «при виконанні»: обов'язок, повинність, необхідність. А гра, бажання, радість, насолода, свято життя? Майже не звідані.</p>
+    <p>Оце і є перекіс — однобока життєва настанова: Відповідальність (з великої літери) переважує Свободу, в якій людина до пуття й не пожила, так і не «обжила» її.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Геть вічне «при виконанні» -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Геть вічне «при виконанні»</h2>
+    <p>Ось це вічне «при виконанні», повинність, що в'їлася в підсвідомість, цей, я б сказав, застиглий стрес — і є головна причина ранньої гіпертонії. А йдеться ж про чоловіка в розквіті сил!</p>
+    <p>За законом Природи, чоловік, якщо він наділений головною чоловічою властивістю — розумом (він же мужність), — перебуває в розквіті завжди, до самого кінця життя, а в рідкісних випадках, жартую, і після.</p>
+    <p>Що треба, щоб особисте життя склалося? Жінка, яка розуміє, визвольна настанова на себе і трохи вільного часу — латиною quantum satis, «скільки достатньо» (переклад люб'язно додаю сам).</p>
+    <p>І головна формула: не надіятися на особисте життя, а вести його. Просто знайомитися, просто зустрічатися, спокійно спілкуватися з представницями «найкращої зі статей», довірившись природним почуттям і обставинам і забувши дурнувате «при виконанні». Нагадувати собі: у мене є фізіологічні права, але нема фізіологічних обов'язків; я людина, а не механізм.</p>
+    <p>І щодо твого фаху: на операції людина теж не робот і знає, що для успіху важливі не тільки зібраність і зосередженість, а й розкутість, свобода в рухах, у сприйнятті та в думках. Втім, колего, розковуватися теж не обов'язково!</p>
+    <div class="highlight"><p><strong>Пояснення:</strong> Тривога «я мушу впоратися» сама заважає впоратися, а зняти її допомагає відмова від ролі «функціонера» й просте живе спілкування.</p></div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Самовладання замість самобуцання -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Самовладання замість самобуцання</h2>
+    <p>Тут гра слів: самовладання приходить, коли припиняється «самобуцання». Тобі й так давно ясно, що марна, руйнівна напруга тримає тебе в полоні: боротьба з собою, війна з собою, буцання з самим собою.</p>
+    <p>Стрибки тиску, хиткий сон, напади — це прояви й плоди такого самобуцання. Мозок час від часу звільняється від власних «оборонних замовлень», розряджаючись усередину, і трясе при цьому і організм, і самого себе. Якби було на кого й дозволяли обставини, розрядка пішла б назовні — крик на когось, як у чабана на баранів: людина ти добра, а отже, запальна.</p>
+    <div class="highlight"><p><strong>Пояснення:</strong> Стрибки тиску й напади пов'язані з напругою, яку людина роками спрямовує на саму себе.</p></div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Щоб протриматися довше: регулярно розряджатися -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Щоб протриматися довше: регулярно розряджатися</h2>
+    <p>Поки вершини «великої філософії пофігізму» ще попереду (боюся, дістатися туди вдасться нескоро, співчуваю), зловімо синицю в руки. Нехай ця мозкова «оборонка» розряджається якомога повніше назовні — якимось безпечним і умовно пристойним способом. Я й сам проводжу свої «саморозрядні сеанси» по-своєму — і зі сміхом додаю магнітофонний запис власного горлового зразка «репетування». Пропозиція проста: виміряй тиск за чверть години до сеансу й через чверть години після — і переконаєшся, що це не жарти.</p>
+    <div class="highlight"><p><strong>Пояснення:</strong> Накопичену напругу краще безпечно виплеснути, ніж носити в собі.</p></div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Як підписати угоду з собою -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Як підписати угоду з собою</h2>
+    <p>Пояснювати абетку? Дорогий колего, навіщо ти рухаєшся набагато менше, ніж можеш і треба, а їси більше, ніж треба, не те, що треба, і не так, як треба? Навіть важка й тривала щоденна напруга — робота за операційним столом — не звільняє від природної потреби в безлічі різних рухів, а лише збільшує її.</p>
+    <p>І підбадьорливе: твої нинішні сорок вісім можуть дорівнювати і шістдесяти восьми, і двадцяти восьми.</p>
+    <div class="soft"><p><strong>Вправа.</strong> А тепер візьми в одну руку олівець, а другою — себе за комір, і почнімо думати й згадувати. Для зручності — у стовпчиках. Може, вистачить і півгодини зосередження, а може, доведеться посидіти тиждень-другий. Нехай не буде точності й повноти, нехай десь мерехтять знаки питання. Важливо роздивитися й підсумувати свій досвід — і позитивний, і негативний: боротьби за здоров'я та боротьби проти здоров'я.</p></div>
+    <p>Нагадую: здоров'я, самопочуття й настрій пов'язані між собою — що міцніше здоров'я, то краще самопочуття, а що краще самопочуття, то вищий настрій. Та буває й навпаки: здоров'я чудове, а самопочуття паскудне; здоров'я погане, а самопочуття відмінне; самопочуття пречудове, а настрій жахливий; настрій чарівний при нікчемному здоров'ї. Буває це так часто, що винятками не назвеш. Усі три величини взаємопов'язані, але самостійні, у кожної свої залежності.</p>
+    <div class="highlight"><p><strong>Пояснення:</strong> Перш ніж щось міняти, чесно підрахуй власний досвід — і пам'ятай, що здоров'я, самопочуття й настрій — не одне й те саме.</p></div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Здоров'я — шалька терезів -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Здоров'я — шалька терезів</h2>
+    <p>Ось найпростіший спосіб практичного самоаналізу. Два стовпчики, дві шальки терезів: плюс і мінус. Такі стовпчики можна вести і для загального стану, і для окремих показників — скажімо, тиску, сну, частоти й сили болісних нападів.</p>
+    <p>У плюс майже напевно потраплять:</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">свіже природне повітря;</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">рух і помірний спорт;</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">спілкування з водою;</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">погода, яка підходить саме тобі;</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">усе, що підвищує самооцінку (треба обдумати, що саме й чому);</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">позитивний самонастрій;</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">деякі розваги.</div></div>
+    </div>
+    <p>У мінус:</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">погане повітря;</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">малорухливість;</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">розумові й емоційні перевантаження;</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">перепади погоди;</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">збої режиму;</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">переїдання та харчування як попало;</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">неконтрольована залежність від чужих оцінок і думок;</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">нехтування самонастроєм.</div></div>
+    </div>
+    <p>Це лише начерк: його ще треба розгорнути, уточнити, пов'язати, щось додати й відняти. Харчування і пиття — що саме? Які обставини, люди, ліки?</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Як підписати угоду з долею -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Як підписати угоду з долею</h2>
+    <div class="soft"><p><strong>Вправа.</strong> Ще один нескладний поділ на графи. Заповнено? Тоді ти — співтворець своєї долі й полководець здоров'я, а перед тобою план генерального наступу. Головний прапор віднині — те, що залежить від тебе. Турбота номер один: прибрати або зменшити «завжди-негативне» й додати «завжди-позитивне». («Завжди» — поняття відносне: навіть дрібницю, яка залежить від нас, ми виконуємо далеко не завжди. Усі розуміємо.)</p></div>
+    <p>Графа «коли як» вимагає спостереження: помічати зв'язки, обережно експериментувати. А щодо «незалежного від нас» — враховувати, по змозі передбачати й… приймати. Як погоду. Переживати через те, що стихіями не покеруєш, — найдурніше, що тільки можна робити на цьому світі.</p>
+    <p>Увійшовши в смак самоспостереження, ми скоро виявимо, що частина «не залежить» переїжджає в «залежить», а з «коли як» виходить «часто, зазвичай» — і це тим імовірніше, чим точніше все поділено й чим неухильніше виконуються наші «завжди». Малювати стовпчики необов'язково — аби вони працювали в голові.</p>
+    <div class="highlight"><p><strong>Пояснення:</strong> Поділи все на «залежить від мене», «коли як» і «не залежить» — і спокійно приймай останнє, а сили спрямовуй на перше.</p></div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Режим — не затиск -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Режим — не затиск</h2>
+    <p>Мій підхід відомий: людина має бути господарем свого режиму, а не його рабом. Жорсткий режим, у який заганяєш себе всупереч внутрішньому опору, загрожує зворотною реакцією. Гармонія — це зустріч бажаного й можливого. Поки роботи небагато, прилаштуйся до себе, спробуй різні варіанти; цілком може бути, що зупинишся на гнучко-ковзному режимі, особливо якщо сильно залежиш від погоди.</p>
+    <div class="highlight"><p><strong>Пояснення:</strong> Режим має служити людині, а не придушувати її.</p></div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- З насолодою, з любов'ю три години — на здоров'я -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">З насолодою, з любов'ю три години — на здоров'я</h2>
+    <p>Не з однією сотнею людей я докладно вивчав, із чого складається їхня доба, їхні графіки та відсутність графіків, режими й «антирежими». Висновок: у переважної більшості — в дев'яти з десяти — у добовому запасі є щонайменше три години, які можна віддати винятково зміцненню здоров'я. Треба лише порахувати всі проміжні «проведення часу», врахувати вихідні, вставати на годину раніше, ходити на роботу й з роботи пішки, витягати себе ввечері в парк і менше сидіти біля телевізора чи за комп'ютерними іграшками. Перевір — і переконаєшся.</p>
+    <div class="highlight"><p><strong>Пояснення:</strong> Час на турботу про себе майже завжди знайдеться, якщо чесно перерахувати добу.</p></div>
+    <div class="final-quote">
+      <div class="final-text">Головний прапор — те, що залежить від тебе, а решту приймаймо, як погоду.</div>
+    </div>
+  </div>
+
+  <div class="sl-vocab" lang="de">
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Top-Wörter dieser Lektion</h2>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">1</div><div class="num-text"><strong>die Verantwortung (Sg.)</strong> <button type="button" class="sl-say" data-a="w-cd6e071c0e08 s-d2ff64a70a8f" aria-label="Anhören: die Verantwortung" aria-pressed="false">🔊</button> — <span lang="uk">відповідальність</span><br>Mit dem neuen Job kommt mehr Verantwortung.</div></div>
+      <div class="num-row"><div class="num-badge">2</div><div class="num-text"><strong>die Pflicht, -en</strong> <button type="button" class="sl-say" data-a="w-99ec64db1701 s-5fd065f85e81" aria-label="Anhören: die Pflicht" aria-pressed="false">🔊</button> — <span lang="uk">обов'язок</span><br>Es ist nicht seine Pflicht, alles allein zu schaffen.</div></div>
+      <div class="num-row"><div class="num-badge">3</div><div class="num-text"><strong>die Schieflage, -n</strong> <button type="button" class="sl-say" data-a="w-aed3b4d0bfd5 s-9c05cf8a826a" aria-label="Anhören: die Schieflage" aria-pressed="false">🔊</button> — <span lang="uk">перекіс</span><br>Wer nur arbeitet, gerät leicht in eine Schieflage.</div></div>
+      <div class="num-row"><div class="num-badge">4</div><div class="num-text"><strong>die Entladung, -en</strong> <button type="button" class="sl-say" data-a="w-540b31d2ef74 s-9d6cfdacdc3e" aria-label="Anhören: die Entladung" aria-pressed="false">🔊</button> — <span lang="uk">розрядка</span><br>Sport ist eine gesunde Entladung für den Kopf.</div></div>
+      <div class="num-row"><div class="num-badge">5</div><div class="num-text"><strong>der Widerstand, -stände</strong> <button type="button" class="sl-say" data-a="w-1da0b9fdf440 s-8f365159b581" aria-label="Anhören: der Widerstand" aria-pressed="false">🔊</button> — <span lang="uk">опір</span><br>Gegen den frühen Wecker regt sich großer Widerstand.</div></div>
+      <div class="num-row"><div class="num-badge">6</div><div class="num-text"><strong>unterdrücken</strong> <button type="button" class="sl-say" data-a="w-44848c5859b3 s-a937a852475a" aria-label="Anhören: unterdrücken" aria-pressed="false">🔊</button> — <span lang="uk">придушувати</span><br>Man sollte Ärger nicht ständig unterdrücken.</div></div>
+      <div class="num-row"><div class="num-badge">7</div><div class="num-text"><strong>der Bewegungsmangel (Sg.)</strong> <button type="button" class="sl-say" data-a="w-e05143fab881 s-f11da6bd885d" aria-label="Anhören: der Bewegungsmangel" aria-pressed="false">🔊</button> — <span lang="uk">малорухливість</span><br>Bewegungsmangel macht müde und schlecht gelaunt.</div></div>
+      <div class="num-row"><div class="num-badge">8</div><div class="num-text"><strong>der Vertrag, -träge</strong> <button type="button" class="sl-say" data-a="w-ae1a4302b843 s-95e2dffb7fb4" aria-label="Anhören: der Vertrag" aria-pressed="false">🔊</button> — <span lang="uk">угода</span><br>Wir schließen einen Vertrag mit klaren Regeln.</div></div>
+      <div class="num-row"><div class="num-badge">9</div><div class="num-text"><strong>die Stimmung, -en</strong> <button type="button" class="sl-say" data-a="w-61751574d1c4 s-fa1cdbf895f8" aria-label="Anhören: die Stimmung" aria-pressed="false">🔊</button> — <span lang="uk">настрій</span><br>Gute Musik hebt sofort meine Stimmung.</div></div>
+      <div class="num-row"><div class="num-badge">10</div><div class="num-text"><strong>maßvoll</strong> <button type="button" class="sl-say" data-a="w-f43c28abca2d s-34212ca8f4cb" aria-label="Anhören: maßvoll" aria-pressed="false">🔊</button> — <span lang="uk">помірний</span><br>Maßvoller Sport tut dem Rücken wirklich gut.</div></div>
+    </div>
+  </div>
+  </div>
+
+</div>
+<script>
+const canvas=document.getElementById('stars'),ctx=canvas.getContext('2d');
+let W,H,stars=[],mx=0,my=0;
+function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight}
+resize();window.addEventListener('resize',()=>{resize();build()});
+function rand(a,b){return a+Math.random()*(b-a)}
+function build(){stars=[];const N=Math.floor(W*H/1800);for(let i=0;i<N;i++)stars.push({x:rand(0,W),y:rand(0,H),r:rand(.2,1.6),ts:rand(.004,.018),to:rand(0,Math.PI*2),b:rand(.3,1),col:Math.random()<.15?'#b9b7d6':Math.random()<.1?'#d7c9a4':'#b4bdd8',px:rand(.01,.06)})}
+build();
+document.addEventListener('mousemove',e=>{mx=(e.clientX/W-.5)*2;my=(e.clientY/H-.5)*2});
+let t=0;
+function draw(){ctx.clearRect(0,0,W,H);t+=.016;stars.forEach(s=>{const tw=.5+.5*Math.sin(t*s.ts*60+s.to),a=s.b*(.3+.7*tw),px=s.x+mx*s.px*W*.02,py=s.y+my*s.px*H*.02;ctx.beginPath();ctx.arc(px,py,s.r,0,Math.PI*2);ctx.fillStyle=s.col;ctx.globalAlpha=a;ctx.fill();ctx.globalAlpha=1});requestAnimationFrame(draw)}draw();
+function shootStar(){const el=document.createElement('div');el.className='shoot';const sx=rand(W*.1,W*.9),sy=rand(H*.05,H*.4),ang=rand(15,45),dist=rand(200,400),dur=rand(600,1000);el.style.cssText='left:'+sx+'px;top:'+sy+'px;';document.body.appendChild(el);const rad=ang*Math.PI/180;el.animate([{transform:'translate(0,0)',opacity:1},{transform:'translate('+dist*Math.cos(rad)+'px,'+dist*Math.sin(rad)+'px)',opacity:0}],{duration:dur,easing:'ease-in',fill:'forwards'}).onfinish=()=>el.remove()}
+function sched(){shootStar();setTimeout(sched,rand(4000,12000))}setTimeout(sched,3000);
+</script>
+<script>/*sl-readv2*/(function(){try{if(!localStorage.getItem("sl-migrated-v2")){var rm=[];for(var i=0;i<localStorage.length;i++){var sk=localStorage.key(i);if(sk&&sk.indexOf("sl-read-")===0)rm.push(sk);}rm.forEach(function(sk){localStorage.removeItem(sk)});localStorage.setItem("sl-migrated-v2","1");}document.querySelectorAll("a.nav-card").forEach(function(c){var h=c.getAttribute("href");if(h&&localStorage.getItem("sl-read-"+h))c.classList.add("read");});var k=location.pathname.split("/").pop();if(k&&k!=="index.html"&&k!==""){var content=document.querySelector(".content");if(content){var key="sl-read-"+k;var btn=document.createElement("button");btn.className="read-toggle";var update=function(){var isRead=!!localStorage.getItem(key);btn.textContent=isRead?"✓ Прочитано":"Позначити прочитаним";btn.classList.toggle("active",isRead);};btn.onclick=function(){if(localStorage.getItem(key))localStorage.removeItem(key);else localStorage.setItem(key,Date.now());update();};update();content.appendChild(btn);}}}catch(e){}})();</script>
+<script src="nav-drawer.js" defer></script>
+<script src="lang.js" defer></script>
+</body>
+</html>

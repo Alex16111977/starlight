@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<script src="theme.js" data-native="light"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Starlight — Куди жити: Самотність і вічна гра</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Montserrat:wght@100;200;300;400&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{width:100%;min-height:100%;background:#edecf3;font-family:'Montserrat',sans-serif;color:rgba(52,58,94,.85);scroll-behavior:smooth}
+body{min-height:100vh;position:relative;overflow-x:hidden}
+canvas{position:fixed;inset:0;z-index:0}
+.nebula{position:fixed;inset:0;z-index:1;pointer-events:none}
+.nebula::before{content:'';position:absolute;width:70vw;height:70vw;top:50%;left:50%;transform:translate(-50%,-50%);background:radial-gradient(ellipse,rgba(120,160,200,.20) 0%,rgba(80,120,180,.12) 35%,transparent 70%);border-radius:50%;animation:breath 8s ease-in-out infinite alternate}
+.nebula::after{content:'';position:absolute;width:40vw;height:60vw;top:30%;left:60%;transform:translate(-50%,-50%);background:radial-gradient(ellipse,rgba(212,175,110,.16) 0%,transparent 60%);border-radius:50%;animation:breath 11s ease-in-out infinite alternate-reverse}
+@keyframes breath{from{transform:translate(-50%,-50%) scale(1)}to{transform:translate(-50%,-50%) scale(1.15)}}
+
+.content{position:relative;z-index:10;max-width:860px;margin:0 auto;padding:60px 32px 100px}
+.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:72px;opacity:0;animation:riseIn 1s .2s ease forwards}
+.back{font-size:11px;font-weight:400;letter-spacing:0.16em;color:rgba(52,58,94,.75);text-transform:uppercase;text-decoration:none;transition:color .4s;padding-bottom:4px;border-bottom:1px solid transparent}
+.back:hover{color:rgba(52,58,94,.9);border-bottom-color:rgba(52,58,94,.3)}
+.page-logo{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:24px;letter-spacing:.15em;color:transparent;background:linear-gradient(135deg,#8ab0ff,#c8d8ff,#fff,#d4af6e);-webkit-background-clip:text;background-clip:text}
+
+.page-title{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(42px,8vw,72px);letter-spacing:.1em;color:transparent;background:linear-gradient(135deg,#8ab0ff 0%,#c8d8ff 30%,#fff 50%,#d4af6e 70%,#c8d8ff 100%);-webkit-background-clip:text;background-clip:text;text-align:center;margin-bottom:16px;opacity:0;animation:riseIn 1.2s .4s ease forwards}
+.page-subtitle{text-align:center;font-size:12px;font-weight:400;letter-spacing:0.16em;color:rgba(52,58,94,.75);text-transform:uppercase;margin-bottom:64px;opacity:0;animation:riseIn 1s .7s ease forwards}
+
+.divider{display:flex;align-items:center;gap:16px;justify-content:center;margin:48px 0}
+.div-dot{width:3px;height:3px;border-radius:50%;background:rgba(52,58,94,.3)}
+.div-dot.big{width:5px;height:5px;background:rgba(52,58,94,.6);box-shadow:0 0 8px rgba(52,58,94,.3)}
+.div-line{width:60px;height:1px;background:linear-gradient(to right,transparent,rgba(52,58,94,.2),transparent)}
+
+.section{opacity:0;animation:riseIn 1s ease forwards;margin-bottom:56px}
+.section-title{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(24px,4vw,32px);letter-spacing:.08em;color:rgba(36,40,68,1);margin-bottom:24px;position:relative;padding-left:20px}
+.section-title::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:6px;height:6px;border-radius:50%;background:#8ab0ff;box-shadow:0 0 12px #8ab0ff}
+.section p{font-size:15px;font-weight:300;line-height:1.85;color:rgba(36,40,68,.9);margin-bottom:16px}
+.section p a{color:#3f4a9e;text-decoration:none;border-bottom:1px solid rgba(138,176,255,.35)}
+.section p a:hover{color:#3f4a9e}
+
+.hero-quote{text-align:center;padding:40px 20px;margin-bottom:24px;position:relative}
+.hero-quote::before,.hero-quote::after{content:'';position:absolute;left:50%;transform:translateX(-50%);width:80px;height:1px;background:linear-gradient(to right,transparent,rgba(212,175,110,.4),transparent)}
+.hero-quote::before{top:0}.hero-quote::after{bottom:0}
+.hero-text{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(22px,3.6vw,32px);line-height:1.4;color:transparent;background:linear-gradient(135deg,#8ab0ff,#c8d8ff,#fff,#d4af6e);-webkit-background-clip:text;background-clip:text;margin-bottom:18px}
+
+.phrases{display:grid;grid-template-columns:1fr;gap:16px;margin-top:20px}
+.phrase{background:rgba(52,58,94,.06);border:1px solid rgba(52,58,94,.14);border-radius:16px;padding:28px;transition:all .4s;position:relative;overflow:hidden;display:flex;gap:22px;align-items:flex-start}
+.phrase::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent);opacity:0;transition:opacity .4s}
+.phrase:hover{background:rgba(52,58,94,.10);border-color:rgba(52,58,94,.25);transform:translateY(-4px)}
+.phrase:hover::before{opacity:1}
+.phrase-icon{font-size:28px;flex-shrink:0;width:36px;text-align:center}
+.phrase-body{flex:1;min-width:0}
+.phrase-said{font-family:'Cormorant Garamond',serif;font-weight:400;font-style:italic;font-size:17px;line-height:1.5;color:rgba(36,40,68,.92);margin-bottom:12px}
+.reply-label{font-size:12px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:#3c6352;margin-bottom:6px}
+.reply-text{font-size:14px;font-weight:300;line-height:1.75;color:rgba(36,40,68,.9)}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;margin-top:20px}
+.card{background:rgba(52,58,94,.06);border:1px solid rgba(52,58,94,.14);border-radius:16px;padding:28px 24px;transition:all .4s;position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent);opacity:0;transition:opacity .4s}
+.card:hover{background:rgba(52,58,94,.10);border-color:rgba(52,58,94,.25);transform:translateY(-4px)}
+.card:hover::before{opacity:1}
+.card-icon{font-size:28px;margin-bottom:14px;display:block}
+.card-title{font-family:'Cormorant Garamond',serif;font-weight:400;font-size:18px;letter-spacing:.05em;color:rgba(36,40,68,.95);margin-bottom:10px}
+.card-text{font-size:14px;font-weight:300;line-height:1.75;color:rgba(36,40,68,.9)}
+
+.highlight{background:linear-gradient(135deg,rgba(138,176,255,.10),rgba(212,175,110,.07));border:1px solid rgba(138,176,255,.20);border-radius:20px;padding:36px 32px;margin-top:20px;position:relative;overflow:hidden}
+.highlight::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent)}
+.highlight p{font-size:15px;font-weight:300;line-height:1.85;color:rgba(36,40,68,.92);margin:0}
+.highlight em{font-style:normal;color:#7a5410}
+
+.warn{background:linear-gradient(135deg,rgba(178,60,46,.10),rgba(200,120,40,.05));border:1px solid rgba(178,60,46,.26);border-radius:20px;padding:32px 30px;margin-top:20px;position:relative;overflow:hidden}
+.warn::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(178,60,46,.4),transparent)}
+.warn p{font-size:15px;font-weight:300;line-height:1.85;color:rgba(96,44,32,.92);margin:0 0 12px}
+.warn p:last-child{margin-bottom:0}
+.warn em{font-style:normal;color:#9c2f22}
+
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
+.col{border-radius:16px;padding:24px;border:1px solid rgba(52,58,94,.14)}
+.col.bad{background:rgba(180,80,120,.06);border-color:rgba(180,80,120,.18)}
+.col.good{background:rgba(138,176,255,.06);border-color:rgba(138,176,255,.18)}
+.col-label{font-size:11px;font-weight:400;letter-spacing:0.16em;text-transform:uppercase;margin-bottom:14px}
+.col.bad .col-label{color:#242844}
+.col.good .col-label{color:#505b71}
+.col-text{font-family:'Montserrat',sans-serif;font-weight:400;font-style:normal;font-size:15px;line-height:1.75;color:rgba(36,40,68,.9)}
+.col-note{font-size:12px;font-weight:200;line-height:1.8;color:rgba(52,58,94,.85);margin-top:10px}
+@media (max-width:600px){.compare{grid-template-columns:1fr}}
+
+.question-card{background:linear-gradient(135deg,rgba(138,176,255,.08),rgba(212,175,110,.05));border:1px solid rgba(52,58,94,.15);border-radius:20px;padding:44px 36px;margin-top:24px;text-align:center;position:relative;overflow:hidden}
+.question-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(212,175,110,.5),transparent)}
+.question-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.3),transparent)}
+.question-label{font-size:11px;font-weight:400;letter-spacing:0.16em;text-transform:uppercase;color:rgba(52,58,94,.85);margin-bottom:18px}
+.question-main{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(22px,3.4vw,30px);color:transparent;background:linear-gradient(135deg,#8ab0ff,#c8d8ff,#fff,#d4af6e);-webkit-background-clip:text;background-clip:text;line-height:1.3}
+
+.final-quote{text-align:center;padding:50px 20px;margin-top:20px;position:relative}
+.final-quote::before,.final-quote::after{content:'';position:absolute;left:50%;transform:translateX(-50%);width:120px;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent)}
+.final-quote::before{top:0}.final-quote::after{bottom:0}
+.final-text{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(18px,2.6vw,24px);line-height:1.6;color:rgba(52,58,94,.88);max-width:620px;margin:0 auto}
+.final-text strong{font-weight:400;color:#7a5410}
+
+@keyframes riseIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.shoot{position:fixed;width:2px;height:2px;background:white;border-radius:50%;z-index:5;pointer-events:none}
+.shoot::after{content:'';position:absolute;top:50%;right:2px;transform:translateY(-50%);width:120px;height:1px;background:linear-gradient(to left,white,transparent)}
+.nav-card.read::after{content:'✓';position:absolute;top:12px;right:12px;width:22px;height:22px;border-radius:50%;background:rgba(212,175,110,.9);color:#080b1a;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;z-index:6;box-shadow:0 0 10px rgba(212,175,110,.5)}
+.read-toggle{display:block;margin:48px auto 0;padding:14px 32px;background:rgba(52,58,94,.06);border:1px solid rgba(52,58,94,.25);border-radius:100px;color:rgba(52,58,94,.8);font-family:'Montserrat',sans-serif;font-size:12px;font-weight:400;letter-spacing:0.14em;text-transform:uppercase;cursor:pointer;transition:all .3s;position:relative;z-index:10}.read-toggle:hover{background:rgba(212,175,110,.1);border-color:rgba(212,175,110,.4);color:rgba(36,40,68,.95)}.read-toggle.active{background:rgba(212,175,110,.18);border-color:rgba(212,175,110,.6);color:#7a5410}
+
+/* sl-light-v1 — світла тема (dark→light) */
+html{color:rgba(52,58,94,.9)!important}
+.page-title,.hero-text,.question-main,.page-logo{background:linear-gradient(135deg,#5261c2,#7a5fbe,#313868,#a9772e,#5f63bd)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
+.section-title{color:#242844!important}
+.section-title::before,.div-dot.big{background:#5261c2!important;box-shadow:0 0 12px rgba(82,97,194,.4)!important}
+.section p a{color:#5a3f9e!important;border-bottom-color:rgba(122,95,190,.45)!important}
+.section p a:hover{color:#3f4a9e!important}
+.highlight em,.final-text strong{color:#7a5410!important}
+.warn em{font-style:normal;color:#9c2f22!important}
+.warn p{color:rgba(96,44,32,.92)!important}
+.card,.phrase{background:rgba(52,58,94,.05)!important;border-color:rgba(52,58,94,.14)!important}
+.card:hover,.phrase:hover{background:rgba(52,58,94,.09)!important;border-color:rgba(52,58,94,.25)!important}
+.card-title{color:#242844!important}.card-text{color:rgba(36,40,68,.9)!important}
+.phrase-icon{color:#7a5410!important}
+.phrase-said{color:#242844!important}
+.reply-text{color:rgba(36,40,68,.92)!important}
+.reply-label{color:#146239!important}
+.highlight{background:linear-gradient(135deg,rgba(82,97,194,.08),rgba(148,103,23,.07))!important;border-color:rgba(52,58,94,.16)!important}
+.highlight p{color:rgba(36,40,68,.9)!important}
+.warn{background:linear-gradient(135deg,rgba(178,60,46,.10),rgba(200,120,40,.05))!important;border-color:rgba(178,60,46,.26)!important}
+.question-card{background:linear-gradient(135deg,rgba(82,97,194,.08),rgba(148,103,23,.06))!important;border-color:rgba(52,58,94,.15)!important}
+.col-label{color:#242844!important}
+.col.bad .col-label{color:#9c2f22!important}
+.col.good .col-label{color:#146239!important}
+.col.good{background:rgba(31,122,77,.07)!important;border-color:rgba(31,122,77,.22)!important}
+.col.bad{background:rgba(178,60,46,.06)!important;border-color:rgba(178,60,46,.20)!important}
+.col-text{color:rgba(36,40,68,.9)!important}
+.col-note{color:rgba(52,58,94,.8)!important}
+.final-text{color:rgba(52,58,94,.9)!important}
+.nebula::before{background:radial-gradient(ellipse,rgba(150,140,220,.16) 0%,rgba(120,150,230,.09) 35%,transparent 70%)!important}
+.nebula::after{background:radial-gradient(ellipse,rgba(220,150,180,.10) 0%,transparent 60%)!important}
+.shoot{background:#7a5fbe!important}
+.shoot::after{background:linear-gradient(to left,#7a5fbe,transparent)!important}
+.read-toggle{color:#4a4f78!important;border-color:rgba(52,58,94,.25)!important}
+.read-toggle:hover{background:rgba(148,103,23,.10)!important;border-color:rgba(148,103,23,.4)!important;color:#2c2c2c!important}
+.read-toggle.active{background:rgba(148,103,23,.16)!important;border-color:rgba(148,103,23,.55)!important;color:#7a5410!important}
+.soft{background:linear-gradient(135deg,rgba(110,200,160,.08),rgba(138,176,255,.05));border:1px solid rgba(110,200,160,.22);border-radius:20px;padding:32px 30px;margin-top:20px;position:relative;overflow:hidden}
+.soft p{font-size:15px;font-weight:300;line-height:1.85;color:#146239;margin:0}
+.soft em{font-style:normal;color:#146239}
+.quote-block{padding:28px 28px;border-left:2px solid rgba(148,103,23,.45);margin:24px 0;background:rgba(212,175,110,.08);border-radius:0 16px 16px 0}
+.quote-block p{font-family:'Cormorant Garamond',serif;font-weight:400;font-style:italic;font-size:18px;line-height:1.6;color:rgba(36,40,68,.94);margin-bottom:10px}
+.qa{font-size:11px;font-weight:400;letter-spacing:0.14em;text-transform:uppercase;color:#7a5410}
+.key-tag{display:inline-block;font-size:9.5px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:#7a5410;background:rgba(212,175,110,.14);border:1px solid rgba(212,175,110,.4);border-radius:100px;padding:3px 10px;margin-left:10px;vertical-align:middle}
+.rule-num{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:15px;color:rgba(52,58,94,.5);margin-right:8px}
+.safin-note{font-size:12.5px;font-weight:300;font-style:italic;color:rgba(52,58,94,.68);margin-top:8px}
+.hero-author{font-size:11px;font-weight:400;letter-spacing:0.18em;text-transform:uppercase;color:rgba(52,58,94,.85);margin-top:18px}
+.reply{margin-top:14px;padding-top:14px;border-top:1px solid rgba(31,122,77,.32)}
+.reply-label{font-family:'Montserrat',sans-serif;font-size:12px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:#146239;margin-bottom:10px}
+.reply-text{font-family:'Montserrat',sans-serif;font-style:normal;font-size:15px;font-weight:400;line-height:1.75;color:rgba(36,40,68,.92)}
+.num-list{display:grid;gap:10px;margin-top:20px}
+.num-row{display:flex;gap:14px;align-items:flex-start;background:rgba(52,58,94,.05);border:1px solid rgba(52,58,94,.13);border-radius:14px;padding:16px 18px}
+.num-badge{flex-shrink:0;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:13px;color:#7a5410;background:rgba(212,175,110,.16);border:1px solid rgba(212,175,110,.45)}
+.num-text{font-size:14.5px;font-weight:300;line-height:1.75;color:rgba(36,40,68,.9)}
+.page-subtitle{text-wrap:balance}
+</style><style>.sl-vocab{display:none}html[data-sl-lang="de"] .sl-vocab{display:block}</style>
+<style>.sl-vocab{display:none}html[data-sl-lang="de"] .sl-vocab{display:block}</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+<div class="nebula"></div>
+
+<div class="content">
+  <div class="header">
+    <a class="back" href="index.html">Home</a>
+    <span class="page-logo">Starlight</span>
+  </div>
+
+  <h1 class="page-title">Самотність і вічна гра</h1>
+  <p class="page-subtitle">Притча про голуба, дві сповіді самотніх людей і криза після армії</p>
+
+  <!-- Hero -->
+  <div class="section" style="animation-delay:.9s">
+    <div class="hero-quote">
+      <div class="hero-text">Слабкість потрібна двом важливим речам — розвитку й любові.</div>
+      <div class="hero-author">Володимир Леві · «Куди жити»</div>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Навіщо слабкість -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Навіщо слабкість</h2>
+    <p>Спершу — коротка думка: слабкість потрібна двом важливим речам — розвитку й любові. Якщо тобі це здається сумнівним, спитай у тих, хто «повище».</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Вийшло: голубина притча -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Вийшло: голубина притча</h2>
+    <p>Сизар на прізвисько Кульгавчик вічно задовольняється недоїдками, слабне, пір'я стирчить, спить переважно на карнизах. Якось на площі Пенсіонерів з'являється багато корму; зграя б'ється за нього, а Кульгавчик тримається осторонь. Раптом із гілки кидається ворона — всі злітають. Кульгавчик устигає щось клюнути й вирішує діяти «по-воронячому»: налітає на зграю, падає в саму штовханину — і птахи розлітаються. Тепер він найтовстіший і головний. А наприкінці помічає збоку іншого самотнього голуба — і вирішує його прогнати.</p>
+    <div class="highlight"><p><strong>Пояснення:</strong> притча показує, як колишній Омега, змінивши роль, може так само легко почати цькувати наступного слабкого — а сама ієрархія лишається такою, як була.</p></div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Сповідь із минулих років -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Сповідь із минулих років</h2>
+    <p>Оповідач звертається до мене: його історія, на його думку, може бути цікавою для дослідження й стати пересторогою. Після війни його батька неправдиво звинуватили, і батько назавжди зник. У сім'ї — він, старший із чотирьох дітей, і стара бабуся. Родину виселили, мати пішла працювати в господарство, жили в клуні; влітку після восьмого класу він заробив собі на кашкет. Мати стала дояркою, платили мало. Він закінчив сім класів, але мати змусила його вступити до середньої школи в місті, де він жив в інтернаті. Узимку ходив у піджаку без пальта, на вихідних голодував — удома їжі майже не було.</p>
+    <p>У школі його цькували: на перервах і на уроках кидали об'їдки ковбаси та свинини, а він відвертався й ковтав слину. Згодом, вивчаючи психологію, він дізнався, що бувають люди, яких насмішки не зачіпають, — для нього це було неймовірно. Знущалися з нього ще з дитячого садка, і дорослі також: худий, довготелесий, рудий і в ластовинні, він звик до ролі «блазня», тобто вічної мішені.</p>
+    <p>Перелом настав у дев'ятому класі: він вирішив учитися з усіх сил і прагнути відмінних результатів, хоч раніше вчитися не хотів. Здібності в нього прокинулися рано: швидко схоплював нове, любив задачі на кмітливість, читати навчився сам у три роки й дивувався, що сусідські діти в п'ять-шість років читати не вміють. До школи прочитав багато книжок, і не лише дитячих.</p>
+    <p>Він вступив до технічного вишу й жив на стипендію. Почав бігати середні та довгі дистанції і, попри худорлявість і голод, виявився неймовірно витривалим: за три роки став чемпіоном вишів міста й був близький до звання майстра спорту (на його думку, якби харчувався краще — отримав би). Завжди був одягнений найбідніше, не міг дозволити собі розваг, доступних іншим, — і цю ущербність надолужував успіхами й перемогами.</p>
+    <p>Іноді його накривав відчай, і тоді, зізнається він, у голову лізли похмурі думки; утримували його злість і жага помсти. Ця злість допомагала складати сесії без жодної четвірки й бігти далі, коли сили закінчувалися. Вночі він плакав, а вранці, голодний, знову йшов «самостверджуватися». У студентські роки знущань стало менше, з'явився авторитет — по консультації зверталися саме до нього; але діти заможних батьків однаково демонстрували свою вищість. Знайомитися з дівчатами було особливо важко — шансів майже не було.</p>
+    <p>Виш він закінчив з відзнакою. У 24 роки його призначили заступником директора підприємства; років п'ять він відпрацював, а потім пішов сам: спілкуватися з людьми на цій посаді виявилося йому не під силу. Досі працює простим інженером і категорично відмовляється від підвищення. Вважав, що має бути вищим за оточення розвитком, кругозором та ерудицією — і щоб ніхто в цьому не сумнівався. Понад двадцять років займався самоосвітою: література, історія, філософія, образотворче мистецтво, театр; водночас відвідував не менше двох курсів чи гуртків; опанував фотографію, і його знімки відзначали на конкурсах.</p>
+    <div class="highlight"><p><strong>Пояснення:</strong> ця розповідь ілюструє «надкомпенсацію»: успіхи й знання стають бронею для вразливого самолюбства, але спілкування не замінюють.</p></div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Лист Георгія -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Лист Георгія</h2>
+    <p>Георгій пише, що все, за що береться, робить ґрунтовно: вільно володіє кількома мовами, і тільки робота над собою допомагала відганяти важкі думки. Своє становище називає незавидним. Друзів ніколи не було. Йому 45 років, він неодружений і, найімовірніше, не одружиться; навичок спілкування з жінками немає.</p>
+    <p>Причину він пояснює так: із дитинства склалося насторожене ставлення до всіх довкола. Насмішки дівчат і жінок переживав особливо тяжко. Коли в чоловічій компанії заходила розмова на особисті теми, заливався рум'янцем. Кілька разів міняв роботу, сподіваючись, що там, де його не знають, вдасться почати інакше, — нічого не допомогло. Останні десять років узагалі не намагався з кимось зблизитися.</p>
+    <p>Підсумок: він самотній, «як сліпе кошеня на смітнику». Усе, в чому далеко просунувся, виявилося непотрібним, а в головному — «науці життя» й мистецтві спілкування — він безнадійно відстав. Знайомі питали, навіщо йому ерудиція, якщо вона нікому не приносить радості, і чи не забере він її з собою в могилу; він зверхньо всміхався, а всередині «ковтав сльози». Сам він бачить тут надкомпенсацію комплексу неповноцінності, а жагу помсти, за його словами, втамував, помстившись самому собі.</p>
+    <p>Згодом він полюбив підглядати з безпечного місця й копатися «в чужих тельбухах». Працює народним засідателем у суді й у кожній справі шукає глибинні причини конфліктів і злочинів. Головним предметом самоосвіти стала психологія: самотужки пройшов повний університетський курс, читав іноземні праці в оригіналі — це допомогло зрозуміти, як формувалася його особистість. Він не згоден із психоаналітичним міфом, нібито все вирішується в перші три роки: на його думку, головне в нього почалося після шести років. Розібрати він може майже все й усе розуміє, але нічого не може змінити: життя тече, як річка в глибокій ущелині, — ні праворуч, ні ліворуч не повернути. Підпис: «Георгій».</p>
+    <p>У постскриптумі: після сповіді він відчув несподіване полегшення й невиразну надію — близькість чогось або когось, якийсь просвіт. Сам він у це не вірить.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- «Ми були маленькими, пробач!» -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">«Ми були маленькими, пробач!»</h2>
+    <p>Судячи з листа, Ви багато зрозуміли про себе, майже все, і вже не маєте ілюзій щодо можливостей психології. А тепер звертаюся до того «хлопчика», що живе всередині дорослого: людина тікає від самої себе й опиняється «під вартою в самої себе». Прошу внутрішню дитину пробачити тим, хто її цькував, — адже кривдники теж лишалися маленькими.</p>
+    <p>Розв'язку цієї історії передам без зайвих слів. Георгій хотів зрозуміти, як перестати тремтіти й червоніти поряд із жінкою. Я пояснив, що він надто залежить від чужих оцінок і що цю залежність можна подолати. Згодом Георгій одружився з тридцятирічною жінкою, у них народилися доньки-близнючки; тепер він двічі дідусь, викладає в приватному університеті й веде психологічний факультатив.</p>
+    <div class="highlight"><p><strong>Пояснення:</strong> самого знання про себе мало: треба пробачити дитячим кривдникам і самому собі — і тоді залежність від оцінок перестає бути вироком.</p></div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Внутрішня Несвобода -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Внутрішня Несвобода</h2>
+    <p>Лист із 1980-х. Юнак із міста N, який повернувся з армії, де панувала «дідівщина», пише, що йому 22 роки й він у глухому куті. Себе він називає духовно хворим, свою хворобу знає, але не знає, як собі допомогти. Назву хвороби придумав сам: «<strong>Внутрішня Несвобода</strong>».</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Лист Артема -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Лист Артема</h2>
+    <p>Бути таким, який він є, для Артема страшніше, ніж бути калікою. Життя здається йому суцільним жахом. Ні друзів, ні дівчини; він вважає себе незграбним, замкненим, скутим і ненавидить себе. Врятувала його одна обставина: він дізнався, що може стати іншим. Сталося це в армії, на прикордонній заставі. Два роки він боровся з собою. Півтора року з нього глузували, його кривдили й принижували товариші по службі, які вважали його ненормальним. А на другий рік він відкрив у собі сміливість, силу, доброту й безкорисливість. Став відкритим, веселим, упевненим, і дівчата його помічали.</p>
+    <p>Після повернення додому все «пішло прахом»: знову песимізм, залежність від чужої думки, невпевненість, скутість. Він пише, що, якби знову потрапив в армію, знову став би людиною. Питає: чому одним усе дається легко, а йому доводиться мучитися? І наприкінці просить допомогти — інакше, за його ж словами, «наламає дров».</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Моя відповідь -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Моя відповідь</h2>
+    <p>Відповідаю, як часто роблю, короткими, майже телеграфними фразами:</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">твоя армія — всюди: внутрішня опора має бути з тобою і вдома;</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">вибирай себе свідомо;</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">страждання потрібне, щоб учитися думати;</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">заспокойся, обійдися без істерики;</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">слова самоприниження — викинь і більше не згадуй.</div></div>
+    </div>
+    <p>У багатьох, хто демобілізувався, буває «післяармійська криза». Причин три:</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">1</div><div class="num-text">різкий спад напруги — його я порівняю з кесонною хворобою;</div></div>
+      <div class="num-row"><div class="num-badge">2</div><div class="num-text">відвичка від цивільного життя з його метушнею й спокусами;</div></div>
+      <div class="num-row"><div class="num-badge">3</div><div class="num-text">повернення до старих ролей, які здавалися пережитими.</div></div>
+    </div>
+    <p>Невпевненість краще розглядати не як хворобу, а як фазу росту — кризу розвитку. У самому листі є суперечність: хлопець пише, що його вважали ненормальним, і сам-таки називає себе звичайним хлопцем. Так, нормальний — загалом. «Бути собою» означає постійно вибирати; інакше за людину виберуть обставини. Навіть неприємні риси входять в особистість, і простою відмовою від них не позбудешся.</p>
+    <p>Друга суперечність: хлопець скаржиться на залежність від чужої думки й водночас хоче подобатися дівчатам. Це бажання не треба придушувати: краще врівноважити його настановою спілкуватися з людьми так, щоб їм подобатися, — і не тривожитися, чи сподобаєшся. Армія, як на мене, хлопця загартувала: труднощі й брак підтримки зробили його сильнішим і самостійнішим. Питання — як саме це сталося.</p>
+    <p>Відповідь така: там, де не було чого втрачати, він на рівні підсвідомості зрозумів, що свою залежність від оточення й від самого себе можна контролювати. Свободу йому дав не армійський досвід, а він сам — на цьому наголошую. Тому — бережи внутрішнього воїна: армія триває всередині людини.</p>
+    <p>Лист подіяв. Сьогодні цей хлопець — поважний батько родини й фахівець з електроніки. Але приблизно через десять років у нього з'явилася алкогольна залежність, хоча з «оцінної залежності», тобто залежності від чужих оцінок, він вийти зумів.</p>
+    <div class="highlight"><p><strong>Пояснення:</strong> жорсткі умови лише показали людині її власну силу; щоб зберегти її, потрібен внутрішній «воїн», а не зовнішні обставини.</p></div>
+    <div class="soft"><p><strong>Вправа.</strong> Знання й успіхи можуть стати бронею, але розмови вони не замінять. Сьогодні замість того, щоб щось доводити, розпитай одну людину про те, що її захоплює, і поділися чимось своїм, навіть зовсім не ідеальним.</p></div>
+    <div class="final-quote">
+      <div class="final-text">Свободу людині дає не обстановка, а внутрішній воїн, якого варто берегти.</div>
+    </div>
+  </div>
+
+  <div class="sl-vocab" lang="de">
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Top-Wörter dieser Lektion</h2>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">1</div><div class="num-text"><strong>die Fabel, -n</strong> <button type="button" class="sl-say" data-a="w-c7c23411144b s-565e07329a5a" aria-label="Anhören: die Fabel" aria-pressed="false">🔊</button> — <span lang="uk">притча</span><br>Die Fabel von der Taube bringt uns zum Nachdenken.</div></div>
+      <div class="num-row"><div class="num-badge">2</div><div class="num-text"><strong>der Schwarm, Schwärme</strong> <button type="button" class="sl-say" data-a="w-aab15a7a9a38 s-aad9888ed199" aria-label="Anhören: der Schwarm" aria-pressed="false">🔊</button> — <span lang="uk">зграя</span><br>Ein großer Schwarm Vögel flog über den stillen Platz.</div></div>
+      <div class="num-row"><div class="num-badge">3</div><div class="num-text"><strong>die Zielscheibe, -n</strong> <button type="button" class="sl-say" data-a="w-ecb03d7ace95 s-82f8b7e708ed" aria-label="Anhören: die Zielscheibe" aria-pressed="false">🔊</button> — <span lang="uk">мішень</span><br>Der stille Junge wurde leider zur Zielscheibe für Spott.</div></div>
+      <div class="num-row"><div class="num-badge">4</div><div class="num-text"><strong>ausdauernd</strong> <button type="button" class="sl-say" data-a="w-5315e4bebb3e s-2b23e680d880" aria-label="Anhören: ausdauernd" aria-pressed="false">🔊</button> — <span lang="uk">витривалий</span><br>Sie ist eine ausdauernde Läuferin und gibt selten auf.</div></div>
+      <div class="num-row"><div class="num-badge">5</div><div class="num-text"><strong>die Überlegenheit (nur Singular)</strong> <button type="button" class="sl-say" data-a="w-c6a268bbe482 s-6175f7e3e5b2" aria-label="Anhören: die Überlegenheit" aria-pressed="false">🔊</button> — <span lang="uk">вищість</span><br>Er ließ die anderen nie seine Überlegenheit spüren.</div></div>
+      <div class="num-row"><div class="num-badge">6</div><div class="num-text"><strong>die Überkompensation (nur Singular)</strong> <button type="button" class="sl-say" data-a="w-8cb620be9cd3 s-4f8268bec779" aria-label="Anhören: die Überkompensation" aria-pressed="false">🔊</button> — <span lang="uk">надкомпенсація</span><br>Seine Überkompensation versteckte eine tiefe Unsicherheit.</div></div>
+      <div class="num-row"><div class="num-badge">7</div><div class="num-text"><strong>verzeihen</strong> <button type="button" class="sl-say" data-a="w-1ac8daaa0e70 s-264ca6b7d303" aria-label="Anhören: verzeihen" aria-pressed="false">🔊</button> — <span lang="uk">пробачати</span><br>Manchmal ist es schwer, jemandem wirklich zu verzeihen.</div></div>
+      <div class="num-row"><div class="num-badge">8</div><div class="num-text"><strong>demütigen</strong> <button type="button" class="sl-say" data-a="w-709c352c93f1 s-02fe6cf6e029" aria-label="Anhören: demütigen" aria-pressed="false">🔊</button> — <span lang="uk">принижувати</span><br>Niemand sollte einen Mitschüler vor anderen demütigen.</div></div>
+      <div class="num-row"><div class="num-badge">9</div><div class="num-text"><strong>der Halt (nur Singular)</strong> <button type="button" class="sl-say" data-a="w-e5319b03dc24 s-eff6651a4ddc" aria-label="Anhören: der Halt" aria-pressed="false">🔊</button> — <span lang="uk">опора</span><br>Ein guter Freund gibt in schweren Zeiten Halt.</div></div>
+      <div class="num-row"><div class="num-badge">10</div><div class="num-text"><strong>die Sackgasse, -n</strong> <button type="button" class="sl-say" data-a="w-dde863640b46 s-0783744704bb" aria-label="Anhören: die Sackgasse" aria-pressed="false">🔊</button> — <span lang="uk">глухий кут</span><br>Nach dem Streit fühlte er sich in einer Sackgasse.</div></div>
+    </div>
+  </div>
+  </div>
+
+</div>
+<script>
+const canvas=document.getElementById('stars'),ctx=canvas.getContext('2d');
+let W,H,stars=[],mx=0,my=0;
+function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight}
+resize();window.addEventListener('resize',()=>{resize();build()});
+function rand(a,b){return a+Math.random()*(b-a)}
+function build(){stars=[];const N=Math.floor(W*H/1800);for(let i=0;i<N;i++)stars.push({x:rand(0,W),y:rand(0,H),r:rand(.2,1.6),ts:rand(.004,.018),to:rand(0,Math.PI*2),b:rand(.3,1),col:Math.random()<.15?'#b9b7d6':Math.random()<.1?'#d7c9a4':'#b4bdd8',px:rand(.01,.06)})}
+build();
+document.addEventListener('mousemove',e=>{mx=(e.clientX/W-.5)*2;my=(e.clientY/H-.5)*2});
+let t=0;
+function draw(){ctx.clearRect(0,0,W,H);t+=.016;stars.forEach(s=>{const tw=.5+.5*Math.sin(t*s.ts*60+s.to),a=s.b*(.3+.7*tw),px=s.x+mx*s.px*W*.02,py=s.y+my*s.px*H*.02;ctx.beginPath();ctx.arc(px,py,s.r,0,Math.PI*2);ctx.fillStyle=s.col;ctx.globalAlpha=a;ctx.fill();ctx.globalAlpha=1});requestAnimationFrame(draw)}draw();
+function shootStar(){const el=document.createElement('div');el.className='shoot';const sx=rand(W*.1,W*.9),sy=rand(H*.05,H*.4),ang=rand(15,45),dist=rand(200,400),dur=rand(600,1000);el.style.cssText='left:'+sx+'px;top:'+sy+'px;';document.body.appendChild(el);const rad=ang*Math.PI/180;el.animate([{transform:'translate(0,0)',opacity:1},{transform:'translate('+dist*Math.cos(rad)+'px,'+dist*Math.sin(rad)+'px)',opacity:0}],{duration:dur,easing:'ease-in',fill:'forwards'}).onfinish=()=>el.remove()}
+function sched(){shootStar();setTimeout(sched,rand(4000,12000))}setTimeout(sched,3000);
+</script>
+<script>/*sl-readv2*/(function(){try{if(!localStorage.getItem("sl-migrated-v2")){var rm=[];for(var i=0;i<localStorage.length;i++){var sk=localStorage.key(i);if(sk&&sk.indexOf("sl-read-")===0)rm.push(sk);}rm.forEach(function(sk){localStorage.removeItem(sk)});localStorage.setItem("sl-migrated-v2","1");}document.querySelectorAll("a.nav-card").forEach(function(c){var h=c.getAttribute("href");if(h&&localStorage.getItem("sl-read-"+h))c.classList.add("read");});var k=location.pathname.split("/").pop();if(k&&k!=="index.html"&&k!==""){var content=document.querySelector(".content");if(content){var key="sl-read-"+k;var btn=document.createElement("button");btn.className="read-toggle";var update=function(){var isRead=!!localStorage.getItem(key);btn.textContent=isRead?"✓ Прочитано":"Позначити прочитаним";btn.classList.toggle("active",isRead);};btn.onclick=function(){if(localStorage.getItem(key))localStorage.removeItem(key);else localStorage.setItem(key,Date.now());update();};update();content.appendChild(btn);}}}catch(e){}})();</script>
+<script src="nav-drawer.js" defer></script>
+<script src="lang.js" defer></script>
+</body>
+</html>

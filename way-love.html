@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<script src="theme.js" data-native="light"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Starlight — Куди жити: Залежність і любов</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Montserrat:wght@100;200;300;400&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{width:100%;min-height:100%;background:#edecf3;font-family:'Montserrat',sans-serif;color:rgba(52,58,94,.85);scroll-behavior:smooth}
+body{min-height:100vh;position:relative;overflow-x:hidden}
+canvas{position:fixed;inset:0;z-index:0}
+.nebula{position:fixed;inset:0;z-index:1;pointer-events:none}
+.nebula::before{content:'';position:absolute;width:70vw;height:70vw;top:50%;left:50%;transform:translate(-50%,-50%);background:radial-gradient(ellipse,rgba(120,160,200,.20) 0%,rgba(80,120,180,.12) 35%,transparent 70%);border-radius:50%;animation:breath 8s ease-in-out infinite alternate}
+.nebula::after{content:'';position:absolute;width:40vw;height:60vw;top:30%;left:60%;transform:translate(-50%,-50%);background:radial-gradient(ellipse,rgba(212,175,110,.16) 0%,transparent 60%);border-radius:50%;animation:breath 11s ease-in-out infinite alternate-reverse}
+@keyframes breath{from{transform:translate(-50%,-50%) scale(1)}to{transform:translate(-50%,-50%) scale(1.15)}}
+
+.content{position:relative;z-index:10;max-width:860px;margin:0 auto;padding:60px 32px 100px}
+.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:72px;opacity:0;animation:riseIn 1s .2s ease forwards}
+.back{font-size:11px;font-weight:400;letter-spacing:0.16em;color:rgba(52,58,94,.75);text-transform:uppercase;text-decoration:none;transition:color .4s;padding-bottom:4px;border-bottom:1px solid transparent}
+.back:hover{color:rgba(52,58,94,.9);border-bottom-color:rgba(52,58,94,.3)}
+.page-logo{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:24px;letter-spacing:.15em;color:transparent;background:linear-gradient(135deg,#8ab0ff,#c8d8ff,#fff,#d4af6e);-webkit-background-clip:text;background-clip:text}
+
+.page-title{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(42px,8vw,72px);letter-spacing:.1em;color:transparent;background:linear-gradient(135deg,#8ab0ff 0%,#c8d8ff 30%,#fff 50%,#d4af6e 70%,#c8d8ff 100%);-webkit-background-clip:text;background-clip:text;text-align:center;margin-bottom:16px;opacity:0;animation:riseIn 1.2s .4s ease forwards}
+.page-subtitle{text-align:center;font-size:12px;font-weight:400;letter-spacing:0.16em;color:rgba(52,58,94,.75);text-transform:uppercase;margin-bottom:64px;opacity:0;animation:riseIn 1s .7s ease forwards}
+
+.divider{display:flex;align-items:center;gap:16px;justify-content:center;margin:48px 0}
+.div-dot{width:3px;height:3px;border-radius:50%;background:rgba(52,58,94,.3)}
+.div-dot.big{width:5px;height:5px;background:rgba(52,58,94,.6);box-shadow:0 0 8px rgba(52,58,94,.3)}
+.div-line{width:60px;height:1px;background:linear-gradient(to right,transparent,rgba(52,58,94,.2),transparent)}
+
+.section{opacity:0;animation:riseIn 1s ease forwards;margin-bottom:56px}
+.section-title{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(24px,4vw,32px);letter-spacing:.08em;color:rgba(36,40,68,1);margin-bottom:24px;position:relative;padding-left:20px}
+.section-title::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:6px;height:6px;border-radius:50%;background:#8ab0ff;box-shadow:0 0 12px #8ab0ff}
+.section p{font-size:15px;font-weight:300;line-height:1.85;color:rgba(36,40,68,.9);margin-bottom:16px}
+.section p a{color:#3f4a9e;text-decoration:none;border-bottom:1px solid rgba(138,176,255,.35)}
+.section p a:hover{color:#3f4a9e}
+
+.hero-quote{text-align:center;padding:40px 20px;margin-bottom:24px;position:relative}
+.hero-quote::before,.hero-quote::after{content:'';position:absolute;left:50%;transform:translateX(-50%);width:80px;height:1px;background:linear-gradient(to right,transparent,rgba(212,175,110,.4),transparent)}
+.hero-quote::before{top:0}.hero-quote::after{bottom:0}
+.hero-text{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(22px,3.6vw,32px);line-height:1.4;color:transparent;background:linear-gradient(135deg,#8ab0ff,#c8d8ff,#fff,#d4af6e);-webkit-background-clip:text;background-clip:text;margin-bottom:18px}
+
+.phrases{display:grid;grid-template-columns:1fr;gap:16px;margin-top:20px}
+.phrase{background:rgba(52,58,94,.06);border:1px solid rgba(52,58,94,.14);border-radius:16px;padding:28px;transition:all .4s;position:relative;overflow:hidden;display:flex;gap:22px;align-items:flex-start}
+.phrase::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent);opacity:0;transition:opacity .4s}
+.phrase:hover{background:rgba(52,58,94,.10);border-color:rgba(52,58,94,.25);transform:translateY(-4px)}
+.phrase:hover::before{opacity:1}
+.phrase-icon{font-size:28px;flex-shrink:0;width:36px;text-align:center}
+.phrase-body{flex:1;min-width:0}
+.phrase-said{font-family:'Cormorant Garamond',serif;font-weight:400;font-style:italic;font-size:17px;line-height:1.5;color:rgba(36,40,68,.92);margin-bottom:12px}
+.reply-label{font-size:12px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:#3c6352;margin-bottom:6px}
+.reply-text{font-size:14px;font-weight:300;line-height:1.75;color:rgba(36,40,68,.9)}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;margin-top:20px}
+.card{background:rgba(52,58,94,.06);border:1px solid rgba(52,58,94,.14);border-radius:16px;padding:28px 24px;transition:all .4s;position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent);opacity:0;transition:opacity .4s}
+.card:hover{background:rgba(52,58,94,.10);border-color:rgba(52,58,94,.25);transform:translateY(-4px)}
+.card:hover::before{opacity:1}
+.card-icon{font-size:28px;margin-bottom:14px;display:block}
+.card-title{font-family:'Cormorant Garamond',serif;font-weight:400;font-size:18px;letter-spacing:.05em;color:rgba(36,40,68,.95);margin-bottom:10px}
+.card-text{font-size:14px;font-weight:300;line-height:1.75;color:rgba(36,40,68,.9)}
+
+.highlight{background:linear-gradient(135deg,rgba(138,176,255,.10),rgba(212,175,110,.07));border:1px solid rgba(138,176,255,.20);border-radius:20px;padding:36px 32px;margin-top:20px;position:relative;overflow:hidden}
+.highlight::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent)}
+.highlight p{font-size:15px;font-weight:300;line-height:1.85;color:rgba(36,40,68,.92);margin:0}
+.highlight em{font-style:normal;color:#7a5410}
+
+.warn{background:linear-gradient(135deg,rgba(178,60,46,.10),rgba(200,120,40,.05));border:1px solid rgba(178,60,46,.26);border-radius:20px;padding:32px 30px;margin-top:20px;position:relative;overflow:hidden}
+.warn::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(178,60,46,.4),transparent)}
+.warn p{font-size:15px;font-weight:300;line-height:1.85;color:rgba(96,44,32,.92);margin:0 0 12px}
+.warn p:last-child{margin-bottom:0}
+.warn em{font-style:normal;color:#9c2f22}
+
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
+.col{border-radius:16px;padding:24px;border:1px solid rgba(52,58,94,.14)}
+.col.bad{background:rgba(180,80,120,.06);border-color:rgba(180,80,120,.18)}
+.col.good{background:rgba(138,176,255,.06);border-color:rgba(138,176,255,.18)}
+.col-label{font-size:11px;font-weight:400;letter-spacing:0.16em;text-transform:uppercase;margin-bottom:14px}
+.col.bad .col-label{color:#242844}
+.col.good .col-label{color:#505b71}
+.col-text{font-family:'Montserrat',sans-serif;font-weight:400;font-style:normal;font-size:15px;line-height:1.75;color:rgba(36,40,68,.9)}
+.col-note{font-size:12px;font-weight:200;line-height:1.8;color:rgba(52,58,94,.85);margin-top:10px}
+@media (max-width:600px){.compare{grid-template-columns:1fr}}
+
+.question-card{background:linear-gradient(135deg,rgba(138,176,255,.08),rgba(212,175,110,.05));border:1px solid rgba(52,58,94,.15);border-radius:20px;padding:44px 36px;margin-top:24px;text-align:center;position:relative;overflow:hidden}
+.question-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(212,175,110,.5),transparent)}
+.question-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.3),transparent)}
+.question-label{font-size:11px;font-weight:400;letter-spacing:0.16em;text-transform:uppercase;color:rgba(52,58,94,.85);margin-bottom:18px}
+.question-main{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(22px,3.4vw,30px);color:transparent;background:linear-gradient(135deg,#8ab0ff,#c8d8ff,#fff,#d4af6e);-webkit-background-clip:text;background-clip:text;line-height:1.3}
+
+.final-quote{text-align:center;padding:50px 20px;margin-top:20px;position:relative}
+.final-quote::before,.final-quote::after{content:'';position:absolute;left:50%;transform:translateX(-50%);width:120px;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent)}
+.final-quote::before{top:0}.final-quote::after{bottom:0}
+.final-text{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(18px,2.6vw,24px);line-height:1.6;color:rgba(52,58,94,.88);max-width:620px;margin:0 auto}
+.final-text strong{font-weight:400;color:#7a5410}
+
+@keyframes riseIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.shoot{position:fixed;width:2px;height:2px;background:white;border-radius:50%;z-index:5;pointer-events:none}
+.shoot::after{content:'';position:absolute;top:50%;right:2px;transform:translateY(-50%);width:120px;height:1px;background:linear-gradient(to left,white,transparent)}
+.nav-card.read::after{content:'✓';position:absolute;top:12px;right:12px;width:22px;height:22px;border-radius:50%;background:rgba(212,175,110,.9);color:#080b1a;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;z-index:6;box-shadow:0 0 10px rgba(212,175,110,.5)}
+.read-toggle{display:block;margin:48px auto 0;padding:14px 32px;background:rgba(52,58,94,.06);border:1px solid rgba(52,58,94,.25);border-radius:100px;color:rgba(52,58,94,.8);font-family:'Montserrat',sans-serif;font-size:12px;font-weight:400;letter-spacing:0.14em;text-transform:uppercase;cursor:pointer;transition:all .3s;position:relative;z-index:10}.read-toggle:hover{background:rgba(212,175,110,.1);border-color:rgba(212,175,110,.4);color:rgba(36,40,68,.95)}.read-toggle.active{background:rgba(212,175,110,.18);border-color:rgba(212,175,110,.6);color:#7a5410}
+
+/* sl-light-v1 — світла тема (dark→light) */
+html{color:rgba(52,58,94,.9)!important}
+.page-title,.hero-text,.question-main,.page-logo{background:linear-gradient(135deg,#5261c2,#7a5fbe,#313868,#a9772e,#5f63bd)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
+.section-title{color:#242844!important}
+.section-title::before,.div-dot.big{background:#5261c2!important;box-shadow:0 0 12px rgba(82,97,194,.4)!important}
+.section p a{color:#5a3f9e!important;border-bottom-color:rgba(122,95,190,.45)!important}
+.section p a:hover{color:#3f4a9e!important}
+.highlight em,.final-text strong{color:#7a5410!important}
+.warn em{font-style:normal;color:#9c2f22!important}
+.warn p{color:rgba(96,44,32,.92)!important}
+.card,.phrase{background:rgba(52,58,94,.05)!important;border-color:rgba(52,58,94,.14)!important}
+.card:hover,.phrase:hover{background:rgba(52,58,94,.09)!important;border-color:rgba(52,58,94,.25)!important}
+.card-title{color:#242844!important}.card-text{color:rgba(36,40,68,.9)!important}
+.phrase-icon{color:#7a5410!important}
+.phrase-said{color:#242844!important}
+.reply-text{color:rgba(36,40,68,.92)!important}
+.reply-label{color:#146239!important}
+.highlight{background:linear-gradient(135deg,rgba(82,97,194,.08),rgba(148,103,23,.07))!important;border-color:rgba(52,58,94,.16)!important}
+.highlight p{color:rgba(36,40,68,.9)!important}
+.warn{background:linear-gradient(135deg,rgba(178,60,46,.10),rgba(200,120,40,.05))!important;border-color:rgba(178,60,46,.26)!important}
+.question-card{background:linear-gradient(135deg,rgba(82,97,194,.08),rgba(148,103,23,.06))!important;border-color:rgba(52,58,94,.15)!important}
+.col-label{color:#242844!important}
+.col.bad .col-label{color:#9c2f22!important}
+.col.good .col-label{color:#146239!important}
+.col.good{background:rgba(31,122,77,.07)!important;border-color:rgba(31,122,77,.22)!important}
+.col.bad{background:rgba(178,60,46,.06)!important;border-color:rgba(178,60,46,.20)!important}
+.col-text{color:rgba(36,40,68,.9)!important}
+.col-note{color:rgba(52,58,94,.8)!important}
+.final-text{color:rgba(52,58,94,.9)!important}
+.nebula::before{background:radial-gradient(ellipse,rgba(150,140,220,.16) 0%,rgba(120,150,230,.09) 35%,transparent 70%)!important}
+.nebula::after{background:radial-gradient(ellipse,rgba(220,150,180,.10) 0%,transparent 60%)!important}
+.shoot{background:#7a5fbe!important}
+.shoot::after{background:linear-gradient(to left,#7a5fbe,transparent)!important}
+.read-toggle{color:#4a4f78!important;border-color:rgba(52,58,94,.25)!important}
+.read-toggle:hover{background:rgba(148,103,23,.10)!important;border-color:rgba(148,103,23,.4)!important;color:#2c2c2c!important}
+.read-toggle.active{background:rgba(148,103,23,.16)!important;border-color:rgba(148,103,23,.55)!important;color:#7a5410!important}
+.soft{background:linear-gradient(135deg,rgba(110,200,160,.08),rgba(138,176,255,.05));border:1px solid rgba(110,200,160,.22);border-radius:20px;padding:32px 30px;margin-top:20px;position:relative;overflow:hidden}
+.soft p{font-size:15px;font-weight:300;line-height:1.85;color:#146239;margin:0}
+.soft em{font-style:normal;color:#146239}
+.quote-block{padding:28px 28px;border-left:2px solid rgba(148,103,23,.45);margin:24px 0;background:rgba(212,175,110,.08);border-radius:0 16px 16px 0}
+.quote-block p{font-family:'Cormorant Garamond',serif;font-weight:400;font-style:italic;font-size:18px;line-height:1.6;color:rgba(36,40,68,.94);margin-bottom:10px}
+.qa{font-size:11px;font-weight:400;letter-spacing:0.14em;text-transform:uppercase;color:#7a5410}
+.key-tag{display:inline-block;font-size:9.5px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:#7a5410;background:rgba(212,175,110,.14);border:1px solid rgba(212,175,110,.4);border-radius:100px;padding:3px 10px;margin-left:10px;vertical-align:middle}
+.rule-num{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:15px;color:rgba(52,58,94,.5);margin-right:8px}
+.safin-note{font-size:12.5px;font-weight:300;font-style:italic;color:rgba(52,58,94,.68);margin-top:8px}
+.hero-author{font-size:11px;font-weight:400;letter-spacing:0.18em;text-transform:uppercase;color:rgba(52,58,94,.85);margin-top:18px}
+.reply{margin-top:14px;padding-top:14px;border-top:1px solid rgba(31,122,77,.32)}
+.reply-label{font-family:'Montserrat',sans-serif;font-size:12px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:#146239;margin-bottom:10px}
+.reply-text{font-family:'Montserrat',sans-serif;font-style:normal;font-size:15px;font-weight:400;line-height:1.75;color:rgba(36,40,68,.92)}
+.num-list{display:grid;gap:10px;margin-top:20px}
+.num-row{display:flex;gap:14px;align-items:flex-start;background:rgba(52,58,94,.05);border:1px solid rgba(52,58,94,.13);border-radius:14px;padding:16px 18px}
+.num-badge{flex-shrink:0;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:13px;color:#7a5410;background:rgba(212,175,110,.16);border:1px solid rgba(212,175,110,.45)}
+.num-text{font-size:14.5px;font-weight:300;line-height:1.75;color:rgba(36,40,68,.9)}
+.page-subtitle{text-wrap:balance}
+</style><style>.sl-vocab{display:none}html[data-sl-lang="de"] .sl-vocab{display:block}</style>
+<style>.sl-vocab{display:none}html[data-sl-lang="de"] .sl-vocab{display:block}</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+<div class="nebula"></div>
+
+<div class="content">
+  <div class="header">
+    <a class="back" href="index.html">Home</a>
+    <span class="page-logo">Starlight</span>
+  </div>
+
+  <h1 class="page-title">Залежність і любов</h1>
+  <p class="page-subtitle">Ротвейлер і машина Люші, омега в душі та внутрішня свобода</p>
+
+  <!-- Hero -->
+  <div class="section" style="animation-delay:.9s">
+    <div class="hero-quote">
+      <div class="hero-text">Хто не вміє знайти свободу в собі, не знайде її і в «небесних висях».</div>
+      <div class="hero-author">Володимир Леві · «Куди жити»</div>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Що лежить в основі лудоманії -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Що лежить в основі лудоманії</h2>
+    <p>Нові запитання мені ставлять Гід та Інет. Яка природна потреба лежить в основі залежностей і який інстинкт задіює лудоманія?</p>
+    <p>На мою думку, передусім мисливський; це здебільшого чоловіча вада, жінок-лудоманок дуже мало.</p>
+    <div class="question-card">
+      <div class="question-label">Співрозмовник помічає</div>
+      <div class="question-main">Чоловіки взагалі більше схильні до «зависальних» залежностей і пристрастей.</div>
+    </div>
+    <p>Заперечу: все залежить від виду залежності. Якщо жінка на щось чи на когось «запала», відучити й вилікувати її набагато важче, ніж чоловіка. Жінки лідирують у родинно-стосунковій, любовній і харчовій залежностях та в різних нав'язливих захопленнях; чоловіки теж потерпають, але менше.</p>
+    <div class="question-card">
+      <div class="question-label">Співрозмовник іронічно цікавиться</div>
+      <div class="question-main">То чоловіки менше «кудкудакають»?</div>
+    </div>
+    <p>У цьому сенсі — так. Але щодо причин я не певен: усе мінливе, тенденції змінюються. Жінки поки що залишаються істотами первиннішими, ближчими до споконвічної природи, ніж чоловіки; проте індустріальна цивілізація, бізнес і «хижа самотність міста» дуже швидко їх змінюють.</p>
+    <p>Далі співрозмовник питає про «собакозалежність» і «машинозалежність», а відповіддю на це буде лист. Він же перепрошує за клопіт і пояснює, що поділитися більше нема з ким.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Лист Люші -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Лист Люші</h2>
+    <p>Це монолог жінки, підписаний «Люша». У неї було два близькі друзі — ротвейлер Бакс та автомобіль «Дев'ятка» на ім'я Біла Голубка. Обидва її розуміли, і вона любила їх безмежно.</p>
+    <p>Минулого літа Бакс захворів і помер; невдовзі вона потрапила в аварію на «Голубці», сама мало не загинула, а експерт списав машину як таку, що не підлягає відновленню. Для неї це стало кінцем життя й утратою всього.</p>
+    <p>Ці двоє були, за її словами, провідниками до внутрішньої свободи. Прогулянки з Баксом у лісі дарували їй відчуття гармонії з природою.</p>
+    <p>З машиною пов'язані становлення особистості, ствердження себе у власних очах, досвід допомоги й любові, самопізнання; нічні поїздки по шосе здавалися їй польотом до зірок і нових світів.</p>
+    <p>Вона питає себе, чи не патологічна це любов: щоранку розмовляти з машиною, на її думку, ненормально, а любов до собаки зрозуміліша. Тому вона завжди ховала це від людей, щоб не вважали божевільною.</p>
+    <p>Тепер вона «позбавлена всього», залежить від усіх і від усього й задихається в ненависному місті. Трохи розслабляють нічні малюнки, переважно гір, та ікебана, але тиск обставин не минає.</p>
+    <p>У неї є дитина й двоє дорослих дітей покійного чоловіка, добре оплачувана робота та гарний дім, — але все це тільки обов'язки й залежності, віддушини нема. Вона мріє хоч раз побачити Кавказ, де ніколи не була.</p>
+    <p>Розуміє, що скоро з'являться інший пес, інша машина й інше життя — не нове, а просто інше. Вік у листі не вказано; на око, їй трохи за тридцять. Відповіді вона не просить, їй просто захотілося виговоритися.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Гід дивується -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Гід дивується</h2>
+    <div class="question-card">
+      <div class="question-label">Гід дивується</div>
+      <div class="question-main">Жінка не радіє, що залишилася жива, здається, не радіє дітям і не любить їх, за чоловіком не сумує, а за собакою й особливо за машиною тужить неймовірно сильно.</div>
+    </div>
+    <p>Їй самій це здається дивним, тому вона й приховує почуття. Але з погляду закономірностей самоототожнення та психології залежностей це випадок зрозумілий і нерідкий.</p>
+    <p>Далі розмова обертається жартом про власників собак: досить подивитися, як часто господар і пес стають схожими «як дві краплі води».</p>
+    <div class="quote-block"><p>— О, дуже часто, — підхоплює співрозмовник, — до сміху, до кольок!</p></div>
+    <div class="highlight"><p><strong>Пояснення:</strong> Прив'язаність до собаки чи машини може бути формою самоототожнення, і такий випадок цілком зрозумілий з погляду психології залежностей.</p></div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Машина як жива істота -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Машина як жива істота</h2>
+    <div class="question-card">
+      <div class="question-label">Співрозмовник жартує</div>
+      <div class="question-main">За машиною про людину можна судити не гірше, ніж за собакою. Адже люди дають своїм автомобілям імена й стать — одні звуть «хлопчиком», інші «дівчинкою» — і доглядають їх кожен на свій лад.</div>
+    </div>
+    <p>Зізнаюся, ще змалечку я бачив у залізній техніці щось живе: про неї треба дбати, її треба берегти, а часом і посварити. Співрозмовник одразу припечатує: «хлопчик» — тобто, мовляв, у ньому я впізнаю самого себе.</p>
+    <p>Свої машинні історії розповідаю з самоіронією. Перша машина підводила мене саме тоді, коли це було особливо не до речі, — і я зі зітханням із нею розпрощався.</p>
+    <p>Друга стала майже коханою: я її ревную й нікому не дозволяю навіть посидіти за кермом. Утім, чесно додам: вище за живих людей машина для мене не стоїть, а залежу я від неї куди менше, ніж міг би, — тож і люблю помірніше.</p>
+    <div class="highlight"><p><strong>Пояснення:</strong> Машина тут — зручний приклад того, як переплітаються прив'язаність до речі й залежність від неї.</p></div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Хто від кого залежить -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Хто від кого залежить</h2>
+    <p>Далі розмова про Люшу, героїню листа, про яку вже йшлося: любов, обов'язок і «мішок із котом».</p>
+    <div class="question-card">
+      <div class="question-label">Співрозмовник помічає</div>
+      <div class="question-main">Любов у неї виникає не до тих, від кого вона залежить з обов'язку, а до тих, хто залежить від неї за її власним вибором.</div>
+    </div>
+    <div class="question-card">
+      <div class="question-label">Я заперечую</div>
+      <div class="question-main">Хіба ж діти залежать від батьків не за вибором самих батьків?</div>
+    </div>
+    <p>Співрозмовник погоджується, але уточнює: Люша переживає свою відповідальність як накинуту клітку й не помічає, що цю клітку колись сама й вибрала.</p>
+    <p>І це, додає він, не тільки її біда. Багато батьків дивляться на дітей не як на добровільний дар, а як на нескінченну низку повинностей, майже каторгу. Причина в тому, що такі люди не вміють бути вільними — а отже, не вміють і любити.</p>
+    <p>Діти, подружжя, робота, дім — усе це схоже на «мішок із котом»: поки не заліз, не знаєш, що всередині; а буває, що всередині й зовсім нема нічого справжнього, сама декорація. Вихід у тому, щоб починати з себе.</p>
+    <div class="highlight"><p><strong>Пояснення:</strong> Одна річ — обов'язок, який сприймають як чужий примус, і зовсім інша — відповідальність, вибрана свідомо. А любов неможлива без відчуття власної свободи.</p></div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Первинна і вторинна залежність -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Первинна і вторинна залежність</h2>
+    <div class="question-card">
+      <div class="question-label">Співрозмовник питає</div>
+      <div class="question-main">Якщо буває первинна залежність, то чи буває вторинна?</div>
+    </div>
+    <p>Вторинна — це та, що залежить від нас самих. Заведеш дитину, квіти, цуценя чи машину — і ці істоти та предмети починають залежати від тебе, а тебе, своєю чергою, прив'язує їхня залежність.</p>
+    <p>Ім'я цього зв'язку — <strong>відповідальність</strong>, а вона відразу народжує обов'язки: годувати, вигулювати, доглядати, виховувати. Власність, зокрема й машина, робить нас залежними від себе.</p>
+    <p>Любиш кататися — люби й саночки возити: з одного «хочу» зазвичай виростає цілий кущ «треба».</p>
+    <p>Співрозмовник у відповідь згадує Жванецького та його жарт про те, як один необережний рух робить людину батьком.</p>
+    <div class="highlight"><p><strong>Пояснення:</strong> Будь-яке «хочу», доведене до володіння, породжує відповідальність та обов'язки.</p></div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Звідки в Люші такі залежності -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Звідки в Люші такі залежності</h2>
+    <div class="question-card">
+      <div class="question-label">Співрозмовник питає</div>
+      <div class="question-main">Де коріння її «собакозалежності» та «машинозалежності»?</div>
+    </div>
+    <p>У дитинстві її часто принижували, і вона довго почувалася «омегою» — істотою найнижчого рангу, з незграбними спробами захиститися від чужих оцінок і з відчуттям власної нікчемності.</p>
+    <p>Ротвейлер і автомобіль підняли її у власних очах, розширили простір її особистої свободи та зміцнили самоповагу — але тільки зовні. А внутрішня незрілість лишилася на місці.</p>
+    <p>Глибоко залежну людину тягне шукати свободу на дорогах чи в горах, але хто не вміє знайти її в собі, не знайде її і в «небесних висях».</p>
+    <div class="highlight"><p><strong>Пояснення:</strong> Зовнішні опори — улюблена тварина чи машина — підносять самооцінку лише ззовні й не замінюють внутрішньої свободи.</p></div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Вірш «Під нашим єдиним Сонцем» -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Вірш «Під нашим єдиним Сонцем»</h2>
+    <p>Ось іще жартівливе віршоване послання моєму другові Ба-сіну після поїздки до кордону великої сусідньої держави — до питання про самоототожнення.</p>
+    <p>Це іронічна притча про людину, яка горює, що вона не китаєць, бо ж китайців на світі найбільше, — і про суперечку, хто ким «повинен» бути і що вважають комп'ютери.</p>
+    <p>Герой заперечує: далеко не кожен китаєць — китаєць, справжніх серед них мало, а комп'ютери знають лише те, що вже відомо, і тому помиляються.</p>
+    <p>Розмова про майбутнє, коли, за розрахунками, всі стануть китайцями, уривається на півслові. Співрозмовник жартома питає, що буде, коли саме сонце перестане бути сонцем і стане китайцем. А я відповідаю, що тоді бесіда буде зовсім іншою.</p>
+    <div class="highlight"><p><strong>Пояснення:</strong> Цей вірш — іронічна гра довкола самоототожнення: хто й чому вважає себе тим, ким «треба» бути.</p></div>
+    <div class="soft"><p><strong>Вправа.</strong> Запиши одне своє «хочу» — про тварину, захоплення чи річ — і поряд усі «треба», які з нього виростають. Обведи ті, які приймаєш охоче, як власний вибір, а щодо решти чесно спитай себе: чи справді це чужий примус?</p></div>
+    <div class="final-quote">
+      <div class="final-text">Будь-яке «хочу», доведене до володіння, народжує відповідальність.</div>
+    </div>
+  </div>
+
+  <div class="sl-vocab" lang="de">
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Top-Wörter dieser Lektion</h2>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">1</div><div class="num-text"><strong>die Verantwortung (ohne Plural)</strong> <button type="button" class="sl-say" data-a="w-cd6e071c0e08 s-59d36905e5aa" aria-label="Anhören: die Verantwortung" aria-pressed="false">🔊</button> — <span lang="uk">відповідальність</span><br>Wer ein Tier hat, trägt die Verantwortung für sein Leben.</div></div>
+      <div class="num-row"><div class="num-badge">2</div><div class="num-text"><strong>die Pflicht, die Pflichten</strong> <button type="button" class="sl-say" data-a="w-99ec64db1701 s-4cb2a8da6991" aria-label="Anhören: die Pflicht" aria-pressed="false">🔊</button> — <span lang="uk">обов'язок</span><br>Morgens mit dem Hund rauszugehen ist seine tägliche Pflicht.</div></div>
+      <div class="num-row"><div class="num-badge">3</div><div class="num-text"><strong>die Bindung, die Bindungen</strong> <button type="button" class="sl-say" data-a="w-dfd02adbd5be s-2e80ee5ce068" aria-label="Anhören: die Bindung" aria-pressed="false">🔊</button> — <span lang="uk">прив'язаність, зв'язок</span><br>Zwischen Mensch und Hund entsteht oft eine starke Bindung.</div></div>
+      <div class="num-row"><div class="num-badge">4</div><div class="num-text"><strong>die Selbstachtung (ohne Plural)</strong> <button type="button" class="sl-say" data-a="w-da810b95eb4b s-1a88f31a1ba0" aria-label="Anhören: die Selbstachtung" aria-pressed="false">🔊</button> — <span lang="uk">самоповага</span><br>Ein kleiner Erfolg kann die Selbstachtung deutlich stärken.</div></div>
+      <div class="num-row"><div class="num-badge">5</div><div class="num-text"><strong>trauern</strong> <button type="button" class="sl-say" data-a="w-7f0b680a0252 s-62050b8151a6" aria-label="Anhören: trauern" aria-pressed="false">🔊</button> — <span lang="uk">тужити, горювати</span><br>Nach dem Tod des Hundes trauert sie viele Monate lang.</div></div>
+      <div class="num-row"><div class="num-badge">6</div><div class="num-text"><strong>das Ventil, die Ventile</strong> <button type="button" class="sl-say" data-a="w-3557b2bee754 s-213a792d3fc2" aria-label="Anhören: das Ventil" aria-pressed="false">🔊</button> — <span lang="uk">віддушина, клапан</span><br>Das Zeichnen ist für sie ein Ventil gegen den Druck.</div></div>
+      <div class="num-row"><div class="num-badge">7</div><div class="num-text"><strong>demütigen</strong> <button type="button" class="sl-say" data-a="w-709c352c93f1 s-4d18d59b891a" aria-label="Anhören: demütigen" aria-pressed="false">🔊</button> — <span lang="uk">принижувати</span><br>Niemand darf ein Kind vor anderen demütigen.</div></div>
+      <div class="num-row"><div class="num-badge">8</div><div class="num-text"><strong>eifersüchtig</strong> <button type="button" class="sl-say" data-a="w-8d9bcde76535 s-bfdd6f11f1b6" aria-label="Anhören: eifersüchtig" aria-pressed="false">🔊</button> — <span lang="uk">ревнивий</span><br>Er ist eifersüchtig und gibt sein Auto niemandem.</div></div>
+      <div class="num-row"><div class="num-badge">9</div><div class="num-text"><strong>der Besitz (ohne Plural)</strong> <button type="button" class="sl-say" data-a="w-14ff2ab2fa02 s-658cd2a5878d" aria-label="Anhören: der Besitz" aria-pressed="false">🔊</button> — <span lang="uk">власність, володіння</span><br>Jeder Besitz bringt neue Aufgaben mit sich.</div></div>
+      <div class="num-row"><div class="num-badge">10</div><div class="num-text"><strong>grenzenlos</strong> <button type="button" class="sl-say" data-a="w-341210ac6e16 s-e07dd70e313a" aria-label="Anhören: grenzenlos" aria-pressed="false">🔊</button> — <span lang="uk">безмежний</span><br>Sie liebte ihren Hund grenzenlos und ohne Bedingungen.</div></div>
+    </div>
+  </div>
+  </div>
+
+</div>
+<script>
+const canvas=document.getElementById('stars'),ctx=canvas.getContext('2d');
+let W,H,stars=[],mx=0,my=0;
+function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight}
+resize();window.addEventListener('resize',()=>{resize();build()});
+function rand(a,b){return a+Math.random()*(b-a)}
+function build(){stars=[];const N=Math.floor(W*H/1800);for(let i=0;i<N;i++)stars.push({x:rand(0,W),y:rand(0,H),r:rand(.2,1.6),ts:rand(.004,.018),to:rand(0,Math.PI*2),b:rand(.3,1),col:Math.random()<.15?'#b9b7d6':Math.random()<.1?'#d7c9a4':'#b4bdd8',px:rand(.01,.06)})}
+build();
+document.addEventListener('mousemove',e=>{mx=(e.clientX/W-.5)*2;my=(e.clientY/H-.5)*2});
+let t=0;
+function draw(){ctx.clearRect(0,0,W,H);t+=.016;stars.forEach(s=>{const tw=.5+.5*Math.sin(t*s.ts*60+s.to),a=s.b*(.3+.7*tw),px=s.x+mx*s.px*W*.02,py=s.y+my*s.px*H*.02;ctx.beginPath();ctx.arc(px,py,s.r,0,Math.PI*2);ctx.fillStyle=s.col;ctx.globalAlpha=a;ctx.fill();ctx.globalAlpha=1});requestAnimationFrame(draw)}draw();
+function shootStar(){const el=document.createElement('div');el.className='shoot';const sx=rand(W*.1,W*.9),sy=rand(H*.05,H*.4),ang=rand(15,45),dist=rand(200,400),dur=rand(600,1000);el.style.cssText='left:'+sx+'px;top:'+sy+'px;';document.body.appendChild(el);const rad=ang*Math.PI/180;el.animate([{transform:'translate(0,0)',opacity:1},{transform:'translate('+dist*Math.cos(rad)+'px,'+dist*Math.sin(rad)+'px)',opacity:0}],{duration:dur,easing:'ease-in',fill:'forwards'}).onfinish=()=>el.remove()}
+function sched(){shootStar();setTimeout(sched,rand(4000,12000))}setTimeout(sched,3000);
+</script>
+<script>/*sl-readv2*/(function(){try{if(!localStorage.getItem("sl-migrated-v2")){var rm=[];for(var i=0;i<localStorage.length;i++){var sk=localStorage.key(i);if(sk&&sk.indexOf("sl-read-")===0)rm.push(sk);}rm.forEach(function(sk){localStorage.removeItem(sk)});localStorage.setItem("sl-migrated-v2","1");}document.querySelectorAll("a.nav-card").forEach(function(c){var h=c.getAttribute("href");if(h&&localStorage.getItem("sl-read-"+h))c.classList.add("read");});var k=location.pathname.split("/").pop();if(k&&k!=="index.html"&&k!==""){var content=document.querySelector(".content");if(content){var key="sl-read-"+k;var btn=document.createElement("button");btn.className="read-toggle";var update=function(){var isRead=!!localStorage.getItem(key);btn.textContent=isRead?"✓ Прочитано":"Позначити прочитаним";btn.classList.toggle("active",isRead);};btn.onclick=function(){if(localStorage.getItem(key))localStorage.removeItem(key);else localStorage.setItem(key,Date.now());update();};update();content.appendChild(btn);}}}catch(e){}})();</script>
+<script src="nav-drawer.js" defer></script>
+<script src="lang.js" defer></script>
+</body>
+</html>

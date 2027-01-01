@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<script src="theme.js" data-native="light"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Starlight — Куди жити: Жерун і «верхні кнопки»</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Montserrat:wght@100;200;300;400&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{width:100%;min-height:100%;background:#edecf3;font-family:'Montserrat',sans-serif;color:rgba(52,58,94,.85);scroll-behavior:smooth}
+body{min-height:100vh;position:relative;overflow-x:hidden}
+canvas{position:fixed;inset:0;z-index:0}
+.nebula{position:fixed;inset:0;z-index:1;pointer-events:none}
+.nebula::before{content:'';position:absolute;width:70vw;height:70vw;top:50%;left:50%;transform:translate(-50%,-50%);background:radial-gradient(ellipse,rgba(120,160,200,.20) 0%,rgba(80,120,180,.12) 35%,transparent 70%);border-radius:50%;animation:breath 8s ease-in-out infinite alternate}
+.nebula::after{content:'';position:absolute;width:40vw;height:60vw;top:30%;left:60%;transform:translate(-50%,-50%);background:radial-gradient(ellipse,rgba(212,175,110,.16) 0%,transparent 60%);border-radius:50%;animation:breath 11s ease-in-out infinite alternate-reverse}
+@keyframes breath{from{transform:translate(-50%,-50%) scale(1)}to{transform:translate(-50%,-50%) scale(1.15)}}
+
+.content{position:relative;z-index:10;max-width:860px;margin:0 auto;padding:60px 32px 100px}
+.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:72px;opacity:0;animation:riseIn 1s .2s ease forwards}
+.back{font-size:11px;font-weight:400;letter-spacing:0.16em;color:rgba(52,58,94,.75);text-transform:uppercase;text-decoration:none;transition:color .4s;padding-bottom:4px;border-bottom:1px solid transparent}
+.back:hover{color:rgba(52,58,94,.9);border-bottom-color:rgba(52,58,94,.3)}
+.page-logo{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:24px;letter-spacing:.15em;color:transparent;background:linear-gradient(135deg,#8ab0ff,#c8d8ff,#fff,#d4af6e);-webkit-background-clip:text;background-clip:text}
+
+.page-title{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(42px,8vw,72px);letter-spacing:.1em;color:transparent;background:linear-gradient(135deg,#8ab0ff 0%,#c8d8ff 30%,#fff 50%,#d4af6e 70%,#c8d8ff 100%);-webkit-background-clip:text;background-clip:text;text-align:center;margin-bottom:16px;opacity:0;animation:riseIn 1.2s .4s ease forwards}
+.page-subtitle{text-align:center;font-size:12px;font-weight:400;letter-spacing:0.16em;color:rgba(52,58,94,.75);text-transform:uppercase;margin-bottom:64px;opacity:0;animation:riseIn 1s .7s ease forwards}
+
+.divider{display:flex;align-items:center;gap:16px;justify-content:center;margin:48px 0}
+.div-dot{width:3px;height:3px;border-radius:50%;background:rgba(52,58,94,.3)}
+.div-dot.big{width:5px;height:5px;background:rgba(52,58,94,.6);box-shadow:0 0 8px rgba(52,58,94,.3)}
+.div-line{width:60px;height:1px;background:linear-gradient(to right,transparent,rgba(52,58,94,.2),transparent)}
+
+.section{opacity:0;animation:riseIn 1s ease forwards;margin-bottom:56px}
+.section-title{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(24px,4vw,32px);letter-spacing:.08em;color:rgba(36,40,68,1);margin-bottom:24px;position:relative;padding-left:20px}
+.section-title::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:6px;height:6px;border-radius:50%;background:#8ab0ff;box-shadow:0 0 12px #8ab0ff}
+.section p{font-size:15px;font-weight:300;line-height:1.85;color:rgba(36,40,68,.9);margin-bottom:16px}
+.section p a{color:#3f4a9e;text-decoration:none;border-bottom:1px solid rgba(138,176,255,.35)}
+.section p a:hover{color:#3f4a9e}
+
+.hero-quote{text-align:center;padding:40px 20px;margin-bottom:24px;position:relative}
+.hero-quote::before,.hero-quote::after{content:'';position:absolute;left:50%;transform:translateX(-50%);width:80px;height:1px;background:linear-gradient(to right,transparent,rgba(212,175,110,.4),transparent)}
+.hero-quote::before{top:0}.hero-quote::after{bottom:0}
+.hero-text{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(22px,3.6vw,32px);line-height:1.4;color:transparent;background:linear-gradient(135deg,#8ab0ff,#c8d8ff,#fff,#d4af6e);-webkit-background-clip:text;background-clip:text;margin-bottom:18px}
+
+.phrases{display:grid;grid-template-columns:1fr;gap:16px;margin-top:20px}
+.phrase{background:rgba(52,58,94,.06);border:1px solid rgba(52,58,94,.14);border-radius:16px;padding:28px;transition:all .4s;position:relative;overflow:hidden;display:flex;gap:22px;align-items:flex-start}
+.phrase::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent);opacity:0;transition:opacity .4s}
+.phrase:hover{background:rgba(52,58,94,.10);border-color:rgba(52,58,94,.25);transform:translateY(-4px)}
+.phrase:hover::before{opacity:1}
+.phrase-icon{font-size:28px;flex-shrink:0;width:36px;text-align:center}
+.phrase-body{flex:1;min-width:0}
+.phrase-said{font-family:'Cormorant Garamond',serif;font-weight:400;font-style:italic;font-size:17px;line-height:1.5;color:rgba(36,40,68,.92);margin-bottom:12px}
+.reply-label{font-size:12px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:#3c6352;margin-bottom:6px}
+.reply-text{font-size:14px;font-weight:300;line-height:1.75;color:rgba(36,40,68,.9)}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;margin-top:20px}
+.card{background:rgba(52,58,94,.06);border:1px solid rgba(52,58,94,.14);border-radius:16px;padding:28px 24px;transition:all .4s;position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent);opacity:0;transition:opacity .4s}
+.card:hover{background:rgba(52,58,94,.10);border-color:rgba(52,58,94,.25);transform:translateY(-4px)}
+.card:hover::before{opacity:1}
+.card-icon{font-size:28px;margin-bottom:14px;display:block}
+.card-title{font-family:'Cormorant Garamond',serif;font-weight:400;font-size:18px;letter-spacing:.05em;color:rgba(36,40,68,.95);margin-bottom:10px}
+.card-text{font-size:14px;font-weight:300;line-height:1.75;color:rgba(36,40,68,.9)}
+
+.highlight{background:linear-gradient(135deg,rgba(138,176,255,.10),rgba(212,175,110,.07));border:1px solid rgba(138,176,255,.20);border-radius:20px;padding:36px 32px;margin-top:20px;position:relative;overflow:hidden}
+.highlight::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent)}
+.highlight p{font-size:15px;font-weight:300;line-height:1.85;color:rgba(36,40,68,.92);margin:0}
+.highlight em{font-style:normal;color:#7a5410}
+
+.warn{background:linear-gradient(135deg,rgba(178,60,46,.10),rgba(200,120,40,.05));border:1px solid rgba(178,60,46,.26);border-radius:20px;padding:32px 30px;margin-top:20px;position:relative;overflow:hidden}
+.warn::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(178,60,46,.4),transparent)}
+.warn p{font-size:15px;font-weight:300;line-height:1.85;color:rgba(96,44,32,.92);margin:0 0 12px}
+.warn p:last-child{margin-bottom:0}
+.warn em{font-style:normal;color:#9c2f22}
+
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
+.col{border-radius:16px;padding:24px;border:1px solid rgba(52,58,94,.14)}
+.col.bad{background:rgba(180,80,120,.06);border-color:rgba(180,80,120,.18)}
+.col.good{background:rgba(138,176,255,.06);border-color:rgba(138,176,255,.18)}
+.col-label{font-size:11px;font-weight:400;letter-spacing:0.16em;text-transform:uppercase;margin-bottom:14px}
+.col.bad .col-label{color:#242844}
+.col.good .col-label{color:#505b71}
+.col-text{font-family:'Montserrat',sans-serif;font-weight:400;font-style:normal;font-size:15px;line-height:1.75;color:rgba(36,40,68,.9)}
+.col-note{font-size:12px;font-weight:200;line-height:1.8;color:rgba(52,58,94,.85);margin-top:10px}
+@media (max-width:600px){.compare{grid-template-columns:1fr}}
+
+.question-card{background:linear-gradient(135deg,rgba(138,176,255,.08),rgba(212,175,110,.05));border:1px solid rgba(52,58,94,.15);border-radius:20px;padding:44px 36px;margin-top:24px;text-align:center;position:relative;overflow:hidden}
+.question-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(212,175,110,.5),transparent)}
+.question-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.3),transparent)}
+.question-label{font-size:11px;font-weight:400;letter-spacing:0.16em;text-transform:uppercase;color:rgba(52,58,94,.85);margin-bottom:18px}
+.question-main{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(22px,3.4vw,30px);color:transparent;background:linear-gradient(135deg,#8ab0ff,#c8d8ff,#fff,#d4af6e);-webkit-background-clip:text;background-clip:text;line-height:1.3}
+
+.final-quote{text-align:center;padding:50px 20px;margin-top:20px;position:relative}
+.final-quote::before,.final-quote::after{content:'';position:absolute;left:50%;transform:translateX(-50%);width:120px;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent)}
+.final-quote::before{top:0}.final-quote::after{bottom:0}
+.final-text{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(18px,2.6vw,24px);line-height:1.6;color:rgba(52,58,94,.88);max-width:620px;margin:0 auto}
+.final-text strong{font-weight:400;color:#7a5410}
+
+@keyframes riseIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.shoot{position:fixed;width:2px;height:2px;background:white;border-radius:50%;z-index:5;pointer-events:none}
+.shoot::after{content:'';position:absolute;top:50%;right:2px;transform:translateY(-50%);width:120px;height:1px;background:linear-gradient(to left,white,transparent)}
+.nav-card.read::after{content:'✓';position:absolute;top:12px;right:12px;width:22px;height:22px;border-radius:50%;background:rgba(212,175,110,.9);color:#080b1a;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;z-index:6;box-shadow:0 0 10px rgba(212,175,110,.5)}
+.read-toggle{display:block;margin:48px auto 0;padding:14px 32px;background:rgba(52,58,94,.06);border:1px solid rgba(52,58,94,.25);border-radius:100px;color:rgba(52,58,94,.8);font-family:'Montserrat',sans-serif;font-size:12px;font-weight:400;letter-spacing:0.14em;text-transform:uppercase;cursor:pointer;transition:all .3s;position:relative;z-index:10}.read-toggle:hover{background:rgba(212,175,110,.1);border-color:rgba(212,175,110,.4);color:rgba(36,40,68,.95)}.read-toggle.active{background:rgba(212,175,110,.18);border-color:rgba(212,175,110,.6);color:#7a5410}
+
+/* sl-light-v1 — світла тема (dark→light) */
+html{color:rgba(52,58,94,.9)!important}
+.page-title,.hero-text,.question-main,.page-logo{background:linear-gradient(135deg,#5261c2,#7a5fbe,#313868,#a9772e,#5f63bd)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
+.section-title{color:#242844!important}
+.section-title::before,.div-dot.big{background:#5261c2!important;box-shadow:0 0 12px rgba(82,97,194,.4)!important}
+.section p a{color:#5a3f9e!important;border-bottom-color:rgba(122,95,190,.45)!important}
+.section p a:hover{color:#3f4a9e!important}
+.highlight em,.final-text strong{color:#7a5410!important}
+.warn em{font-style:normal;color:#9c2f22!important}
+.warn p{color:rgba(96,44,32,.92)!important}
+.card,.phrase{background:rgba(52,58,94,.05)!important;border-color:rgba(52,58,94,.14)!important}
+.card:hover,.phrase:hover{background:rgba(52,58,94,.09)!important;border-color:rgba(52,58,94,.25)!important}
+.card-title{color:#242844!important}.card-text{color:rgba(36,40,68,.9)!important}
+.phrase-icon{color:#7a5410!important}
+.phrase-said{color:#242844!important}
+.reply-text{color:rgba(36,40,68,.92)!important}
+.reply-label{color:#146239!important}
+.highlight{background:linear-gradient(135deg,rgba(82,97,194,.08),rgba(148,103,23,.07))!important;border-color:rgba(52,58,94,.16)!important}
+.highlight p{color:rgba(36,40,68,.9)!important}
+.warn{background:linear-gradient(135deg,rgba(178,60,46,.10),rgba(200,120,40,.05))!important;border-color:rgba(178,60,46,.26)!important}
+.question-card{background:linear-gradient(135deg,rgba(82,97,194,.08),rgba(148,103,23,.06))!important;border-color:rgba(52,58,94,.15)!important}
+.col-label{color:#242844!important}
+.col.bad .col-label{color:#9c2f22!important}
+.col.good .col-label{color:#146239!important}
+.col.good{background:rgba(31,122,77,.07)!important;border-color:rgba(31,122,77,.22)!important}
+.col.bad{background:rgba(178,60,46,.06)!important;border-color:rgba(178,60,46,.20)!important}
+.col-text{color:rgba(36,40,68,.9)!important}
+.col-note{color:rgba(52,58,94,.8)!important}
+.final-text{color:rgba(52,58,94,.9)!important}
+.nebula::before{background:radial-gradient(ellipse,rgba(150,140,220,.16) 0%,rgba(120,150,230,.09) 35%,transparent 70%)!important}
+.nebula::after{background:radial-gradient(ellipse,rgba(220,150,180,.10) 0%,transparent 60%)!important}
+.shoot{background:#7a5fbe!important}
+.shoot::after{background:linear-gradient(to left,#7a5fbe,transparent)!important}
+.read-toggle{color:#4a4f78!important;border-color:rgba(52,58,94,.25)!important}
+.read-toggle:hover{background:rgba(148,103,23,.10)!important;border-color:rgba(148,103,23,.4)!important;color:#2c2c2c!important}
+.read-toggle.active{background:rgba(148,103,23,.16)!important;border-color:rgba(148,103,23,.55)!important;color:#7a5410!important}
+.soft{background:linear-gradient(135deg,rgba(110,200,160,.08),rgba(138,176,255,.05));border:1px solid rgba(110,200,160,.22);border-radius:20px;padding:32px 30px;margin-top:20px;position:relative;overflow:hidden}
+.soft p{font-size:15px;font-weight:300;line-height:1.85;color:#146239;margin:0}
+.soft em{font-style:normal;color:#146239}
+.quote-block{padding:28px 28px;border-left:2px solid rgba(148,103,23,.45);margin:24px 0;background:rgba(212,175,110,.08);border-radius:0 16px 16px 0}
+.quote-block p{font-family:'Cormorant Garamond',serif;font-weight:400;font-style:italic;font-size:18px;line-height:1.6;color:rgba(36,40,68,.94);margin-bottom:10px}
+.qa{font-size:11px;font-weight:400;letter-spacing:0.14em;text-transform:uppercase;color:#7a5410}
+.key-tag{display:inline-block;font-size:9.5px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:#7a5410;background:rgba(212,175,110,.14);border:1px solid rgba(212,175,110,.4);border-radius:100px;padding:3px 10px;margin-left:10px;vertical-align:middle}
+.rule-num{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:15px;color:rgba(52,58,94,.5);margin-right:8px}
+.safin-note{font-size:12.5px;font-weight:300;font-style:italic;color:rgba(52,58,94,.68);margin-top:8px}
+.hero-author{font-size:11px;font-weight:400;letter-spacing:0.18em;text-transform:uppercase;color:rgba(52,58,94,.85);margin-top:18px}
+.reply{margin-top:14px;padding-top:14px;border-top:1px solid rgba(31,122,77,.32)}
+.reply-label{font-family:'Montserrat',sans-serif;font-size:12px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:#146239;margin-bottom:10px}
+.reply-text{font-family:'Montserrat',sans-serif;font-style:normal;font-size:15px;font-weight:400;line-height:1.75;color:rgba(36,40,68,.92)}
+.num-list{display:grid;gap:10px;margin-top:20px}
+.num-row{display:flex;gap:14px;align-items:flex-start;background:rgba(52,58,94,.05);border:1px solid rgba(52,58,94,.13);border-radius:14px;padding:16px 18px}
+.num-badge{flex-shrink:0;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:13px;color:#7a5410;background:rgba(212,175,110,.16);border:1px solid rgba(212,175,110,.45)}
+.num-text{font-size:14.5px;font-weight:300;line-height:1.75;color:rgba(36,40,68,.9)}
+.page-subtitle{text-wrap:balance}
+</style><style>.sl-vocab{display:none}html[data-sl-lang="de"] .sl-vocab{display:block}</style>
+<style>.sl-vocab{display:none}html[data-sl-lang="de"] .sl-vocab{display:block}</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+<div class="nebula"></div>
+
+<div class="content">
+  <div class="header">
+    <a class="back" href="index.html">Home</a>
+    <span class="page-logo">Starlight</span>
+  </div>
+
+  <h1 class="page-title">Жерун і «верхні кнопки»</h1>
+  <p class="page-subtitle">Лист Нелі, тілесні й душевні «кнопки», зриви та Чорна Діра залежності</p>
+
+  <!-- Hero -->
+  <div class="section" style="animation-delay:.9s">
+    <div class="hero-quote">
+      <div class="hero-text">Не ти залежиш від залежності, а вона від тебе.</div>
+      <div class="hero-author">Володимир Леві · «Куди жити»</div>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Солодке і двоє «садистів» -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Солодке і двоє «садистів»</h2>
+    <p>Почну з побутової сценки, яку знає кожен, у кого є діти. Дитина питає: «Можна солодкого?» Батьки: «За пів години; одну цукерку або печиво — на вибір». От я й усміхаюся з себе: ось він, мудрий вихователь, а заодно, за сумісництвом, просунутий садист.</p>
+    <p>Моя дочка Маша любить солодке не більше, ніж подружка Надійка, а мабуть, і менше. Надійка худенька, а Маша — в міру вгодована; до того ж за рік-два вона помітно схудла й витягнулася. Та річ зовсім не у фігурі. І дитині, і батькам треба вчитися керувати своїми залежностями — а це найлюдськіше вміння, якому вчаться все життя.</p>
+    <p>Зізнаюся: вчити легше, ніж самому дати собі раду. От і зараз, поки пишу, мені хочеться щось пожувати — тягне звідкись із «боковинки свідомості», з підсвідомості.</p>
+    <div class="highlight"><p><strong>Пояснення:</strong> Тема залежностей стосується й мене самого. Тому розмова далі — без повчань, із самоіронією.</p></div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Дідова люлька -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Дідова люлька</h2>
+    <p>У мої «сизодимні десятиліття» рот мені займали цигарки, сигарети, люльки. Найулюбленішою була дідова люлька з яблуневого кореня, якій понад сто років: витончено вигнута, «назавжди обкурена», запашна. Часом я її нюхаю — пахне дідом, смолистою вічністю й трохи смертю; часом просто тримаю в роті, не закурюючи. Наче заглядаєш у віконце склепу.</p>
+    <p>Бачу, що завів розмову вбік, та відхилення невелике: зрештою, мова про залежність життя від життя.</p>
+    <div class="highlight"><p><strong>Пояснення:</strong> Люлька тут — щоб показати: залежність буває не тільки бідою, а й частинкою пам'яті, зв'язку з предками.</p></div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Дві подружки -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Дві подружки</h2>
+    <p>Лист від дівчини на ім'я Неля, адресований «В. Л.». Їй двадцять років, вона студентка, живе з батьками. Головна біда — брак стимулу: його придушили страхи, образи й розчарування.</p>
+    <p>Раніше був час підйому: вступила до вишу, помітно схудла, відчула впевненість, щодня бігала, робила зарядку, харчувалася правильно. Потім сказала собі, що вона дуже сильна й ніхто їй не потрібен. Незабаром навчання виявилося важким, у колективі почалися труднощі — і Неля покотилася вниз, «під ручку, як ви писали», з депресією та обжерливістю.</p>
+    <p>Кинула біг, набрала вагу (набагато більше, ніж мала при вступі), вчиться насилу. Роботу шукати боїться: спілкування й входження в новий колектив даються болісно. Гроші йдуть на солодке, від якого вона залежить; щодня дає слово сісти на дієту — і щовечора все закінчується переїданням. Деградувати далі вона не хоче й питає: як знайти в собі «кнопку», що поверне здатність радіти життю й досягати мети з радістю?</p>
+    <p>Коріння Неля бачить у другому класі: після переходу в іншу школу її незлюбили хлопчики — принижували, кидалися папірцями, обзивали; вона лічила дні до кінця року. Тоді ж уперше знайшла втіху в солодощах і «відключку» в переїданні — і вперше поправилася. Відтоді з хлопцями обережна й ні з ким не зустрічалася.</p>
+    <p>Чудодійних порад вона не шукає: розуміє, що для схуднення потрібне зусилля волі й тіла, а для дружби — душевне. Мета — знову запалитися, перестати нехтувати своїм життям і почати не існувати, а жити. Підпис: Неля.</p>
+    <div class="highlight"><p><strong>Пояснення:</strong> У листі поєдналися дві залежності-«подружки»: емоційна (депресія, оцінка) та харчова.</p></div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Хочу хотіти -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Хочу хотіти</h2>
+    <p>Почну з гри слів: «хочу хотіти жити, не хочу хотіти їсти». А скільки на світі людей, які хочуть хотіти, не хочуть хотіти й хочуть не... Висновок простий, як афоризм, і боротьби з їжею він стосується цілком:</p>
+    <div class="highlight"><p>Найбільше ми залежимо від того, чому <strong>опираємося</strong>.</p></div>
+    <p>Прагнення худнути стало в нинішнього покоління жінок справжньою «психологічною епідемією». Мій прогноз: це мине. Маятник моди повернеться до пишних форм, як за часів Рубенса, і худенькі почнуть питати, як набрати вагу, — гадаю, не пізніше 2010 року.</p>
+    <p>Нелі це стосується прямо: у неї, як у багатьох, зовнішні вимоги невдало збіглися з внутрішніми потребами. Дві посилені залежності — оцінна й харчова — у звуженому, збідненому житті живлять одна одну. Їжа стала заспокійливим і розрадою — «псевдотранквілізатором» та антидепресантом, яким іншим людям слугує алкоголь.</p>
+    <div class="highlight"><p><strong>Пояснення:</strong> Харчова залежність Нелі — наслідок страху перед оцінкою та збідненого життя, а не слабовілля.</p></div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Де в людини «кнопки» -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Де в людини «кнопки»</h2>
+    <p>«Кнопочка»? Невже досить поворушити пальцем? А тепер серйозно: кнопки всередині в нас справді є, і чимало — «знизу» і «згори».</p>
+    <p><strong>Найнижча — тілесна.</strong> Приклад — контрастний душ: крижаний струмінь на незвиклому тілі — свідоме страждання, а перехід на теплу воду — миттєва нагорода. Від холоду до тепла судини розширюються й набувають пружності; це кнопочка життєрадісності на найнижчому, майже рослинному рівні.</p>
+    <p><strong>Другий приклад — утома.</strong> Нелю, а пригадай свої відчуття після великого навантаження — у поході, у спорті, на польових роботах. Коли сили відновлюються, приходить відчуття, що життя гарне, — те саме, яке буває в мене після довгих піших прогулянок.</p>
+    <p><strong>Третій — голод.</strong> Що відчуває людина, коли після утримання знову починає їсти? Приплив бадьорості й сил. Це «відмашка психобіологічного маятника»: радість, за яку заплачено стражданням. Страждання голоду — водночас напруга, очищення й зусилля. Голод — одна з нижніх кнопок радості життя; разом із холодом-теплом і рухом він є прообразом того, що діється вище, на рівні вже не тіла, а душі.</p>
+    <p>Зусилля і страждання — це дві руки Духа Животворного. Нелю, ти це зрозумієш, коли народжуватимеш дитину (усміхаюся).</p>
+    <div class="highlight"><p><strong>Пояснення:</strong> Радість народжується із зусилля й подолання. «Нижні» кнопки — тілесні, «верхні» — душевні.</p></div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Натхнення й техніка -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Натхнення й техніка</h2>
+    <p>Композитори, художники й письменники знають: чекати натхнення марно; працювати треба через «не хочу», не жаліючи себе, і без натхнення. А воно приходить саме — як подарунок з небес.</p>
+    <p>Тепер — до практики. Обмежити їжу технічно просто:</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">завести гаманець зі строго обмеженою сумою на харчування;</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">виділити в родинному холодильнику свою полицю з пайком;</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">а просунуті «харчові аскети» зважують їжу й підраховують калорії.</div></div>
+    </div>
+    <p>Технічно це просто, а психологічно й фізіологічно — важко. Та технічним боком нехтувати не варто: він формує й психологію.</p>
+    <p>Головне ж — свідома рішучість без роздвоєння і відчуття, що вибір вільний і твій. Як у балерини чи гімнастки: питання «чи робити» немає — робити треба. За кілька місяців чи за рік звичка сформується: спершу важко, потім важко й радісно, а далі дедалі легше.</p>
+    <p>Обмеження в їжі пов'язане з природою: цивілізація привчила до пересичення, а природа ніколи не дозволяла своїм дітям об'їдатися. Тепер місце природного добору має посісти власна мудра воля.</p>
+    <div class="highlight"><p><strong>Пояснення:</strong> Техніка (гаманець, полиця) і рішучість доповнюють одна одну, а натхнення від зусилля не залежить.</p></div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Головна кнопочка — мета -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Головна кнопочка — мета</h2>
+    <p>Та головне зовсім в іншому. Здатність досягати мети з радістю вмикає сама <strong>мета</strong> — та, яку ставиш собі ти, осмислена і своя. Мене дивує, що здорові молоді жінки не бачать ідеї, яка надихала б, крім схуднення, і міряють себе сантиметрами талії чи «чоловічою увагою на кілограм».</p>
+    <p>Мій рецепт: життя варте того, щоб його прожити, незалежно від ваги, зовнішності й уваги. Безкорисливо полюбити щось поза собою — квіти, котів, живопис, музику, камені, старі книжки, ляльки, зникомого птаха — і збудувати життя довкола цього. Коли знаєш «навіщо», знаходиш і «куди жити», а залежності слабшають. Як у народній приказці: хто шукає, той знайде.</p>
+    <div class="highlight"><p><strong>Пояснення:</strong> «Верхня кнопка» — це сенс і безкорислива любов до живого. Нею й варто підперти будь-які «нижні» зусилля.</p></div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Неля пише знову -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Неля пише знову</h2>
+    <p>«Мета потрібна, і щодо «верхніх кнопок» ви маєте рацію», — пише Неля. Та для неї це поки завелике завдання: для початку їй би просто нормально почуватися. Читаючи мого листа, вона, за її словами, була дуже сита; та одразу після цього почала обмежувати їжу — і лягла без вечері, засинаючи під голодне бурчання.</p>
+    <p>Наступні три дні вона трималася вибраного легкого раціону. Перший був тяжкий: увечері хотілося «атакувати холодильник», та вона обійшлася салатом. Успіх приписує моєму авторитету, який, як їй здається, приборкав її внутрішнього <strong>Жеруна</strong> — ту частину, що відповідає за жадібність і потяг до їжі.</p>
+    <p>Успіх поліпшив самопочуття й настрій наступного ранку; ще два дні вона протрималася, навіть у гостях у подруги, де зазвичай «засинає» її внутрішній Батько — та частина, що контролює й дисциплінує.</p>
+    <p>Та наступного ранку прийшла думка: чому одні люди їдять смажену ковбасу й «важку артилерію» і лишаються худими? Вирішила трішки побалуватися, «а вже потім...». Сніданок став початком справжньої вакханалії.</p>
+    <p>Неля застерігає: щоденника схуднення мені на правку вона не веде. Пише тому, що Жерун нашіптує:</p>
+    <div class="quote-block"><p>«Якщо вже навіть Леві не допоміг і стався зрив, то не допоможе ніхто».</p></div>
+    <p>А вона не хоче знову покинути почате.</p>
+    <div class="highlight"><p><strong>Пояснення:</strong> Лист показує типову схему зриву: успіх — маленька «провина» — обвал. Тобто вмикається Жерун.</p></div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Питання про зрив -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Питання про зрив</h2>
+    <p>І головне запитання Нелі: як продовжувати після зриву, коли так і кортить сказати собі «здавайся» й назвати себе слабкою та безвольною? Схема в неї типова: тримається якийсь час, а після дрібної провини зісковзує, і не тільки в їжі.</p>
+    <p>Вона нагадує, що в одній із моїх книжок є про те, як я кидав курити: чи бували в мене зриви, як я продовжував, як давав собі раду із самозвинуваченнями й спокусою махнути на все рукою? До того ж довкола — в родині, інституті й серед друзів — ніхто не сидить на дієтах і не розуміє, навіщо «себе силувати»; звідси й росте бажання кинути. Та їй це потрібно, і вона просить допомогти.</p>
+    <div class="highlight"><p><strong>Пояснення:</strong> Зрив і самозвинувачення — головні теми Нелиного листа, на них і побудована моя відповідь.</p></div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Відповідь Жерунові -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Відповідь Жерунові</h2>
+    <p>Спершу раджу Нелі коротко відповісти своєму внутрішньому Жерунові:</p>
+    <div class="quote-block"><p>«До чого тут Леві? Не наймався він у наглядачі! Мною займаюся тільки я сама, а він лише допоміг зрозуміти, що я і мій Жерун — не одне й те саме. Жерун — частина мене, яка хоче привласнити повноваження цілого й підмінити собою все. Упораюся з тобою!»</p></div>
+    <p>А тепер по суті. Після падіння треба встати й іти далі — от і все. Чи бувало таке зі мною? Так, і не раз: і самозвинувачення, і спокуса махнути на себе рукою й скотитися вниз. Я просто ставав «на дві тремтячі ніжки» й ішов знову і знову.</p>
+    <p>Що допомагало?</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">1</div><div class="num-text"><strong>«Лютість»</strong> — поєднання крайньої любові до себе й злості на «часткову істоту» всередині, яка цій любові заважає. Таких істот у мене цілий список: Жерун, Куряка, Пропийця, Блукайло, Перетрудяка, Чухайло, Зависайло. Усіх їх — «до нігтя»!</div></div>
+      <div class="num-row"><div class="num-badge">2</div><div class="num-text">Хвалити себе за кожну хвилину опору — скажімо, за дві години без куріння.</div></div>
+      <div class="num-row"><div class="num-badge">3</div><div class="num-text">Розуміти, що таке зрив.</div></div>
+    </div>
+    <div class="highlight"><p><strong>Пояснення:</strong> Зрив — не привід для самозвинувачень: треба встати й продовжувати, сердячись не на себе цілком, а на «часткову істоту».</p></div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Чорна Діра і зрив -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Чорна Діра і зрив</h2>
+    <p>Будь-яка залежність — природна чи штучна, від комп'ютера, їжі, любові, наркотиків — після накопичення «критичної маси» перетворюється на <strong>Чорну Діру (ЧД)</strong>: вона починає втягувати й поглинати все. Головна небезпека в тому, що насамперед вона непомітно поглинає свідомість. Шепіт Жеруна про те, що зусилля марні, — це голос «Чорнодір'я»; зриви, ломки, роздвоєність бажань і підміна свідомості — ознаки її роботи.</p>
+    <p>Що сталося з Нелею? Вона «підтягнула віжки» й рвонула, а біомаятник хитнувся назад — і чорна дірка ожила. Перші скинуті кілограми, і навіть грами, найбільш «жадібні», бо організм ще не встановив нової рівноваги. Жерун-ЧД швидко цим користується й повертає все, якщо у свідомості немає твердих ціннісних настанов, а підсвідомість не звикла «тримати удар».</p>
+    <p>Висновок: чорні діри потребують реалізму. Щоб витіснити залежність, треба планомірно відвести їй строго визначене місце й поступово стискати кільце.</p>
+    <div class="highlight"><p><strong>Пояснення:</strong> «Чорна Діра» — образ залежності, яка розростається й з'їдає свідомість. Проти неї потрібен не ривок, а планомірне й реалістичне звуження.</p></div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Харчування і «верхні кнопки» -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Харчування і «верхні кнопки»</h2>
+    <p>На перших порах самообмеження допомагає білково-овочеве харчування:</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">на обід — риба або м'ясо з великою мискою салату;</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">на вечерю — легка білкова їжа з овочами.</div></div>
+    </div>
+    <p>Так з'являється відчуття ситості. Більше білка й рослинної клітковини, а швидкі вуглеводи — солодке, солодкі каші, булочки — сильно урізати, особливо в другій половині дня. Можна трохи меду чи шматочок сухофруктів із трав'яним чаєм; каву й алкоголь на якийсь час краще прибрати.</p>
+    <p>Та головне — знову «верхні кнопки»: сенс усього загалом, цілісна мета, надзавдання. Дієта — лише частина ширшої картини. Я розумію, як Нелі важливо схуднути й вільно спілкуватися, легко знайомитися, зустрічатися з молодими людьми. Та зрозумій один парадокс: саме тому, що це так важливо, воно не повинно бути аж настільки важливим.</p>
+    <div class="question-card">
+      <div class="question-label">Кого Неля більше любить — котів, собак, птахів, рибок, квіти?</div>
+      <div class="question-main">Некерована харчова залежність, як і інші ЧД, рідко трапляється в тих, хто діяльно любить живе — рослини, тварин — і доглядає їх удома: ЧД бояться природних центрів душевних сил. Натяк зрозумілий?</div>
+    </div>
+    <div class="highlight"><p><strong>Пояснення:</strong> Опора на любов до живого й велику мету захищає від залежностей краще, ніж сама тільки дієта.</p></div>
+    <div class="soft"><p><strong>Вправа.</strong> Намалюй два ряди «кнопок» радості: нижні — швидкі, як-от серіал чи гра, а верхні — те, що тішить завдяки зусиллю, творчості чи турботі про когось. Сьогодні свідомо натисни одну верхню, а якщо щось не вийде, не картай себе й просто продовжуй.</p></div>
+    <div class="final-quote">
+      <div class="final-text">Знайди щось живе й улюблене — і Жерунові стане тісно.</div>
+    </div>
+  </div>
+
+  <div class="sl-vocab" lang="de">
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Top-Wörter dieser Lektion</h2>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">1</div><div class="num-text"><strong>der Ansporn (kein Plural)</strong> <button type="button" class="sl-say" data-a="w-df26013275f4 s-7b625f114b8d" aria-label="Anhören: der Ansporn" aria-pressed="false">🔊</button> — <span lang="uk">стимул, поштовх</span><br>Ein gutes Wort ist oft ein starker Ansporn.</div></div>
+      <div class="num-row"><div class="num-badge">2</div><div class="num-text"><strong>die Versuchung, -en</strong> <button type="button" class="sl-say" data-a="w-65452020f226 s-93ba5dbbec3f" aria-label="Anhören: die Versuchung" aria-pressed="false">🔊</button> — <span lang="uk">спокуса</span><br>Der Duft frischer Brötchen ist eine echte Versuchung.</div></div>
+      <div class="num-row"><div class="num-badge">3</div><div class="num-text"><strong>die Selbstanklage, -n</strong> <button type="button" class="sl-say" data-a="w-d7f4ec00b211 s-dee7e76686e3" aria-label="Anhören: die Selbstanklage" aria-pressed="false">🔊</button> — <span lang="uk">самозвинувачення</span><br>Nach einem Fehler hilft Selbstanklage wenig.</div></div>
+      <div class="num-row"><div class="num-badge">4</div><div class="num-text"><strong>der Widerstand, Widerstände</strong> <button type="button" class="sl-say" data-a="w-1da0b9fdf440 s-0d257226b04b" aria-label="Anhören: der Widerstand" aria-pressed="false">🔊</button> — <span lang="uk">опір</span><br>Gegen jede Versuchung braucht man ein wenig Widerstand.</div></div>
+      <div class="num-row"><div class="num-badge">5</div><div class="num-text"><strong>das Bewusstsein (kein Plural)</strong> <button type="button" class="sl-say" data-a="w-85181ec9a4d5 s-130457d7adc2" aria-label="Anhören: das Bewusstsein" aria-pressed="false">🔊</button> — <span lang="uk">свідомість</span><br>Im Traum schläft ein Teil unseres Bewusstseins.</div></div>
+      <div class="num-row"><div class="num-badge">6</div><div class="num-text"><strong>uneigennützig</strong> <button type="button" class="sl-say" data-a="w-9a3aeb2a4ee4 s-93f0bd1a390a" aria-label="Anhören: uneigennützig" aria-pressed="false">🔊</button> — <span lang="uk">безкорисливий</span><br>Wahre Freundschaft ist uneigennützig und warm.</div></div>
+      <div class="num-row"><div class="num-badge">7</div><div class="num-text"><strong>das Eiweiß (kein Plural)</strong> <button type="button" class="sl-say" data-a="w-65a239ac01e9 s-06fbe874f7ed" aria-label="Anhören: das Eiweiß" aria-pressed="false">🔊</button> — <span lang="uk">білок</span><br>Bohnen und Nüsse liefern viel pflanzliches Eiweiß.</div></div>
+      <div class="num-row"><div class="num-badge">8</div><div class="num-text"><strong>die Sättigung (kein Plural)</strong> <button type="button" class="sl-say" data-a="w-e9ca20013441 s-70131e5e326a" aria-label="Anhören: die Sättigung" aria-pressed="false">🔊</button> — <span lang="uk">ситість, насичення</span><br>Gemüse sorgt bei wenig Kalorien für gute Sättigung.</div></div>
+      <div class="num-row"><div class="num-badge">9</div><div class="num-text"><strong>naschen</strong> <button type="button" class="sl-say" data-a="w-fa168e219807 s-63e0b6bb09c7" aria-label="Anhören: naschen" aria-pressed="false">🔊</button> — <span lang="uk">ласувати</span><br>Am Abend möchte ich oft etwas Süßes naschen.</div></div>
+      <div class="num-row"><div class="num-badge">10</div><div class="num-text"><strong>das Ziel, -e</strong> <button type="button" class="sl-say" data-a="w-acaf6686a70e s-93d416dd0196" aria-label="Anhören: das Ziel" aria-pressed="false">🔊</button> — <span lang="uk">мета</span><br>Wer ein klares Ziel hat, gibt nicht so schnell auf.</div></div>
+    </div>
+  </div>
+  </div>
+
+</div>
+<script>
+const canvas=document.getElementById('stars'),ctx=canvas.getContext('2d');
+let W,H,stars=[],mx=0,my=0;
+function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight}
+resize();window.addEventListener('resize',()=>{resize();build()});
+function rand(a,b){return a+Math.random()*(b-a)}
+function build(){stars=[];const N=Math.floor(W*H/1800);for(let i=0;i<N;i++)stars.push({x:rand(0,W),y:rand(0,H),r:rand(.2,1.6),ts:rand(.004,.018),to:rand(0,Math.PI*2),b:rand(.3,1),col:Math.random()<.15?'#b9b7d6':Math.random()<.1?'#d7c9a4':'#b4bdd8',px:rand(.01,.06)})}
+build();
+document.addEventListener('mousemove',e=>{mx=(e.clientX/W-.5)*2;my=(e.clientY/H-.5)*2});
+let t=0;
+function draw(){ctx.clearRect(0,0,W,H);t+=.016;stars.forEach(s=>{const tw=.5+.5*Math.sin(t*s.ts*60+s.to),a=s.b*(.3+.7*tw),px=s.x+mx*s.px*W*.02,py=s.y+my*s.px*H*.02;ctx.beginPath();ctx.arc(px,py,s.r,0,Math.PI*2);ctx.fillStyle=s.col;ctx.globalAlpha=a;ctx.fill();ctx.globalAlpha=1});requestAnimationFrame(draw)}draw();
+function shootStar(){const el=document.createElement('div');el.className='shoot';const sx=rand(W*.1,W*.9),sy=rand(H*.05,H*.4),ang=rand(15,45),dist=rand(200,400),dur=rand(600,1000);el.style.cssText='left:'+sx+'px;top:'+sy+'px;';document.body.appendChild(el);const rad=ang*Math.PI/180;el.animate([{transform:'translate(0,0)',opacity:1},{transform:'translate('+dist*Math.cos(rad)+'px,'+dist*Math.sin(rad)+'px)',opacity:0}],{duration:dur,easing:'ease-in',fill:'forwards'}).onfinish=()=>el.remove()}
+function sched(){shootStar();setTimeout(sched,rand(4000,12000))}setTimeout(sched,3000);
+</script>
+<script>/*sl-readv2*/(function(){try{if(!localStorage.getItem("sl-migrated-v2")){var rm=[];for(var i=0;i<localStorage.length;i++){var sk=localStorage.key(i);if(sk&&sk.indexOf("sl-read-")===0)rm.push(sk);}rm.forEach(function(sk){localStorage.removeItem(sk)});localStorage.setItem("sl-migrated-v2","1");}document.querySelectorAll("a.nav-card").forEach(function(c){var h=c.getAttribute("href");if(h&&localStorage.getItem("sl-read-"+h))c.classList.add("read");});var k=location.pathname.split("/").pop();if(k&&k!=="index.html"&&k!==""){var content=document.querySelector(".content");if(content){var key="sl-read-"+k;var btn=document.createElement("button");btn.className="read-toggle";var update=function(){var isRead=!!localStorage.getItem(key);btn.textContent=isRead?"✓ Прочитано":"Позначити прочитаним";btn.classList.toggle("active",isRead);};btn.onclick=function(){if(localStorage.getItem(key))localStorage.removeItem(key);else localStorage.setItem(key,Date.now());update();};update();content.appendChild(btn);}}}catch(e){}})();</script>
+<script src="nav-drawer.js" defer></script>
+<script src="lang.js" defer></script>
+</body>
+</html>

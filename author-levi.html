@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<script src="theme.js" data-native="light"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Starlight — Помилки здоров'я</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Montserrat:wght@100;200;300;400&display=swap" rel="stylesheet">
+<style>
+html{width:100%;min-height:100%;background:#edecf3;font-family:'Montserrat',sans-serif;scroll-behavior:smooth}
+*{margin:0;padding:0;box-sizing:border-box}
+body{min-height:100vh;position:relative;overflow-x:hidden}
+canvas{position:fixed;inset:0;z-index:0}
+.nebula{position:fixed;inset:0;z-index:1;pointer-events:none}
+.nebula::before{content:'';position:absolute;width:70vw;height:70vw;top:50%;left:50%;transform:translate(-50%,-50%);background:radial-gradient(ellipse,rgba(80,60,180,.28) 0%,rgba(40,80,200,.16) 35%,transparent 70%);border-radius:50%;animation:breath 8s ease-in-out infinite alternate}
+.nebula::after{content:'';position:absolute;width:40vw;height:60vw;top:30%;left:60%;transform:translate(-50%,-50%);background:radial-gradient(ellipse,rgba(180,80,120,.16) 0%,transparent 60%);border-radius:50%;animation:breath 11s ease-in-out infinite alternate-reverse}
+@keyframes breath{from{transform:translate(-50%,-50%) scale(1)}to{transform:translate(-50%,-50%) scale(1.15)}}
+.nav-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px}
+.nav-card{background:rgba(52,58,94,.10);border:1px solid rgba(52,58,94,.22);border-radius:20px;padding:32px 28px;text-decoration:none;transition:all .4s;position:relative;overflow:hidden;display:flex;flex-direction:column;gap:12px;opacity:0;animation:riseIn .8s ease forwards;box-shadow:0 4px 24px rgba(0,0,0,.3),inset 0 1px 0 rgba(52,58,94,.08)}
+.nav-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.5),transparent);opacity:1;transition:opacity .4s}
+.nav-card:hover{background:rgba(52,58,94,.16);border-color:rgba(52,58,94,.35);transform:translateY(-6px);box-shadow:0 8px 32px rgba(0,0,0,.4),0 0 20px rgba(138,176,255,.08),inset 0 1px 0 rgba(52,58,94,.12)}
+.nav-card:hover::before{opacity:1}
+.nav-card:hover .nav-card-title{color:#fff}
+.nav-card:hover .nav-card-arrow{opacity:1;transform:translateX(4px)}
+.nav-card:nth-child(1){animation-delay:.05s}
+.nav-card:nth-child(2){animation-delay:.1s}
+.nav-card:nth-child(3){animation-delay:.15s}
+.nav-card:nth-child(4){animation-delay:.2s}
+.nav-card:nth-child(5){animation-delay:.25s}
+.nav-card:nth-child(6){animation-delay:.3s}
+.nav-card:nth-child(7){animation-delay:.35s}
+.nav-card:nth-child(8){animation-delay:.4s}
+.nav-card:nth-child(9){animation-delay:.45s}
+.nav-card:nth-child(10){animation-delay:.5s}
+.nav-card:nth-child(n+11){animation-delay:.55s}
+.nav-card-emoji{font-size:32px;margin-bottom:4px}
+.nav-card-top{display:flex;align-items:center;justify-content:space-between}
+.nav-card-title{font-family:'Cormorant Garamond',serif;font-weight:400;font-size:22px;letter-spacing:.05em;color:#fff;transition:color .4s}
+.nav-card-arrow{font-size:14px;color:rgba(52,58,94,.85);opacity:.5;transition:all .4s;font-weight:200}
+.nav-card-desc{font-size:12px;font-weight:300;line-height:1.7;color:rgba(52,58,94,.75)}
+.nav-card-more{align-self:flex-start;margin-top:2px;padding:5px 13px;border-radius:100px;background:rgba(122,95,190,.10);border:1px solid rgba(122,95,190,.28);font-size:11px;font-weight:400;letter-spacing:0.16em;text-transform:uppercase;color:#3f4a9e;transition:all .4s}
+.nav-card:hover .nav-card-more{background:rgba(122,95,190,.18);border-color:rgba(122,95,190,.5)}
+/* Divider */
+.divider{display:flex;align-items:center;gap:16px;justify-content:center;margin:48px 0}
+.div-dot{width:3px;height:3px;border-radius:50%;background:rgba(52,58,94,.3)}
+.div-dot.big{width:5px;height:5px;background:rgba(52,58,94,.6);box-shadow:0 0 8px rgba(52,58,94,.3)}
+.div-line{width:60px;height:1px;background:linear-gradient(to right,transparent,rgba(52,58,94,.2),transparent)}
+/* Footer */
+.sig{text-align:center;padding:40px 0 60px;position:relative;z-index:10;display:flex;align-items:center;gap:16px;justify-content:center}
+.sig-line{width:40px;height:1px;background:rgba(52,58,94,.15)}
+.sig-text{font-size:11px;font-weight:400;letter-spacing:0.16em;color:#242844;text-transform:uppercase;white-space:nowrap}
+@keyframes riseIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.shoot{position:fixed;width:2px;height:2px;background:white;border-radius:50%;z-index:5;pointer-events:none}
+.shoot::after{content:'';position:absolute;top:50%;right:2px;transform:translateY(-50%);width:120px;height:1px;background:linear-gradient(to left,white,transparent)}
+.nav-card.read::after{content:'✓';position:absolute;top:12px;right:12px;width:22px;height:22px;border-radius:50%;background:rgba(212,175,110,.9);color:#080b1a;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;z-index:6;box-shadow:0 0 10px rgba(212,175,110,.5)}
+/* sl-light-v1 — світла тема */
+html{color:rgba(52,58,94,.9)!important}
+.nav-card-title,.nav-card:hover .nav-card-title{color:#242844!important}
+.nav-card-arrow{color:rgba(52,58,94,.85)!important}
+.nebula::before{background:radial-gradient(ellipse,rgba(150,140,220,.16) 0%,rgba(120,150,230,.09) 35%,transparent 70%)!important}
+.nebula::after{background:radial-gradient(ellipse,rgba(220,150,180,.10) 0%,transparent 60%)!important}
+.shoot{background:#7a5fbe!important}.shoot::after{background:linear-gradient(to left,#7a5fbe,transparent)!important}
+.content{position:relative;z-index:10;max-width:960px;margin:0 auto;padding:60px 32px 100px}
+.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:72px;opacity:0;animation:riseIn 1s .2s ease forwards}
+.back{font-size:11px;font-weight:400;letter-spacing:0.16em;color:rgba(52,58,94,.75);text-transform:uppercase;text-decoration:none;transition:color .4s;padding-bottom:4px;border-bottom:1px solid transparent}
+.back:hover{color:rgba(52,58,94,.9);border-bottom-color:rgba(52,58,94,.3)}
+.page-logo{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:24px;letter-spacing:.15em;color:transparent;background:linear-gradient(135deg,#8ab0ff,#c8d8ff,#fff,#d4af6e);-webkit-background-clip:text;background-clip:text}
+.page-title{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(42px,8vw,72px);letter-spacing:.1em;color:transparent;background:linear-gradient(135deg,#8ab0ff 0%,#c8d8ff 30%,#fff 50%,#d4af6e 70%,#c8d8ff 100%);-webkit-background-clip:text;background-clip:text;text-align:center;margin-bottom:16px;opacity:0;animation:riseIn 1.2s .4s ease forwards}
+.page-subtitle{text-align:center;font-size:12px;font-weight:400;letter-spacing:0.16em;color:rgba(52,58,94,.75);text-transform:uppercase;margin-bottom:64px;opacity:0;animation:riseIn 1s .7s ease forwards}
+.intro{opacity:0;animation:riseIn 1s .9s ease forwards;margin-bottom:64px;text-align:center;max-width:680px;margin-left:auto;margin-right:auto}
+.intro p{font-size:14px;font-weight:200;line-height:1.9;color:rgba(52,58,94,.82);margin-bottom:14px}
+.page-title,.hero-text,.question-main,.page-logo{background:linear-gradient(135deg,#5261c2,#7a5fbe,#313868,#a9772e,#5f63bd)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
+.section{margin-bottom:8px}
+.section-title{font-family:'Cormorant Garamond',serif;font-weight:400;font-style:italic;font-size:clamp(24px,4vw,32px);letter-spacing:.06em;color:#242844;margin-bottom:6px;position:relative;padding-left:20px;line-height:1.25}
+.section-title::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:6px;height:6px;border-radius:50%;background:#5261c2;box-shadow:0 0 12px rgba(82,97,194,.4)}
+.category-label{font-size:11px;font-weight:400;letter-spacing:.16em;color:rgba(52,58,94,.78);text-transform:uppercase;margin:0 0 20px 20px;line-height:1.7}
+.section .nav-grid{margin-top:0}
+.jump{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 auto 48px;max-width:820px}
+.jump a{font-size:12px;font-weight:400;letter-spacing:.04em;color:#3f4a9e;text-decoration:none;padding:6px 14px;border-radius:100px;background:rgba(122,95,190,.10);border:1px solid rgba(122,95,190,.28);transition:all .3s}
+.jump a:hover{background:rgba(122,95,190,.18);border-color:rgba(122,95,190,.5)}
+@media(max-width:560px){.content{padding:40px 20px 80px}.header{margin-bottom:48px}.category-label{margin-left:0}.section-title{padding-left:16px}.jump{margin-bottom:36px}}
+</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+<div class="nebula"></div>
+
+<div class="content">
+  <div class="header">
+    <a class="back" href="index.html">Home</a>
+    <span class="page-logo">Starlight</span>
+  </div>
+
+  <h1 class="page-title">Помилки здоров'я</h1>
+  <p class="page-subtitle">Листи й відповіді про тіло, їжу, самонавіювання і сон</p>
+
+  <div class="intro">
+    <p>Як звичні помилки шкодять здоров'ю і як їх не повторювати: тонус і рух, угода з собою, їжа, дієвий образ і аутотренінг, прощання, серце та сон. За книжкою «Помилки здоров'я» Володимира Леві.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <div class="section" id="b1">
+    <h2 class="section-title"><span class="sl-emo">💌</span> Листи, тіло й тонус</h2>
+    <p class="category-label">Як лист лікує, де брати сили й чому тілу потрібен рух</p>
+    <div class="nav-grid">
+      <a class="nav-card" href="health-letters.html">
+        <div class="nav-card-emoji">💌</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Лист як ліки</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Чому лист здатен лікувати, як із записок виросли мої листи, як я їх відбираю і чим пацієнти тоді відрізняються від нинішніх</div>
+      </a>
+      <a class="nav-card" href="health-mind.html">
+        <div class="nav-card-emoji">🧠</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Душа, психіка і здоров'я</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Чому ми менше віримо в таблетки, чим різняться психічне, душевне й духовне здоров'я, що таке хвороба і до чого тут яєчня з часником</div>
+      </a>
+      <a class="nav-card" href="health-tone.html">
+        <div class="nav-card-emoji">🔋</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Звідки взяти тонус</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Листи про хронічну млявість і моя відповідь: тонус залежить від «мозку мозку» й м'язів, а схильність до кволості — це нахил, а не вирок</div>
+      </a>
+      <a class="nav-card" href="health-selfstart.html">
+        <div class="nav-card-emoji">🌄</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Від кволості до руху</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Чому потрібні власна зарядка й добра втома, як самопримус вирощує волю і як я пройшов шлях від кволого дитинства до швидкої ходьби</div>
+      </a>
+      <a class="nav-card" href="health-motion.html">
+        <div class="nav-card-emoji">🤸</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Тілу потрібен рух</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Як ходьба живить мозок, чому тіло мудре, як рухатися вдома без снарядів, дозувати навантаження й полюбити свій рух</div>
+      </a>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <div class="section" id="b2">
+    <h2 class="section-title"><span class="sl-emo">🤝</span> Здоров'я як угода</h2>
+    <p class="category-label">Навіщо бути здоровим, режим, сон і гімнастика</p>
+    <div class="nav-grid">
+      <a class="nav-card" href="health-why.html">
+        <div class="nav-card-emoji">⚖️</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">А навіщо здоров'я?</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Навіщо здоров'я, чи мусить медик бути здоровим, вірші, жартівливий «закон» і сповідь колеги, який застряг у страху</div>
+      </a>
+      <a class="nav-card" href="health-pact.html">
+        <div class="nav-card-emoji">🤝</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Угода з собою про здоров'я</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Лист колезі: невроз відповідальності, «саморозрядка», угоди з собою та долею і три години на здоров'я щодня</div>
+      </a>
+      <a class="nav-card" href="health-rest.html">
+        <div class="nav-card-emoji">🌙</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Недосип і голос тіла</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Чому не треба воювати з безсонням, як досипати частинами, що кажуть напади тіла й звідки береться страх смерті</div>
+      </a>
+      <a class="nav-card" href="health-poses.html">
+        <div class="nav-card-emoji">🧘</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Гімнастика «Тонус»: 12 поз</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Гімнастика Ігоря Рейфа: чому втомлюється сучасна людина і як спокійна зміна природних поз за пів години знімає втому</div>
+      </a>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <div class="section" id="b3">
+    <h2 class="section-title"><span class="sl-emo">🏺</span> Хвороба і сенс</h2>
+    <p class="category-label">Пандора, хвороба як прохання, овечки, півні й лівші</p>
+    <div class="nav-grid">
+      <a class="nav-card" href="health-pandora.html">
+        <div class="nav-card-emoji">🏺</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Дари Пандори</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Від Пандори до тітки Гіпертонії: чому хвороба здається ворогом, чотири формули «хвороб нема» і два гіркі листи</div>
+      </a>
+      <a class="nav-card" href="health-sickness.html">
+        <div class="nav-card-emoji">🧩</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Коли хвороба чогось хоче</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Родове прокляття чи спадковий ризик, прихована «вигода» від хвороби та історія Нінель, яка одужала, коли повернувся чоловік</div>
+      </a>
+      <a class="nav-card" href="health-meaning.html">
+        <div class="nav-card-emoji">🌱</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Не все одно, як жити</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Навіщо бути здоровим, коли все минає: сенс життя, здоров'я як спільне надбання, щасливці з палати невиліковних і листи читачів</div>
+      </a>
+      <a class="nav-card" href="health-sheep.html">
+        <div class="nav-card-emoji">🐑</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Вівці, півні й спосіб життя</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Самолікування чи самодопомога, кредо вівці й півня, чужий досвід у власному житті та чому колишні спортсмени швидко старіють</div>
+      </a>
+      <a class="nav-card" href="health-lefty.html">
+        <div class="nav-card-emoji">🤚</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Чому бувають лівші</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Чому бувають лівші: гени чи суспільство, карта світу, близнята, давні забобони про ліву руку та відомі ліворукі люди</div>
+      </a>
+      <a class="nav-card" href="health-leftworld.html">
+        <div class="nav-card-emoji">🌍</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Ліворукий світ</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Дитина-лівша, переучування, суспільство й меншини, дві півкулі, відсоток лівизни та як обличчя й жести видають брехню</div>
+      </a>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <div class="section" id="b4">
+    <h2 class="section-title"><span class="sl-emo">🍲</span> Їжа</h2>
+    <p class="category-label">Своя міра, типи харчування, настрій і живіт</p>
+    <div class="nav-grid">
+      <a class="nav-card" href="health-cookbook.html">
+        <div class="nav-card-emoji">🍲</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Антикухарська книга</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Лист великої родини, особисті «отрути», раптова тяга до їжі, звичка як система та чому свобода не їсти священна</div>
+      </a>
+      <a class="nav-card" href="health-measure.html">
+        <div class="nav-card-emoji">🍽️</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Як відчути свою міру</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Жерун усередині кожного з нас, прийом «Обіжди», дві природні програми харчування, рух перед їжею та шкода гарячого</div>
+      </a>
+      <a class="nav-card" href="health-table.html">
+        <div class="nav-card-emoji">🥗</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Різноманіття на столі</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Харчова какофонія, три «левірецепти», суперечка із сироїдами й сім «НЕ» про те, як не треба годувати дитину</div>
+      </a>
+      <a class="nav-card" href="health-ancient.html">
+        <div class="nav-card-emoji">🦴</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Їжа в хворобі й давні гени</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Сім ступенів хвороби та харчування на кожному, гіпотеза про золотий вік предків, Великий Голод і молоко</div>
+      </a>
+      <a class="nav-card" href="health-types.html">
+        <div class="nav-card-emoji">🍖</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Твій тип і дядько Голод</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Тест на харчовий тип — рослиноїдні, м'ясоїдні та «молокоїди», поради кожному й дволикий дядько Голод</div>
+      </a>
+      <a class="nav-card" href="health-weight.html">
+        <div class="nav-card-emoji">🥄</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Їжа, настрій і вага</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Отрути в їжі й «помийні відра», лист Андрія про депресію, історія Галини та чесна розмова про ризики голодування</div>
+      </a>
+      <a class="nav-card" href="health-belly.html">
+        <div class="nav-card-emoji">🌀</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Живіт — це життя</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Чи пов'язані живіт і психіка, звідки береться виразка і в чому полягає моя формула «Раз-два-три» для травлення</div>
+      </a>
+      <a class="nav-card" href="health-comfort.html">
+        <div class="nav-card-emoji">🍫</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Їжа-розрада й настрій</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Про «розрадний жор», паузу перед їжею, танець проти болю, харчування за погодою та чужі застілля</div>
+      </a>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <div class="section" id="b5">
+    <h2 class="section-title"><span class="sl-emo">✨</span> Самонавіювання</h2>
+    <p class="category-label">Дієвий образ, аутотренінг і самогіпноз</p>
+    <div class="nav-grid">
+      <a class="nav-card" href="health-image.html">
+        <div class="nav-card-emoji">✨</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Сила дієвого образу</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Як чаклун зняв зубний біль, чому діє віра, що таке ДОС і як у різних народів зводили бородавки</div>
+      </a>
+      <a class="nav-card" href="health-warts.html">
+        <div class="nav-card-emoji">🐸</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Віра, шкіра й навіювання</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Як віра та навіювання впливають на шкіру, ким був Датіко і чим вражають євангельські зцілення</div>
+      </a>
+      <a class="nav-card" href="health-miracles.html">
+        <div class="nav-card-emoji">🔍</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Чудо під лупою</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Чому віра лікує, як цілителі «вгадують» хвороби за фото, що таке міфологема і чи сильніша доля</div>
+      </a>
+      <a class="nav-card" href="health-selfimage.html">
+        <div class="nav-card-emoji">🪞</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Образи себе, що лікують</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Чому свободи в нас більше, ніж здається, хто такий «медик номер один» і як образ себе змінює шанси</div>
+      </a>
+      <a class="nav-card" href="health-autogenic.html">
+        <div class="nav-card-emoji">🌧️</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Як народився аутотренінг</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Досліди з біокеруванням, шлях від гіпнозу до аутотренінгу і правила самонавіювання: позитивно, просто, без «образу ворога»</div>
+      </a>
+      <a class="nav-card" href="health-visual.html">
+        <div class="nav-card-emoji">🎨</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Уява, пози та розклад дня</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Чому картинки бачити не обов'язково, як лагідно звертатися до органа, пози, масаж, дихання і п'ять точок дня</div>
+      </a>
+      <a class="nav-card" href="health-events.html">
+        <div class="nav-card-emoji">📜</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Сказано — зроблено</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Листи про самозцілення, зубний біль в образі велетки, сало проти морської хвороби й чесне застереження</div>
+      </a>
+      <a class="nav-card" href="health-selfhypnosis.html">
+        <div class="nav-card-emoji">💫</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Віра та самогіпноз</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Чому спрацювала моя віра, домашній самогіпноз «само-само» і читач, який зменшив мрію до іграшки</div>
+      </a>
+      <a class="nav-card" href="health-boomerang.html">
+        <div class="nav-card-emoji">🪃</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Бумеранг думкоформ</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Психотехніка бажань: уявити, відпустити й упізнати, а ще лист-сповідь жінки, що вміє себе присипляти</div>
+      </a>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <div class="section" id="b6">
+    <h2 class="section-title"><span class="sl-emo">🕯️</span> Прощання</h2>
+    <p class="category-label">Смерть, страх і турбота про старих</p>
+    <div class="nav-grid">
+      <a class="nav-card" href="health-farewell.html">
+        <div class="nav-card-emoji">🕯️</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Станція Проводжання</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Старе відділення, ліжко, яке колега заздалегідь обрав для себе, і роздуми про те, чому смерть потрібна, щоб життя оновлювалося</div>
+      </a>
+      <a class="nav-card" href="health-near.html">
+        <div class="nav-card-emoji">🤍</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Спокій перед лицем смерті</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Чому здорові часто бояться смерті дужче за хворих, що таке «п'ятачок безпеки» і що насправді допомагає заспокоїтися</div>
+      </a>
+      <a class="nav-card" href="health-tree.html">
+        <div class="nav-card-emoji">🌳</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Страх смерті</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Чи можна подолати страх смерті, чому наука — це гігієна віри, і сказання про найстарішу сосну в піцундському гаю</div>
+      </a>
+      <a class="nav-card" href="health-elders.html">
+        <div class="nav-card-emoji">👵</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Як бути поруч зі старими</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Лист онука про бабусю після перелому, увага й терпіння замість «методик» і прості поради, як допомогти літній людині</div>
+      </a>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <div class="section" id="b7">
+    <h2 class="section-title"><span class="sl-emo">❤️</span> Серце і сон</h2>
+    <p class="category-label">Тиск, серце, безсоння й передсоння</p>
+    <div class="nav-grid">
+      <a class="nav-card" href="health-pressure.html">
+        <div class="nav-card-emoji">💓</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Тиск, стрес і стриманість</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Гіпертонія «червона» й «бліда», спадковість, стрес, чому стриманість небезпечна і як жартома випустити пару вдома</div>
+      </a>
+      <a class="nav-card" href="health-barometer.html">
+        <div class="nav-card-emoji">📈</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Тиск, погода і тарілка</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Норми тиску в кожного свої: гіпертонія «від тонометра», гіпотонія, погода, тарілка, криз і розмова про те, як переживання б'ють по серцю</div>
+      </a>
+      <a class="nav-card" href="health-heart.html">
+        <div class="nav-card-emoji">❤️</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Три заповіді для серця</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Кардіофобія без самообману, три заповіді для серця, пацієнтка Л. і її «Добра Пам'ять», чоловіче й жіноче серце та трохи про вино</div>
+      </a>
+      <a class="nav-card" href="health-sleep.html">
+        <div class="nav-card-emoji">😴</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Найкраща третина життя</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Сон як «інше життя», підліткове безсоння, лист Анни про страх не заснути, моя відповідь, поради Торобоана й перші заповіді доброго сну</div>
+      </a>
+      <a class="nav-card" href="health-bed.html">
+        <div class="nav-card-emoji">🛏️</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Ліжко, подушка й досипання</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Де й як поставити ліжко, подушка-валик, свіже повітря, чисті тіло й душа та прийоми бадьорості, коли виспатися ніяк не вдається</div>
+      </a>
+      <a class="nav-card" href="health-drowsy.html">
+        <div class="nav-card-emoji">🌌</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Передсоння</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Передсоння як природний аутогіпноз: як у нього входить дитина, метод Куе «минає це», образ Медузи та Орла й ранковий настрій</div>
+      </a>
+    </div>
+  </div>
+</div>
+
+<div class="sig"><div class="sig-line"></div><span class="sig-text">Est. 2026</span><div class="sig-line"></div></div>
+
+<script>
+const canvas=document.getElementById('stars'),ctx=canvas.getContext('2d');
+let W,H,stars=[],mx=0,my=0;
+function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight}
+resize();window.addEventListener('resize',()=>{resize();build()});
+function rand(a,b){return a+Math.random()*(b-a)}
+function build(){stars=[];const N=Math.floor(W*H/1800);for(let i=0;i<N;i++)stars.push({x:rand(0,W),y:rand(0,H),r:rand(.2,1.6),ts:rand(.004,.018),to:rand(0,Math.PI*2),b:rand(.3,1),col:Math.random()<.15?'#b9b7d6':Math.random()<.1?'#d7c9a4':'#b4bdd8',px:rand(.01,.06)})}
+build();
+document.addEventListener('mousemove',e=>{mx=(e.clientX/W-.5)*2;my=(e.clientY/H-.5)*2});
+let t=0;
+function draw(){ctx.clearRect(0,0,W,H);t+=.016;stars.forEach(s=>{const tw=.5+.5*Math.sin(t*s.ts*60+s.to),a=s.b*(.3+.7*tw),px=s.x+mx*s.px*W*.02,py=s.y+my*s.px*H*.02;ctx.beginPath();ctx.arc(px,py,s.r,0,Math.PI*2);ctx.fillStyle=s.col;ctx.globalAlpha=a;ctx.fill();ctx.globalAlpha=1});requestAnimationFrame(draw)}draw();
+function shootStar(){const el=document.createElement('div');el.className='shoot';const sx=rand(W*.1,W*.9),sy=rand(H*.05,H*.4),ang=rand(15,45),dist=rand(200,400),dur=rand(600,1000);el.style.cssText='left:'+sx+'px;top:'+sy+'px;';document.body.appendChild(el);const rad=ang*Math.PI/180;el.animate([{transform:'translate(0,0)',opacity:1},{transform:'translate('+dist*Math.cos(rad)+'px,'+dist*Math.sin(rad)+'px)',opacity:0}],{duration:dur,easing:'ease-in',fill:'forwards'}).onfinish=()=>el.remove()}
+function sched(){shootStar();setTimeout(sched,rand(4000,12000))}setTimeout(sched,3000);
+
+/* Animate cards on scroll */
+const observer=new IntersectionObserver((entries)=>{entries.forEach(e=>{if(e.isIntersecting){e.target.style.animationPlayState='running'}})},{threshold:.1});
+document.querySelectorAll('.nav-card').forEach(el=>{el.style.animationPlayState='paused';observer.observe(el)});
+</script>
+<script>/*sl-readv2*/(function(){try{if(!localStorage.getItem("sl-migrated-v2")){var rm=[];for(var i=0;i<localStorage.length;i++){var sk=localStorage.key(i);if(sk&&sk.indexOf("sl-read-")===0)rm.push(sk);}rm.forEach(function(sk){localStorage.removeItem(sk)});localStorage.setItem("sl-migrated-v2","1");}document.querySelectorAll("a.nav-card").forEach(function(c){var h=c.getAttribute("href");if(h&&localStorage.getItem("sl-read-"+h))c.classList.add("read");});}catch(e){}})();</script>
+<script src="nav-drawer.js" defer></script>
+<script src="lang.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<script src="theme.js" data-native="light"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Starlight — Помилки здоров'я: Ліжко, подушка й досипання</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Montserrat:wght@100;200;300;400&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{width:100%;min-height:100%;background:#edecf3;font-family:'Montserrat',sans-serif;color:rgba(52,58,94,.85);scroll-behavior:smooth}
+body{min-height:100vh;position:relative;overflow-x:hidden}
+canvas{position:fixed;inset:0;z-index:0}
+.nebula{position:fixed;inset:0;z-index:1;pointer-events:none}
+.nebula::before{content:'';position:absolute;width:70vw;height:70vw;top:50%;left:50%;transform:translate(-50%,-50%);background:radial-gradient(ellipse,rgba(120,160,200,.20) 0%,rgba(80,120,180,.12) 35%,transparent 70%);border-radius:50%;animation:breath 8s ease-in-out infinite alternate}
+.nebula::after{content:'';position:absolute;width:40vw;height:60vw;top:30%;left:60%;transform:translate(-50%,-50%);background:radial-gradient(ellipse,rgba(212,175,110,.16) 0%,transparent 60%);border-radius:50%;animation:breath 11s ease-in-out infinite alternate-reverse}
+@keyframes breath{from{transform:translate(-50%,-50%) scale(1)}to{transform:translate(-50%,-50%) scale(1.15)}}
+
+.content{position:relative;z-index:10;max-width:860px;margin:0 auto;padding:60px 32px 100px}
+.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:72px;opacity:0;animation:riseIn 1s .2s ease forwards}
+.back{font-size:11px;font-weight:400;letter-spacing:0.16em;color:rgba(52,58,94,.75);text-transform:uppercase;text-decoration:none;transition:color .4s;padding-bottom:4px;border-bottom:1px solid transparent}
+.back:hover{color:rgba(52,58,94,.9);border-bottom-color:rgba(52,58,94,.3)}
+.page-logo{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:24px;letter-spacing:.15em;color:transparent;background:linear-gradient(135deg,#8ab0ff,#c8d8ff,#fff,#d4af6e);-webkit-background-clip:text;background-clip:text}
+
+.page-title{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(42px,8vw,72px);letter-spacing:.1em;color:transparent;background:linear-gradient(135deg,#8ab0ff 0%,#c8d8ff 30%,#fff 50%,#d4af6e 70%,#c8d8ff 100%);-webkit-background-clip:text;background-clip:text;text-align:center;margin-bottom:16px;opacity:0;animation:riseIn 1.2s .4s ease forwards}
+.page-subtitle{text-align:center;font-size:12px;font-weight:400;letter-spacing:0.16em;color:rgba(52,58,94,.75);text-transform:uppercase;margin-bottom:64px;opacity:0;animation:riseIn 1s .7s ease forwards}
+
+.divider{display:flex;align-items:center;gap:16px;justify-content:center;margin:48px 0}
+.div-dot{width:3px;height:3px;border-radius:50%;background:rgba(52,58,94,.3)}
+.div-dot.big{width:5px;height:5px;background:rgba(52,58,94,.6);box-shadow:0 0 8px rgba(52,58,94,.3)}
+.div-line{width:60px;height:1px;background:linear-gradient(to right,transparent,rgba(52,58,94,.2),transparent)}
+
+.section{opacity:0;animation:riseIn 1s ease forwards;margin-bottom:56px}
+.section-title{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(24px,4vw,32px);letter-spacing:.08em;color:rgba(36,40,68,1);margin-bottom:24px;position:relative;padding-left:20px}
+.section-title::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:6px;height:6px;border-radius:50%;background:#8ab0ff;box-shadow:0 0 12px #8ab0ff}
+.section p{font-size:15px;font-weight:300;line-height:1.85;color:rgba(36,40,68,.9);margin-bottom:16px}
+.section p a{color:#3f4a9e;text-decoration:none;border-bottom:1px solid rgba(138,176,255,.35)}
+.section p a:hover{color:#3f4a9e}
+
+.hero-quote{text-align:center;padding:40px 20px;margin-bottom:24px;position:relative}
+.hero-quote::before,.hero-quote::after{content:'';position:absolute;left:50%;transform:translateX(-50%);width:80px;height:1px;background:linear-gradient(to right,transparent,rgba(212,175,110,.4),transparent)}
+.hero-quote::before{top:0}.hero-quote::after{bottom:0}
+.hero-text{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(22px,3.6vw,32px);line-height:1.4;color:transparent;background:linear-gradient(135deg,#8ab0ff,#c8d8ff,#fff,#d4af6e);-webkit-background-clip:text;background-clip:text;margin-bottom:18px}
+
+.phrases{display:grid;grid-template-columns:1fr;gap:16px;margin-top:20px}
+.phrase{background:rgba(52,58,94,.06);border:1px solid rgba(52,58,94,.14);border-radius:16px;padding:28px;transition:all .4s;position:relative;overflow:hidden;display:flex;gap:22px;align-items:flex-start}
+.phrase::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent);opacity:0;transition:opacity .4s}
+.phrase:hover{background:rgba(52,58,94,.10);border-color:rgba(52,58,94,.25);transform:translateY(-4px)}
+.phrase:hover::before{opacity:1}
+.phrase-icon{font-size:28px;flex-shrink:0;width:36px;text-align:center}
+.phrase-body{flex:1;min-width:0}
+.phrase-said{font-family:'Cormorant Garamond',serif;font-weight:400;font-style:italic;font-size:17px;line-height:1.5;color:rgba(36,40,68,.92);margin-bottom:12px}
+.reply-label{font-size:12px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:#3c6352;margin-bottom:6px}
+.reply-text{font-size:14px;font-weight:300;line-height:1.75;color:rgba(36,40,68,.9)}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;margin-top:20px}
+.card{background:rgba(52,58,94,.06);border:1px solid rgba(52,58,94,.14);border-radius:16px;padding:28px 24px;transition:all .4s;position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent);opacity:0;transition:opacity .4s}
+.card:hover{background:rgba(52,58,94,.10);border-color:rgba(52,58,94,.25);transform:translateY(-4px)}
+.card:hover::before{opacity:1}
+.card-icon{font-size:28px;margin-bottom:14px;display:block}
+.card-title{font-family:'Cormorant Garamond',serif;font-weight:400;font-size:18px;letter-spacing:.05em;color:rgba(36,40,68,.95);margin-bottom:10px}
+.card-text{font-size:14px;font-weight:300;line-height:1.75;color:rgba(36,40,68,.9)}
+
+.highlight{background:linear-gradient(135deg,rgba(138,176,255,.10),rgba(212,175,110,.07));border:1px solid rgba(138,176,255,.20);border-radius:20px;padding:36px 32px;margin-top:20px;position:relative;overflow:hidden}
+.highlight::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent)}
+.highlight p{font-size:15px;font-weight:300;line-height:1.85;color:rgba(36,40,68,.92);margin:0}
+.highlight em{font-style:normal;color:#7a5410}
+
+.warn{background:linear-gradient(135deg,rgba(178,60,46,.10),rgba(200,120,40,.05));border:1px solid rgba(178,60,46,.26);border-radius:20px;padding:32px 30px;margin-top:20px;position:relative;overflow:hidden}
+.warn::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(178,60,46,.4),transparent)}
+.warn p{font-size:15px;font-weight:300;line-height:1.85;color:rgba(96,44,32,.92);margin:0 0 12px}
+.warn p:last-child{margin-bottom:0}
+.warn em{font-style:normal;color:#9c2f22}
+
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
+.col{border-radius:16px;padding:24px;border:1px solid rgba(52,58,94,.14)}
+.col.bad{background:rgba(180,80,120,.06);border-color:rgba(180,80,120,.18)}
+.col.good{background:rgba(138,176,255,.06);border-color:rgba(138,176,255,.18)}
+.col-label{font-size:11px;font-weight:400;letter-spacing:0.16em;text-transform:uppercase;margin-bottom:14px}
+.col.bad .col-label{color:#242844}
+.col.good .col-label{color:#505b71}
+.col-text{font-family:'Montserrat',sans-serif;font-weight:400;font-style:normal;font-size:15px;line-height:1.75;color:rgba(36,40,68,.9)}
+.col-note{font-size:12px;font-weight:200;line-height:1.8;color:rgba(52,58,94,.85);margin-top:10px}
+@media (max-width:600px){.compare{grid-template-columns:1fr}}
+
+.question-card{background:linear-gradient(135deg,rgba(138,176,255,.08),rgba(212,175,110,.05));border:1px solid rgba(52,58,94,.15);border-radius:20px;padding:44px 36px;margin-top:24px;text-align:center;position:relative;overflow:hidden}
+.question-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(212,175,110,.5),transparent)}
+.question-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.3),transparent)}
+.question-label{font-size:11px;font-weight:400;letter-spacing:0.16em;text-transform:uppercase;color:rgba(52,58,94,.85);margin-bottom:18px}
+.question-main{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(22px,3.4vw,30px);color:transparent;background:linear-gradient(135deg,#8ab0ff,#c8d8ff,#fff,#d4af6e);-webkit-background-clip:text;background-clip:text;line-height:1.3}
+
+.final-quote{text-align:center;padding:50px 20px;margin-top:20px;position:relative}
+.final-quote::before,.final-quote::after{content:'';position:absolute;left:50%;transform:translateX(-50%);width:120px;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.4),transparent)}
+.final-quote::before{top:0}.final-quote::after{bottom:0}
+.final-text{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(18px,2.6vw,24px);line-height:1.6;color:rgba(52,58,94,.88);max-width:620px;margin:0 auto}
+.final-text strong{font-weight:400;color:#7a5410}
+
+@keyframes riseIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.shoot{position:fixed;width:2px;height:2px;background:white;border-radius:50%;z-index:5;pointer-events:none}
+.shoot::after{content:'';position:absolute;top:50%;right:2px;transform:translateY(-50%);width:120px;height:1px;background:linear-gradient(to left,white,transparent)}
+.nav-card.read::after{content:'✓';position:absolute;top:12px;right:12px;width:22px;height:22px;border-radius:50%;background:rgba(212,175,110,.9);color:#080b1a;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;z-index:6;box-shadow:0 0 10px rgba(212,175,110,.5)}
+.read-toggle{display:block;margin:48px auto 0;padding:14px 32px;background:rgba(52,58,94,.06);border:1px solid rgba(52,58,94,.25);border-radius:100px;color:rgba(52,58,94,.8);font-family:'Montserrat',sans-serif;font-size:12px;font-weight:400;letter-spacing:0.14em;text-transform:uppercase;cursor:pointer;transition:all .3s;position:relative;z-index:10}.read-toggle:hover{background:rgba(212,175,110,.1);border-color:rgba(212,175,110,.4);color:rgba(36,40,68,.95)}.read-toggle.active{background:rgba(212,175,110,.18);border-color:rgba(212,175,110,.6);color:#7a5410}
+
+/* sl-light-v1 — світла тема (dark→light) */
+html{color:rgba(52,58,94,.9)!important}
+.page-title,.hero-text,.question-main,.page-logo{background:linear-gradient(135deg,#5261c2,#7a5fbe,#313868,#a9772e,#5f63bd)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
+.section-title{color:#242844!important}
+.section-title::before,.div-dot.big{background:#5261c2!important;box-shadow:0 0 12px rgba(82,97,194,.4)!important}
+.section p a{color:#5a3f9e!important;border-bottom-color:rgba(122,95,190,.45)!important}
+.section p a:hover{color:#3f4a9e!important}
+.highlight em,.final-text strong{color:#7a5410!important}
+.warn em{font-style:normal;color:#9c2f22!important}
+.warn p{color:rgba(96,44,32,.92)!important}
+.card,.phrase{background:rgba(52,58,94,.05)!important;border-color:rgba(52,58,94,.14)!important}
+.card:hover,.phrase:hover{background:rgba(52,58,94,.09)!important;border-color:rgba(52,58,94,.25)!important}
+.card-title{color:#242844!important}.card-text{color:rgba(36,40,68,.9)!important}
+.phrase-icon{color:#7a5410!important}
+.phrase-said{color:#242844!important}
+.reply-text{color:rgba(36,40,68,.92)!important}
+.reply-label{color:#146239!important}
+.highlight{background:linear-gradient(135deg,rgba(82,97,194,.08),rgba(148,103,23,.07))!important;border-color:rgba(52,58,94,.16)!important}
+.highlight p{color:rgba(36,40,68,.9)!important}
+.warn{background:linear-gradient(135deg,rgba(178,60,46,.10),rgba(200,120,40,.05))!important;border-color:rgba(178,60,46,.26)!important}
+.question-card{background:linear-gradient(135deg,rgba(82,97,194,.08),rgba(148,103,23,.06))!important;border-color:rgba(52,58,94,.15)!important}
+.col-label{color:#242844!important}
+.col.bad .col-label{color:#9c2f22!important}
+.col.good .col-label{color:#146239!important}
+.col.good{background:rgba(31,122,77,.07)!important;border-color:rgba(31,122,77,.22)!important}
+.col.bad{background:rgba(178,60,46,.06)!important;border-color:rgba(178,60,46,.20)!important}
+.col-text{color:rgba(36,40,68,.9)!important}
+.col-note{color:rgba(52,58,94,.8)!important}
+.final-text{color:rgba(52,58,94,.9)!important}
+.nebula::before{background:radial-gradient(ellipse,rgba(150,140,220,.16) 0%,rgba(120,150,230,.09) 35%,transparent 70%)!important}
+.nebula::after{background:radial-gradient(ellipse,rgba(220,150,180,.10) 0%,transparent 60%)!important}
+.shoot{background:#7a5fbe!important}
+.shoot::after{background:linear-gradient(to left,#7a5fbe,transparent)!important}
+.read-toggle{color:#4a4f78!important;border-color:rgba(52,58,94,.25)!important}
+.read-toggle:hover{background:rgba(148,103,23,.10)!important;border-color:rgba(148,103,23,.4)!important;color:#2c2c2c!important}
+.read-toggle.active{background:rgba(148,103,23,.16)!important;border-color:rgba(148,103,23,.55)!important;color:#7a5410!important}
+.soft{background:linear-gradient(135deg,rgba(110,200,160,.08),rgba(138,176,255,.05));border:1px solid rgba(110,200,160,.22);border-radius:20px;padding:32px 30px;margin-top:20px;position:relative;overflow:hidden}
+.soft p{font-size:15px;font-weight:300;line-height:1.85;color:#146239;margin:0}
+.soft em{font-style:normal;color:#146239}
+.quote-block{padding:28px 28px;border-left:2px solid rgba(148,103,23,.45);margin:24px 0;background:rgba(212,175,110,.08);border-radius:0 16px 16px 0}
+.quote-block p{font-family:'Cormorant Garamond',serif;font-weight:400;font-style:italic;font-size:18px;line-height:1.6;color:rgba(36,40,68,.94);margin-bottom:10px}
+.qa{font-size:11px;font-weight:400;letter-spacing:0.14em;text-transform:uppercase;color:#7a5410}
+.key-tag{display:inline-block;font-size:9.5px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:#7a5410;background:rgba(212,175,110,.14);border:1px solid rgba(212,175,110,.4);border-radius:100px;padding:3px 10px;margin-left:10px;vertical-align:middle}
+.rule-num{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:15px;color:rgba(52,58,94,.5);margin-right:8px}
+.safin-note{font-size:12.5px;font-weight:300;font-style:italic;color:rgba(52,58,94,.68);margin-top:8px}
+.hero-author{font-size:11px;font-weight:400;letter-spacing:0.18em;text-transform:uppercase;color:rgba(52,58,94,.85);margin-top:18px}
+.reply{margin-top:14px;padding-top:14px;border-top:1px solid rgba(31,122,77,.32)}
+.reply-label{font-family:'Montserrat',sans-serif;font-size:12px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:#146239;margin-bottom:10px}
+.reply-text{font-family:'Montserrat',sans-serif;font-style:normal;font-size:15px;font-weight:400;line-height:1.75;color:rgba(36,40,68,.92)}
+.num-list{display:grid;gap:10px;margin-top:20px}
+.num-row{display:flex;gap:14px;align-items:flex-start;background:rgba(52,58,94,.05);border:1px solid rgba(52,58,94,.13);border-radius:14px;padding:16px 18px}
+.num-badge{flex-shrink:0;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:13px;color:#7a5410;background:rgba(212,175,110,.16);border:1px solid rgba(212,175,110,.45)}
+.num-text{font-size:14.5px;font-weight:300;line-height:1.75;color:rgba(36,40,68,.9)}
+.page-subtitle{text-wrap:balance}
+</style><style>.sl-vocab{display:none}html[data-sl-lang="de"] .sl-vocab{display:block}</style>
+<style>.sl-vocab{display:none}html[data-sl-lang="de"] .sl-vocab{display:block}</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+<div class="nebula"></div>
+
+<div class="content">
+  <div class="header">
+    <a class="back" href="index.html">Home</a>
+    <span class="page-logo">Starlight</span>
+  </div>
+
+  <h1 class="page-title">Ліжко, подушка й досипання</h1>
+  <p class="page-subtitle">Де ставити ліжко, заповіді сну та як триматися, коли не вдається виспатися</p>
+
+  <!-- Hero -->
+  <div class="section" style="animation-delay:.9s">
+    <div class="hero-quote">
+      <div class="hero-text">Сон примхливий і полохливий, але з ним можна знайти спільну мову.</div>
+      <div class="hero-author">Володимир Леві · «Помилки здоров'я»</div>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Де ставити ліжко -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Де ставити ліжко</h2>
+    <p>Розмова про те, як облаштувати місце для сну, триває, і, як у мене водиться, починається з цілком приземлених речей і поступово йде в глибини.</p>
+    <p>Почнімо з електрики. Я переконаний, що прилади навколо нас — і телевізор насамперед — не просто шумлять і блимають, а ще й випромінюють щось не надто корисне. Тому узголів'я ліжка варто відвернути подалі від них: нехай голова, найцінніше, що в нас є на подушці, опиниться якомога далі від джерел цього «фону».</p>
+    <p>Друге — підлога. Вона, виявляється, може бути трішки похилою, а ти можеш не знати про це десятиліттями. Перевірити просто: візьми рівень або, якщо рівня немає, вилий трохи води й подивися, куди вона побіжить. Чому це важливо? Уві сні рідини в тілі трохи «сповзають» туди, куди дозволяє нахил, і спати «під гірку» — не найкраща ідея.</p>
+    <p>Звідси порада: голову краще тримати трохи піднятою — рівно настільки, щоб це було ледь помітно, від пів сантиметра до кількох; якщо треба, підклади щось під ніжки ліжка з боку узголів'я.</p>
+    <p>Третє — розмір і «оточення» ліжка. Добрий сон я пов'язую з відчуттям захищеності: нам спокійніше, коли довкола щось є — стіна, бік, край. Величезне ліжко посеред кімнати, відкрите з усіх боків, на мою думку, налаштовує на неспокій, а от ліжко в кутку, з двома стінами обабіч, — на спокій.</p>
+    <p>А ще як затишно буває загорнутися в ковдру й притулитися спиною до чогось твердого — це ж пам'ять про найперший дім, материнську утробу, де було тісно й тому надійно.</p>
+    <p>І тут згадаю свій улюблений «зір без очей» — здатність усього тіла відчувати простір довкола без жодної участі очей. Уві сні та в темряві це чуття не вимикається: тіло «знає», що поруч — простір чи стіна, небезпека чи захист. Тож спальню треба облаштовувати не лише для очей, а й для шкіри.</p>
+    <div class="highlight"><p><strong>Пояснення:</strong> на мою думку, розташування ліжка (подалі від електроприладів, без нахилу, в затишному кутку) впливає на якість сну, а пояснюю я це відчуттям захищеності та тілесним «відчуттям простору».</p></div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Сон у труні та інші затишності -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Сон у труні та інші затишності</h2>
+    <p>Далі — невеликий відступ, у якому не можу втриматися від усмішки. Є, виявляється, любителі спати в трунах. Один знайомий художник запевняв мене, що труна — річ затишна, як утроба.</p>
+    <p>Відповідаю по-філософськи: до останнього сну ми й так прийдемо, тож квапити події й репетирувати не варто.</p>
+    <p>А якщо серйозно, то найкраща постіль, на мою думку, — це «колиска», схожа на яйце, розрізане вздовж: з округлими краями, у яку тіло лягає, мов у гніздо.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Подушка, матрац і урок мавп -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Подушка, матрац і урок мавп</h2>
+    <p>Щодо подушок я рішучий: м'які й пишні — геть. Голові потрібен невеликий пружний валик, заввишки приблизно з ширину твого плеча, щоб, коли лежиш на боці, шия продовжувала лінію хребта й не вигиналася.</p>
+    <p>Валик, як і матрац, має бути під стать тілу: не м'якший і не твердіший, ніж треба, щільний і «живий», на кшталт того самого плеча. Утім, тут-таки застереження: якщо якась твоя звичка спати не шкодить, ламати її заради теорії не треба.</p>
+    <p>А далі — гарна думка про тварин. Коти, собаки, мавпи обожнюють м'які підстилки, але цілком здатні добре виспатися й на твердому. Люди, які давно розучилися розслаблятися, могли б у них повчитися — того самого вміння, яке не залежить від товщини перини.</p>
+    <p>І зауваж: люди й тварини, які звикли спати на надто м'якому, вдень нерідко стають дратівливими або полохливо-нервовими: світ здається їм надмірно жорстким, от вони й реагують.</p>
+    <div class="highlight"><p><strong>Пояснення:</strong> замість м'якої подушки раджу невисокий щільний валик і нагадую, що вміння розслаблятися важливіше за м'якість постелі.</p></div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Третя заповідь: сну — чисте повітря -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Третя заповідь: сну — чисте повітря</h2>
+    <p>Тут відкриваю вічну суперечку — між «тепловиками» та «свіжовиками». Суперечка ця, жартую, давня, як спальня, і точиться навіть у моїй власній родині. Тому спробую чесно зважити докази обох сторін.</p>
+    <div class="question-card">
+      <div class="question-label">Довід «свіжовиків»</div>
+      <div class="question-main">Задушне повітря заважає нічному відновленню організму, шкодить здоров'ю, особливо дитячому, знижує опірність, псує пам'ять і прискорює старіння.</div>
+    </div>
+    <div class="question-card">
+      <div class="question-label">Довід «тепловиків»</div>
+      <div class="question-main">Незвичний холод — це незручність; якщо він ще й будить серед ночі, то шкодить; а переохолодження та протяг підвищують ризик застуди.</div>
+    </div>
+    <p>І тут із легкою іронією поділюся спостереженням про душу «тепловика». Людина, яка старанно заклеює щілини й зачиняє кватирки, хоче, на мою думку, не так тепла, як замкненості, ізоляції — відчуття «я в схованці, мене не дістануть». Знову утроба, знову повернення в безпечний стан.</p>
+    <div class="highlight"><p>Вихід примирливий: укриватися тепліше, а кватирку чи вікно все-таки прочинити. Найкраще спиться, коли в кімнаті відчувається легкий рух повітря: не потік просто через постіль, а струмінь, що проходить десь осторонь.</p></div>
+    <div class="highlight"><p><strong>Пояснення:</strong> гадаю, потрібен компроміс: тепла ковдра й прочинене вікно, без протягу на того, хто спить; потяг до «герметичності» я пояснюю потребою в безпеці.</p></div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Четверта заповідь: сну — чисте тіло -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Четверта заповідь: сну — чисте тіло</h2>
+    <p>Чистота тут подвійна. Внутрішня важливіша за зовнішню: не варто наїдатися на ніч, хоча легкий перекус перед сном припустимий. А зовнішня — це вечірній ритуал:</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">неспішна прогулянка на свіжому повітрі;</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">легкий самомасаж;</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">тепла ванна.</div></div>
+    </div>
+    <div class="soft"><p><strong>Практика.</strong> Перед сном раджу випити пів склянки теплої води чи трав'яного чаю з лимоном і медом: як на мене, це допомагає «промити» судини й капіляри та сприяє міцному сну.</p></div>
+    <div class="highlight"><p><strong>Пояснення:</strong> у вечірній прогулянці, ванні, легкій вечері та теплому питві я бачу спосіб підготувати тіло до сну.</p></div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- П'ята заповідь: сну — чисту душу -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">П'ята заповідь: сну — чисту душу</h2>
+    <p>Оцю заповідь, зізнаюся, виконати найважче. Чимало віровчень надавали величезного значення вечірній молитві чи спогляданню — перш ніж заплющити очі, слід очистити душу.</p>
+    <p>Але як говорити про це людям, які засинають «зомбично», під телевізійні жахи чи щось іще менш піднесене? Для них такі слова порожні. Щоправда, і зомбі одного разу може отямитися — надія лишається.</p>
+    <p>Тут — віршований фрагмент про сім печаток, звернений до «Малюка». У душі, мовиться в ньому, сплять сім печаток: три бережуть три великі печалі, за трьома іншими — те, що в людини викрадено й запечатано дияволом, а сьома, таємна, може довго нічого не означати; але хто зважиться її зламати, той наважиться забути себе й почати спочатку.</p>
+    <div class="highlight"><p><strong>Пояснення:</strong> п'ята заповідь — про душевну чистоту перед сном; я розумію, що в сучасному житті це важко, і передаю ідею образом «семи печаток» у віршах.</p></div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Сонливі — це майже всі -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Сонливі — це майже всі</h2>
+    <p>Далі — бесіда, яку я так люблю: співрозмовник питає, я відповідаю.</p>
+    <div class="question-card">
+      <div class="question-label">Співрозмовник починає</div>
+      <div class="question-main">На безсоння не скаржуся, зате долає сонливість. Часу бракує, справи та спокуси відбирають його у сну.</div>
+    </div>
+    <p>Відповідаю: ти в чималому товаристві. Кілька років тому я провів власне невелике дослідження серед працюючих людей одного великого міста — не суворо наукове, як і сам розумію, але цікаве.</p>
+    <p>За моєю вибіркою, регулярно висипаються лише двоє з десяти, а решта вісім недосипають. На безсоння чи нестійкий сон скаржиться один із десяти; проблемою це вважає лише один із тринадцяти.</p>
+    <p>Це чимало, але й не надто багато: решта просто звикли. Пристосувалися жити в хронічному недосипі.</p>
+    <div class="question-card">
+      <div class="question-label">Співрозмовник зауважує</div>
+      <div class="question-main">У транспорті повно сплячих — часом навіть стоячи.</div>
+    </div>
+    <p>Так, і це не випадковість. За великого дефіциту сну мозок учиться «добирати своє» й не засинаючи: одні його ділянки сплять, інші працюють, треті роблять і те, і те уривками, по черзі.</p>
+    <p>Недосип при цьому видно по людині — навіть якщо працює вона чудово:</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">несвіже обличчя;</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">жовтуваті білки очей;</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">почервонілі повіки;</div></div>
+      <div class="num-row"><div class="num-badge">•</div><div class="num-text">дрібні зморшки.</div></div>
+    </div>
+    <p>Одні стають при цьому дратівливими й метушливими, інші — загальмованими та похмурими.</p>
+    <div class="highlight"><p><strong>Пояснення:</strong> на мою оцінку, більшість людей хронічно недосипає й пристосовується до цього; мозок ніби досипає шматочками просто вдень.</p></div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Як бадьоритися при недосипі -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Як бадьоритися при недосипі</h2>
+    <p>Тепер практичні пропозиції — способи зберігати бадьорість, доки виспатися не вдається.</p>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">1</div><div class="num-text">Якомога більше дихай свіжим повітрям, воно тонізує. Застереження: після задушливої кімнати свіже повітря інколи, навпаки, наганяє сонливість — це означає, що втома глибока.</div></div>
+      <div class="num-row"><div class="num-badge">2</div><div class="num-text">Щодо їжі: поки не вдалося виспатися, не наїдайся донесхочу. Легке відчуття голоду підтримує тонус мозку, а ситний обід посилює сонливість.</div></div>
+      <div class="num-row"><div class="num-badge">3</div><div class="num-text">Тонізувальні напої: міцна кава й чай можуть зіграти злий жарт — після штучного піднесення неминучий спад, «відмашка маятника». Лимонник і женьшень у великих дозах теж небезпечні.</div></div>
+      <div class="num-row"><div class="num-badge">4</div><div class="num-text">Рух: не варто довго сидіти в одній позі — ходи, пританцьовуй, струшуйся, ворушити пальцями рук і ніг теж корисно. Добре допомагає приємна ритмічна музика.</div></div>
+      <div class="num-row"><div class="num-badge">5</div><div class="num-text">Масажуй руки, плечі, ноги, спину, живіт, поперек, а особливо голову й шию; обличчя можна «розминати» гримасами — від душі.</div></div>
+      <div class="num-row"><div class="num-badge">6</div><div class="num-text">Частіше освіжайся холодною водою: стопи, лікті, шию, долоні, ніздрі, очі, вуха — і поєднуй із масажем.</div></div>
+    </div>
+    <div class="soft"><p><strong>Вправа.</strong> Не рідше ніж раз на дві години мозку потрібен міні-відпочинок — хвилин на три-десять, коли розслабляється все тіло, насамперед обличчя. Втому очей знімають погладжуванням повік і обертанням очних яблук за годинниковою стрілкою та проти неї. А якщо заодно розслабити щелепи, можна швидко ввійти в самокерований аутогіпнотичний стан — на хвилину чи лише на кілька секунд.</p></div>
+    <p>Таке коротке «відключення», на мою думку, замінює годину-дві сну. Це знають із досвіду вартові на посту й матері, які годують немовлят.</p>
+    <div class="highlight"><p><strong>Пояснення:</strong> пропоную набір прийомів — повітря, легка їжа, рух, масаж, холодна вода, короткі паузи на розслаблення, — які, як на мене, допомагають триматися без сну.</p></div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Хитрий подвиг — вчасно лягти -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Хитрий подвиг — вчасно лягти</h2>
+    <div class="question-card">
+      <div class="question-label">Читач питає</div>
+      <div class="question-main">А чи треба взагалі висипатися?</div>
+    </div>
+    <p>Скільки сну потрібно, найкраще знає мозок, його «маятник» тонусу. Позбавити мозок сну так само важко, як із власної волі зупинити серце. Красти сон заради неспання шкідливо; але кілька безсонних ночей — ще не катастрофа, тож не панікуй.</p>
+    <p>Добровольцям у дослідах для повного відновлення вистачало одного довгого сну — годин на десять-дванадцять.</p>
+    <p>Доза й режим сну в кожного свої і в однієї людини змінюються — з віком, кліматом, порою року, погодою, роботою, харчуванням, настроєм. Речовини теж часом діють на сон парадоксально.</p>
+    <p>Ось про мене: міцна кава якийсь час була для мене снодійним, коли я зловживав нею як засобом бадьорості. Спершу я засмутився, а потім подякував своєму мозку — за винахідливість.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Запитання й відповіді -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Запитання й відповіді</h2>
+    <div class="question-card">
+      <div class="question-label">Чи виключаю я снодійні з практики?</div>
+      <div class="question-main">Ні. Після важких травм, при глибокій депресії, за вікових змін мозку без заспокійливих і снодійних часом не обійтися; вранці іноді потрібні м'які стимулятори — на кшталт кави чи міцного чаю, — щоб «налагодити добовий маятник».</div>
+    </div>
+    <p>Але все це, підкреслюю, не скасовує опанування розслаблення й медитацій — зокрема й для того, щоб краще давати раду ризику залежності від ліків.</p>
+    <div class="question-card">
+      <div class="question-label">Чи можна заснути зусиллям волі, якщо зовсім не хочеться?</div>
+      <div class="question-main">Ні: як не накажеш серцю битися інакше й не керуєш за наказом іншими функціями тіла, так і не змусиш себе заснути. Якщо внутрішньої готовності немає, примусити може тільки «груба хімія».</div>
+    </div>
+    <div class="question-card">
+      <div class="question-label">А гіпноз?</div>
+      <div class="question-main">Навіювані люди можуть із неспання перейти в глибокий загальмований стан, зовні схожий на сон. Але біоструми мозку показують: це не сон. Лише приблизно в одного з п'яти гіпнотичний сон переходить у природний, зі сновидіннями.</div>
+    </div>
+    <div class="highlight"><p>Сон примхливий і полохливий, але з ним можна знайти спільну мову. Навчившись розслаблятися, людина може частково замінювати сон глибоким відпочинком.</p></div>
+    <div class="question-card">
+      <div class="question-label">Що означає «лягати вчасно» — чи обов'язково в один і той самий час?</div>
+      <div class="question-main">Бажано, але коливання припустимі: сьогодні о десятій, завтра о дванадцятій.</div>
+    </div>
+    <p>Якщо ввечері тебе хилить на сон — через те, що ти «жайворонок», чи просто від сильної втоми, — наберися рішучості кинути недороблені справи й думки та просто відключитися. Стане в пригоді давня формула — «покладімо турботи свої на Бога».</p>
+    <div class="question-card">
+      <div class="question-label">Що робити, коли доводиться себе пересилювати?</div>
+      <div class="question-main">Придивися до свого дня: там напевно знайдуться «щілинки» для короткого сну чи бодай розслаблення.</div>
+    </div>
+    <p>Важливіша не кількість сну, а його якість, тобто наскільки і як мозок встигає відновити свої тонусні механізми.</p>
+    <div class="highlight"><p><strong>Пояснення:</strong> на мою думку, мозок сам регулює потребу в сні, заснути зусиллям волі не можна, а найважливіша якість відпочинку; снодійних я не відкидаю, але вище ставлю вміння розслаблятися.</p></div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <!-- Сова, жайворонок і наполегливість -->
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Сова, жайворонок і наполегливість</h2>
+    <p>Якщо під вечір тонус росте, а думки й бажання починають роїтися, — ти «сова». Це не біда, поки не треба рано вставати. Якщо ж доводиться, можна кілька днів уперто підніматися рано — і тоді, обіцяю, в тобі, дивись, і прокинеться жайворонок.</p>
+    <div class="highlight"><p><strong>Пояснення:</strong> ритм «сови», на мою думку, можна трохи перебудувати наполегливою практикою раннього вставання.</p></div>
+    <div class="final-quote">
+      <div class="final-text">Головне — не кількість сну, а те, наскільки добре мозок встигає відновитися.</div>
+    </div>
+  </div>
+
+  <div class="sl-vocab" lang="de">
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <div class="section" style="animation-delay:.9s">
+    <h2 class="section-title">Top-Wörter dieser Lektion</h2>
+    <div class="num-list">
+      <div class="num-row"><div class="num-badge">1</div><div class="num-text"><strong>das Kissen, -</strong> <button type="button" class="sl-say" data-a="w-7c2a8c544d3e s-7fa7a5b85405" aria-label="Anhören: das Kissen" aria-pressed="false">🔊</button> — <span lang="uk">подушка</span><br>Mein Kissen ist weich und ziemlich flach.</div></div>
+      <div class="num-row"><div class="num-badge">2</div><div class="num-text"><strong>die Geborgenheit</strong> <button type="button" class="sl-say" data-a="w-4b3ed1052bbf s-cd787071b245" aria-label="Anhören: die Geborgenheit" aria-pressed="false">🔊</button> — <span lang="uk">захищеність, затишок</span><br>Bei meiner Oma fühle ich Wärme und Geborgenheit.</div></div>
+      <div class="num-row"><div class="num-badge">3</div><div class="num-text"><strong>die Wirbelsäule, -n</strong> <button type="button" class="sl-say" data-a="w-e4310538c8b9 s-861badfa3356" aria-label="Anhören: die Wirbelsäule" aria-pressed="false">🔊</button> — <span lang="uk">хребет</span><br>Ein guter Stuhl stützt beim Lernen die Wirbelsäule.</div></div>
+      <div class="num-row"><div class="num-badge">4</div><div class="num-text"><strong>der Schlafmangel</strong> <button type="button" class="sl-say" data-a="w-4717b159bc57 s-56ddf9b9e6c1" aria-label="Anhören: der Schlafmangel" aria-pressed="false">🔊</button> — <span lang="uk">недосип</span><br>Schlafmangel macht das Lernen viel schwerer.</div></div>
+      <div class="num-row"><div class="num-badge">5</div><div class="num-text"><strong>munter</strong> <button type="button" class="sl-say" data-a="w-d3dbe4638b49 s-286c13c52ba2" aria-label="Anhören: munter" aria-pressed="false">🔊</button> — <span lang="uk">бадьорий</span><br>Nach dem Spaziergang bin ich wieder ganz munter.</div></div>
+      <div class="num-row"><div class="num-badge">6</div><div class="num-text"><strong>die Zugluft</strong> <button type="button" class="sl-say" data-a="w-07e8a7d67379 s-27124061a1f2" aria-label="Anhören: die Zugluft" aria-pressed="false">🔊</button> — <span lang="uk">протяг</span><br>Bei Zugluft bekomme ich leicht Halsschmerzen.</div></div>
+      <div class="num-row"><div class="num-badge">7</div><div class="num-text"><strong>die Widerstandskraft</strong> <button type="button" class="sl-say" data-a="w-8a7a6dec513d s-b175d9f0a9ff" aria-label="Anhören: die Widerstandskraft" aria-pressed="false">🔊</button> — <span lang="uk">опірність організму</span><br>Schlaf und Bewegung stärken die Widerstandskraft.</div></div>
+      <div class="num-row"><div class="num-badge">8</div><div class="num-text"><strong>die Erholung</strong> <button type="button" class="sl-say" data-a="w-8c6df835bcf4 s-349273ffe32f" aria-label="Anhören: die Erholung" aria-pressed="false">🔊</button> — <span lang="uk">відпочинок, відновлення</span><br>Nach der Prüfung brauche ich ein Wochenende zur Erholung.</div></div>
+      <div class="num-row"><div class="num-badge">9</div><div class="num-text"><strong>gereizt</strong> <button type="button" class="sl-say" data-a="w-9ff29773aab7 s-af3944ab4909" aria-label="Anhören: gereizt" aria-pressed="false">🔊</button> — <span lang="uk">роздратований</span><br>Ohne eine Pause werde ich schnell gereizt.</div></div>
+      <div class="num-row"><div class="num-badge">10</div><div class="num-text"><strong>die Bereitschaft</strong> <button type="button" class="sl-say" data-a="w-71e681c7071a s-10fd369943a0" aria-label="Anhören: die Bereitschaft" aria-pressed="false">🔊</button> — <span lang="uk">готовність</span><br>Seine Bereitschaft zu helfen macht ihn bei allen beliebt.</div></div>
+    </div>
+  </div>
+  </div>
+
+</div>
+<script>
+const canvas=document.getElementById('stars'),ctx=canvas.getContext('2d');
+let W,H,stars=[],mx=0,my=0;
+function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight}
+resize();window.addEventListener('resize',()=>{resize();build()});
+function rand(a,b){return a+Math.random()*(b-a)}
+function build(){stars=[];const N=Math.floor(W*H/1800);for(let i=0;i<N;i++)stars.push({x:rand(0,W),y:rand(0,H),r:rand(.2,1.6),ts:rand(.004,.018),to:rand(0,Math.PI*2),b:rand(.3,1),col:Math.random()<.15?'#b9b7d6':Math.random()<.1?'#d7c9a4':'#b4bdd8',px:rand(.01,.06)})}
+build();
+document.addEventListener('mousemove',e=>{mx=(e.clientX/W-.5)*2;my=(e.clientY/H-.5)*2});
+let t=0;
+function draw(){ctx.clearRect(0,0,W,H);t+=.016;stars.forEach(s=>{const tw=.5+.5*Math.sin(t*s.ts*60+s.to),a=s.b*(.3+.7*tw),px=s.x+mx*s.px*W*.02,py=s.y+my*s.px*H*.02;ctx.beginPath();ctx.arc(px,py,s.r,0,Math.PI*2);ctx.fillStyle=s.col;ctx.globalAlpha=a;ctx.fill();ctx.globalAlpha=1});requestAnimationFrame(draw)}draw();
+function shootStar(){const el=document.createElement('div');el.className='shoot';const sx=rand(W*.1,W*.9),sy=rand(H*.05,H*.4),ang=rand(15,45),dist=rand(200,400),dur=rand(600,1000);el.style.cssText='left:'+sx+'px;top:'+sy+'px;';document.body.appendChild(el);const rad=ang*Math.PI/180;el.animate([{transform:'translate(0,0)',opacity:1},{transform:'translate('+dist*Math.cos(rad)+'px,'+dist*Math.sin(rad)+'px)',opacity:0}],{duration:dur,easing:'ease-in',fill:'forwards'}).onfinish=()=>el.remove()}
+function sched(){shootStar();setTimeout(sched,rand(4000,12000))}setTimeout(sched,3000);
+</script>
+<script>/*sl-readv2*/(function(){try{if(!localStorage.getItem("sl-migrated-v2")){var rm=[];for(var i=0;i<localStorage.length;i++){var sk=localStorage.key(i);if(sk&&sk.indexOf("sl-read-")===0)rm.push(sk);}rm.forEach(function(sk){localStorage.removeItem(sk)});localStorage.setItem("sl-migrated-v2","1");}document.querySelectorAll("a.nav-card").forEach(function(c){var h=c.getAttribute("href");if(h&&localStorage.getItem("sl-read-"+h))c.classList.add("read");});var k=location.pathname.split("/").pop();if(k&&k!=="index.html"&&k!==""){var content=document.querySelector(".content");if(content){var key="sl-read-"+k;var btn=document.createElement("button");btn.className="read-toggle";var update=function(){var isRead=!!localStorage.getItem(key);btn.textContent=isRead?"✓ Прочитано":"Позначити прочитаним";btn.classList.toggle("active",isRead);};btn.onclick=function(){if(localStorage.getItem(key))localStorage.removeItem(key);else localStorage.setItem(key,Date.now());update();};update();content.appendChild(btn);}}}catch(e){}})();</script>
+<script src="nav-drawer.js" defer></script>
+<script src="lang.js" defer></script>
+</body>
+</html>

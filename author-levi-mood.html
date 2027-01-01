@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<script src="theme.js" data-native="light"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Starlight — Не тільки депресія</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Montserrat:wght@100;200;300;400&display=swap" rel="stylesheet">
+<style>
+html{width:100%;min-height:100%;background:#edecf3;font-family:'Montserrat',sans-serif;scroll-behavior:smooth}
+*{margin:0;padding:0;box-sizing:border-box}
+body{min-height:100vh;position:relative;overflow-x:hidden}
+canvas{position:fixed;inset:0;z-index:0}
+.nebula{position:fixed;inset:0;z-index:1;pointer-events:none}
+.nebula::before{content:'';position:absolute;width:70vw;height:70vw;top:50%;left:50%;transform:translate(-50%,-50%);background:radial-gradient(ellipse,rgba(80,60,180,.28) 0%,rgba(40,80,200,.16) 35%,transparent 70%);border-radius:50%;animation:breath 8s ease-in-out infinite alternate}
+.nebula::after{content:'';position:absolute;width:40vw;height:60vw;top:30%;left:60%;transform:translate(-50%,-50%);background:radial-gradient(ellipse,rgba(180,80,120,.16) 0%,transparent 60%);border-radius:50%;animation:breath 11s ease-in-out infinite alternate-reverse}
+@keyframes breath{from{transform:translate(-50%,-50%) scale(1)}to{transform:translate(-50%,-50%) scale(1.15)}}
+.nav-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px}
+.nav-card{background:rgba(52,58,94,.10);border:1px solid rgba(52,58,94,.22);border-radius:20px;padding:32px 28px;text-decoration:none;transition:all .4s;position:relative;overflow:hidden;display:flex;flex-direction:column;gap:12px;opacity:0;animation:riseIn .8s ease forwards;box-shadow:0 4px 24px rgba(0,0,0,.3),inset 0 1px 0 rgba(52,58,94,.08)}
+.nav-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(138,176,255,.5),transparent);opacity:1;transition:opacity .4s}
+.nav-card:hover{background:rgba(52,58,94,.16);border-color:rgba(52,58,94,.35);transform:translateY(-6px);box-shadow:0 8px 32px rgba(0,0,0,.4),0 0 20px rgba(138,176,255,.08),inset 0 1px 0 rgba(52,58,94,.12)}
+.nav-card:hover::before{opacity:1}
+.nav-card:hover .nav-card-title{color:#fff}
+.nav-card:hover .nav-card-arrow{opacity:1;transform:translateX(4px)}
+.nav-card:nth-child(1){animation-delay:.05s}
+.nav-card:nth-child(2){animation-delay:.1s}
+.nav-card:nth-child(3){animation-delay:.15s}
+.nav-card:nth-child(4){animation-delay:.2s}
+.nav-card:nth-child(5){animation-delay:.25s}
+.nav-card:nth-child(6){animation-delay:.3s}
+.nav-card:nth-child(7){animation-delay:.35s}
+.nav-card:nth-child(8){animation-delay:.4s}
+.nav-card:nth-child(9){animation-delay:.45s}
+.nav-card:nth-child(10){animation-delay:.5s}
+.nav-card:nth-child(n+11){animation-delay:.55s}
+.nav-card-emoji{font-size:32px;margin-bottom:4px}
+.nav-card-top{display:flex;align-items:center;justify-content:space-between}
+.nav-card-title{font-family:'Cormorant Garamond',serif;font-weight:400;font-size:22px;letter-spacing:.05em;color:#fff;transition:color .4s}
+.nav-card-arrow{font-size:14px;color:rgba(52,58,94,.85);opacity:.5;transition:all .4s;font-weight:200}
+.nav-card-desc{font-size:12px;font-weight:300;line-height:1.7;color:rgba(52,58,94,.75)}
+.nav-card-more{align-self:flex-start;margin-top:2px;padding:5px 13px;border-radius:100px;background:rgba(122,95,190,.10);border:1px solid rgba(122,95,190,.28);font-size:11px;font-weight:400;letter-spacing:0.16em;text-transform:uppercase;color:#3f4a9e;transition:all .4s}
+.nav-card:hover .nav-card-more{background:rgba(122,95,190,.18);border-color:rgba(122,95,190,.5)}
+/* Divider */
+.divider{display:flex;align-items:center;gap:16px;justify-content:center;margin:48px 0}
+.div-dot{width:3px;height:3px;border-radius:50%;background:rgba(52,58,94,.3)}
+.div-dot.big{width:5px;height:5px;background:rgba(52,58,94,.6);box-shadow:0 0 8px rgba(52,58,94,.3)}
+.div-line{width:60px;height:1px;background:linear-gradient(to right,transparent,rgba(52,58,94,.2),transparent)}
+/* Footer */
+.sig{text-align:center;padding:40px 0 60px;position:relative;z-index:10;display:flex;align-items:center;gap:16px;justify-content:center}
+.sig-line{width:40px;height:1px;background:rgba(52,58,94,.15)}
+.sig-text{font-size:11px;font-weight:400;letter-spacing:0.16em;color:#242844;text-transform:uppercase;white-space:nowrap}
+@keyframes riseIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.shoot{position:fixed;width:2px;height:2px;background:white;border-radius:50%;z-index:5;pointer-events:none}
+.shoot::after{content:'';position:absolute;top:50%;right:2px;transform:translateY(-50%);width:120px;height:1px;background:linear-gradient(to left,white,transparent)}
+.nav-card.read::after{content:'✓';position:absolute;top:12px;right:12px;width:22px;height:22px;border-radius:50%;background:rgba(212,175,110,.9);color:#080b1a;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;z-index:6;box-shadow:0 0 10px rgba(212,175,110,.5)}
+/* sl-light-v1 — світла тема */
+html{color:rgba(52,58,94,.9)!important}
+.nav-card-title,.nav-card:hover .nav-card-title{color:#242844!important}
+.nav-card-arrow{color:rgba(52,58,94,.85)!important}
+.nebula::before{background:radial-gradient(ellipse,rgba(150,140,220,.16) 0%,rgba(120,150,230,.09) 35%,transparent 70%)!important}
+.nebula::after{background:radial-gradient(ellipse,rgba(220,150,180,.10) 0%,transparent 60%)!important}
+.shoot{background:#7a5fbe!important}.shoot::after{background:linear-gradient(to left,#7a5fbe,transparent)!important}
+.content{position:relative;z-index:10;max-width:960px;margin:0 auto;padding:60px 32px 100px}
+.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:72px;opacity:0;animation:riseIn 1s .2s ease forwards}
+.back{font-size:11px;font-weight:400;letter-spacing:0.16em;color:rgba(52,58,94,.75);text-transform:uppercase;text-decoration:none;transition:color .4s;padding-bottom:4px;border-bottom:1px solid transparent}
+.back:hover{color:rgba(52,58,94,.9);border-bottom-color:rgba(52,58,94,.3)}
+.page-logo{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:24px;letter-spacing:.15em;color:transparent;background:linear-gradient(135deg,#8ab0ff,#c8d8ff,#fff,#d4af6e);-webkit-background-clip:text;background-clip:text}
+.page-title{font-family:'Cormorant Garamond',serif;font-weight:300;font-style:italic;font-size:clamp(42px,8vw,72px);letter-spacing:.1em;color:transparent;background:linear-gradient(135deg,#8ab0ff 0%,#c8d8ff 30%,#fff 50%,#d4af6e 70%,#c8d8ff 100%);-webkit-background-clip:text;background-clip:text;text-align:center;margin-bottom:16px;opacity:0;animation:riseIn 1.2s .4s ease forwards}
+.page-subtitle{text-align:center;font-size:12px;font-weight:400;letter-spacing:0.16em;color:rgba(52,58,94,.75);text-transform:uppercase;margin-bottom:64px;opacity:0;animation:riseIn 1s .7s ease forwards}
+.intro{opacity:0;animation:riseIn 1s .9s ease forwards;margin-bottom:64px;text-align:center;max-width:680px;margin-left:auto;margin-right:auto}
+.intro p{font-size:14px;font-weight:200;line-height:1.9;color:rgba(52,58,94,.82);margin-bottom:14px}
+.page-title,.hero-text,.question-main,.page-logo{background:linear-gradient(135deg,#5261c2,#7a5fbe,#313868,#a9772e,#5f63bd)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
+.section{margin-bottom:8px}
+.section-title{font-family:'Cormorant Garamond',serif;font-weight:400;font-style:italic;font-size:clamp(24px,4vw,32px);letter-spacing:.06em;color:#242844;margin-bottom:6px;position:relative;padding-left:20px;line-height:1.25}
+.section-title::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:6px;height:6px;border-radius:50%;background:#5261c2;box-shadow:0 0 12px rgba(82,97,194,.4)}
+.category-label{font-size:11px;font-weight:400;letter-spacing:.16em;color:rgba(52,58,94,.78);text-transform:uppercase;margin:0 0 20px 20px;line-height:1.7}
+.section .nav-grid{margin-top:0}
+.jump{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 auto 48px;max-width:820px}
+.jump a{font-size:12px;font-weight:400;letter-spacing:.04em;color:#3f4a9e;text-decoration:none;padding:6px 14px;border-radius:100px;background:rgba(122,95,190,.10);border:1px solid rgba(122,95,190,.28);transition:all .3s}
+.jump a:hover{background:rgba(122,95,190,.18);border-color:rgba(122,95,190,.5)}
+@media(max-width:560px){.content{padding:40px 20px 80px}.header{margin-bottom:48px}.category-label{margin-left:0}.section-title{padding-left:16px}.jump{margin-bottom:36px}}
+</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+<div class="nebula"></div>
+
+<div class="content">
+  <div class="header">
+    <a class="back" href="index.html">Home</a>
+    <span class="page-logo">Starlight</span>
+  </div>
+
+  <h1 class="page-title">Не тільки депресія</h1>
+  <p class="page-subtitle">Настрій, депресія, залежності й любовний біль</p>
+
+  <div class="intro">
+    <p>Звідки береться настрій і чим від нього відрізняється депресія, чому смуток буває в дітей, як залежність і нещасливе кохання крадуть радість — і що повертає її. За книжкою «Не тільки депресія: полювання за настроєм» Володимира Леві.</p>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <div class="section" id="b1">
+    <h2 class="section-title"><span class="sl-emo">🌊</span> Океан настроїв</h2>
+    <p class="category-label">Що таке настрій і де починається депресія</p>
+    <div class="nav-grid">
+      <a class="nav-card" href="mood-voyage.html">
+        <div class="nav-card-emoji">⛵</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Рятувальний корабель</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Рятувальний корабель в океані настроїв: право на незалежний настрій, «третій берег» депресії та знайомство з двома попутниками</div>
+      </a>
+      <a class="nav-card" href="mood-ocean.html">
+        <div class="nav-card-emoji">🌊</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Океан настроїв</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Що таке настрій, чому він залежить від погоди і як на слові «депресія» роблять великий бізнес — розмова втрьох за чаєм на кухні</div>
+      </a>
+      <a class="nav-card" href="mood-borders.html">
+        <div class="nav-card-emoji">🗺️</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Не все те депресія</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Чим депресія відрізняється від хандри, як її видають обличчя й голос і чому настрої можна малювати, як карту островів</div>
+      </a>
+      <a class="nav-card" href="mood-curtain.html">
+        <div class="nav-card-emoji">🎭</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Чорна завіса</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Ендогенна депресія як «чорна завіса»: коли їжа втрачає смак, чим закінчилася історія пацієнтки Р. і чому заїдати тугу марно</div>
+      </a>
+      <a class="nav-card" href="mood-antonina.html">
+        <div class="nav-card-emoji">✉️</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Лист Антоніни</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Як відокремитися від депресії, чому сльози — добрий знак, які малі кроки допомагають її перечекати і що написав Андрій згодом</div>
+      </a>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <div class="section" id="b2">
+    <h2 class="section-title"><span class="sl-emo">🎼</span> Характери й листи</h2>
+    <p class="category-label">Типи за Кречмером, Мишко, Таня й Обломов</p>
+    <div class="nav-grid">
+      <a class="nav-card" href="mood-kretschmer.html">
+        <div class="nav-card-emoji">🎼</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Соната Кречмера</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Як народ малює чортів, хто в Кречмера шизотимік і циклотимік і чому навіть найточніші типи не замінять живої людини</div>
+      </a>
+      <a class="nav-card" href="mood-bear.html">
+        <div class="nav-card-emoji">🧸</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Портрет Мишка</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Друг дитинства Мишко — синтонний пікнік за Кречмером: добродушний, лінькуватий і вірний. Його спади, «плюш» і піднесення та лист Тетяни</div>
+      </a>
+      <a class="nav-card" href="mood-tanya.html">
+        <div class="nav-card-emoji">🌱</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Листи Тані</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Лист Тані: усмішка на роботі й «квартира-підвал» удома. Відповідь про приховану депресію, самозвинувачення і як прийняти себе без війни</div>
+      </a>
+      <a class="nav-card" href="mood-doctors.html">
+        <div class="nav-card-emoji">🚶</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Цілитель Рух і Цілитель Хім</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Рух проти застою — від легкого поворуху до танців. Ліки — помічник під наглядом фахівця. А замість війни з собою: прийняти, вивчати, оживляти</div>
+      </a>
+      <a class="nav-card" href="mood-oblomov.html">
+        <div class="nav-card-emoji">🛏️</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Як лікувати Обломова</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Обломов як взірець депресивного складу, полярна ніч і білка, «співдосвід» помічника та зустрічна сповідь — шлях, що лікує обох</div>
+      </a>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <div class="section" id="b3">
+    <h2 class="section-title"><span class="sl-emo">🏝️</span> Дитячі депресії</h2>
+    <p class="category-label">Як сумують діти і як їм допомогти</p>
+    <div class="nav-grid">
+      <a class="nav-card" href="mood-child.html">
+        <div class="nav-card-emoji">🏝️</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Острови дитячих депресій</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Морська карта Островів Болю, нічний плач у Корчака й поняття «психалгія»: чим душевний біль відрізняється від депресії</div>
+      </a>
+      <a class="nav-card" href="mood-psychalgia.html">
+        <div class="nav-card-emoji">💔</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Коли болить душа</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Досліди з мозком і образ «пекла», психалгія та нечутливість, страх трирічної Соні й чому дорослі не помічають дитячого болю</div>
+      </a>
+      <a class="nav-card" href="mood-kindergarten.html">
+        <div class="nav-card-emoji">🧩</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Дитсадок чи депсадок?</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Перша депресія в евакуаційному інтернаті, ехо-механізм туги, маленька Маша в садку та гасло для мами: «Пристань до себе!»</div>
+      </a>
+      <a class="nav-card" href="mood-snowqueen.html">
+        <div class="nav-card-emoji">❄️</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Як зцілити Снігову королеву</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Пані Інь і пан Ян сперечаються про дитячий біль, а семирічний Кирило, що зарисовував очі, відтає від тепла, малюнків та обіймів</div>
+      </a>
+      <a class="nav-card" href="mood-memo.html">
+        <div class="nav-card-emoji">📝</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Пам'ятка про настрій</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Море залежностей, пам'ятка про хиткий настрій, полювання, де кожен і мисливець, і дичина, та право людини на добрий настрій</div>
+      </a>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <div class="section" id="b4">
+    <h2 class="section-title"><span class="sl-emo">🚭</span> Море залежностей</h2>
+    <p class="category-label">Тютюн, алкоголь, наркотики й епоха</p>
+    <div class="nav-grid">
+      <a class="nav-card" href="mood-tobacco.html">
+        <div class="nav-card-emoji">🚬</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Чи тільки тютюн?</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Галя воює з сигаретами чоловіка, а ОК, ДС і ВЛ шукають, що ховається за димом: провина, ревнощі, співзалежність і закон збереження бяк</div>
+      </a>
+      <a class="nav-card" href="mood-alconauts.html">
+        <div class="nav-card-emoji">🍷</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Алконавти на дроті</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Два вірші про запій і «зав'язку», розбір утрьох і лист Івана, який шукає новий сенс: почати варто зі світлих спогадів</div>
+      </a>
+      <a class="nav-card" href="mood-whitedeath.html">
+        <div class="nav-card-emoji">⚠️</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Марш білої смерті</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Марш білої смерті: скільки людей у наркотичній пастці, чому ціпеніє суспільство, сповідь Валентина та п'ять опор, щоб вибратися</div>
+      </a>
+      <a class="nav-card" href="mood-degeneration.html">
+        <div class="nav-card-emoji">🌍</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Епоха виродження?</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Прогноз для Валентина, море залежностей і давнє питання, чи здатне суспільство тримати зло в берегах</div>
+      </a>
+      <a class="nav-card" href="mood-vampire.html">
+        <div class="nav-card-emoji">🧛</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Залежнісний вампір</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Відчуження, яке штовхає в залежність, засоби для піднесення духу й зізнання: як допомога друга ледь не стала вампіризмом</div>
+      </a>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <div class="section" id="b5">
+    <h2 class="section-title"><span class="sl-emo">💔</span> Любовний вир</h2>
+    <p class="category-label">Листи про розрив і жонглотерапія</p>
+    <div class="nav-grid">
+      <a class="nav-card" href="mood-lovepain.html">
+        <div class="nav-card-emoji">🌀</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Любовний вир</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Любобіль, лист Анель, три прості помічники — прогулянки, легка їжа, нова обстановка — і головний цілитель: Час</div>
+      </a>
+      <a class="nav-card" href="mood-letters-love.html">
+        <div class="nav-card-emoji">💌</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Листи про любов</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Два листи про любовний біль, чоловічий і жіночий, перший урок жонглювання та замовляння, щоб забути кривду</div>
+      </a>
+      <a class="nav-card" href="mood-bros-lov.html">
+        <div class="nav-card-emoji">🍊</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Кинь-Лови</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Жонглерський норматив, мандарин і арифметика падінь, а ще лист, у якому жінка йде не до іншого, а до себе</div>
+      </a>
+      <a class="nav-card" href="mood-juggle.html">
+        <div class="nav-card-emoji">🤹</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Жонглотерапія: урок другий</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Другий урок жонглювання: вправи «Перекид» і «Дуга», жарти про стелю особистості та як ДС пережив свій біль</div>
+      </a>
+      <a class="nav-card" href="mood-holes.html">
+        <div class="nav-card-emoji">🕳️</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Внутрішні діри</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Гаманець у підкладці вчить шукати загублену волю всередині, а лист Георгія про багаторічну любовну залежність — не звужувати життя до однієї людини</div>
+      </a>
+      <a class="nav-card" href="mood-boats.html">
+        <div class="nav-card-emoji">🛶</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Любовні човни</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Листи Лєни й Микити показують одужання від любовної залежності: маленькі дії, сльози, а потім нова повага до власного шляху</div>
+      </a>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <div class="section" id="b6">
+    <h2 class="section-title"><span class="sl-emo">😄</span> Хто краде настрій</h2>
+    <p class="category-label">Живий антидепресант, норма й ролі</p>
+    <div class="nav-grid">
+      <a class="nav-card" href="mood-thieves.html">
+        <div class="nav-card-emoji">🦝</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Хто краде настрій</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Хто змалку забороняє нам почуття і як пацієнт, що сміявся без упину, став «живим антидепресантом» для цілого відділення</div>
+      </a>
+      <a class="nav-card" href="mood-endorphin.html">
+        <div class="nav-card-emoji">😄</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Ендорфін Іванович</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Як виписали Оглобліна, чому «сміхотрон» виявився вигадкою і де кінчається особливий темперамент та починається хвороба</div>
+      </a>
+      <a class="nav-card" href="mood-norm.html">
+        <div class="nav-card-emoji">💃</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Норма й пісенька</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Межа норми й патології, «Ау-пісенька», жонглерська «Дуга-Перекид» і чому в одних настрій стійкий, а в інших мінливий</div>
+      </a>
+      <a class="nav-card" href="mood-role.html">
+        <div class="nav-card-emoji">🎬</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Роль і біль</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Від Руффіна з XVII століття до кота на повідку та п'єси «Роль і біль»: за веселим фасадом іноді ховається порожнеча</div>
+      </a>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="div-dot"></div><div class="div-line"></div>
+    <div class="div-dot big"></div><div class="div-line"></div>
+    <div class="div-dot"></div>
+  </div>
+
+  <div class="section" id="b7">
+    <h2 class="section-title"><span class="sl-emo">🏕️</span> Острів Халявін</h2>
+    <p class="category-label">Стихіатр, коти, вірші й прощання</p>
+    <div class="nav-grid">
+      <a class="nav-card" href="mood-stichiater.html">
+        <div class="nav-card-emoji">🏕️</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Острів Халявін</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Фрегат «Цинциннат» сідає на мілину біля острова стихіатра Халявіна: перепустка-імпровізація, самобранка й жарти про пошуки себе</div>
+      </a>
+      <a class="nav-card" href="mood-museum.html">
+        <div class="nav-card-emoji">🏛️</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Музей Халявіна</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Під паркетом бібліотеки ховалися старі дрібниці й лист до сторожа Халявіна, а півень Петрович на флагштоку вчить самоповаги</div>
+      </a>
+      <a class="nav-card" href="mood-cats.html">
+        <div class="nav-card-emoji">🐈</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Кототерапія</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Мухи творчості, вірші про самотність, «Апологія Свині» й кіт Нахвостодоносор: гумор і кототерапія проти туги</div>
+      </a>
+      <a class="nav-card" href="mood-whiskers.html">
+        <div class="nav-card-emoji">🐱</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Щастя номер один</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Кіт повчає людей, наївна щирість руйнує шлюб, а кохання стає танцем довіри та свободи — і стихіатр плаче над тортом</div>
+      </a>
+      <a class="nav-card" href="mood-bottles.html">
+        <div class="nav-card-emoji">🍾</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Шторм і пляшки з листами</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Лотерея з пиріжків, шторм і стіна води, порятунок на спинах дельфінів і листи в пляшках — так прощаються з другом на острові</div>
+      </a>
+      <a class="nav-card" href="mood-farewell.html">
+        <div class="nav-card-emoji">🌅</div>
+        <div class="nav-card-top">
+          <div class="nav-card-title">Листи навздогад і прощання</div>
+          <span class="nav-card-arrow">→</span>
+        </div>
+        <div class="nav-card-desc">Качка з виводком на фрегаті, листи про порожнечу, звільнення й біль життя, запитання «навіщо» та прощання мореплавця</div>
+      </a>
+    </div>
+  </div>
+</div>
+
+<div class="sig"><div class="sig-line"></div><span class="sig-text">Est. 2026</span><div class="sig-line"></div></div>
+
+<script>
+const canvas=document.getElementById('stars'),ctx=canvas.getContext('2d');
+let W,H,stars=[],mx=0,my=0;
+function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight}
+resize();window.addEventListener('resize',()=>{resize();build()});
+function rand(a,b){return a+Math.random()*(b-a)}
+function build(){stars=[];const N=Math.floor(W*H/1800);for(let i=0;i<N;i++)stars.push({x:rand(0,W),y:rand(0,H),r:rand(.2,1.6),ts:rand(.004,.018),to:rand(0,Math.PI*2),b:rand(.3,1),col:Math.random()<.15?'#b9b7d6':Math.random()<.1?'#d7c9a4':'#b4bdd8',px:rand(.01,.06)})}
+build();
+document.addEventListener('mousemove',e=>{mx=(e.clientX/W-.5)*2;my=(e.clientY/H-.5)*2});
+let t=0;
+function draw(){ctx.clearRect(0,0,W,H);t+=.016;stars.forEach(s=>{const tw=.5+.5*Math.sin(t*s.ts*60+s.to),a=s.b*(.3+.7*tw),px=s.x+mx*s.px*W*.02,py=s.y+my*s.px*H*.02;ctx.beginPath();ctx.arc(px,py,s.r,0,Math.PI*2);ctx.fillStyle=s.col;ctx.globalAlpha=a;ctx.fill();ctx.globalAlpha=1});requestAnimationFrame(draw)}draw();
+function shootStar(){const el=document.createElement('div');el.className='shoot';const sx=rand(W*.1,W*.9),sy=rand(H*.05,H*.4),ang=rand(15,45),dist=rand(200,400),dur=rand(600,1000);el.style.cssText='left:'+sx+'px;top:'+sy+'px;';document.body.appendChild(el);const rad=ang*Math.PI/180;el.animate([{transform:'translate(0,0)',opacity:1},{transform:'translate('+dist*Math.cos(rad)+'px,'+dist*Math.sin(rad)+'px)',opacity:0}],{duration:dur,easing:'ease-in',fill:'forwards'}).onfinish=()=>el.remove()}
+function sched(){shootStar();setTimeout(sched,rand(4000,12000))}setTimeout(sched,3000);
+
+/* Animate cards on scroll */
+const observer=new IntersectionObserver((entries)=>{entries.forEach(e=>{if(e.isIntersecting){e.target.style.animationPlayState='running'}})},{threshold:.1});
+document.querySelectorAll('.nav-card').forEach(el=>{el.style.animationPlayState='paused';observer.observe(el)});
+</script>
+<script>/*sl-readv2*/(function(){try{if(!localStorage.getItem("sl-migrated-v2")){var rm=[];for(var i=0;i<localStorage.length;i++){var sk=localStorage.key(i);if(sk&&sk.indexOf("sl-read-")===0)rm.push(sk);}rm.forEach(function(sk){localStorage.removeItem(sk)});localStorage.setItem("sl-migrated-v2","1");}document.querySelectorAll("a.nav-card").forEach(function(c){var h=c.getAttribute("href");if(h&&localStorage.getItem("sl-read-"+h))c.classList.add("read");});}catch(e){}})();</script>
+<script src="nav-drawer.js" defer></script>
+<script src="lang.js" defer></script>
+</body>
+</html>
