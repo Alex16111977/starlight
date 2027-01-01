@@ -18,6 +18,13 @@ body{min-height:100vh;position:relative;overflow-x:hidden}
 .page-logo{font-size:24px;letter-spacing:.15em}
 .page-title{font-size:clamp(42px,8vw,68px);letter-spacing:.08em;text-align:center;margin-bottom:12px;line-height:1.2}
 .page-subtitle{text-align:center;font-size:12px;letter-spacing:.16em;color:rgba(52,58,94,.75);text-transform:uppercase;line-height:1.7;margin-bottom:32px}
+.vp-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin-bottom:18px;border-radius:999px;background:rgba(122,95,190,.13)}
+.vp-tab{display:flex;align-items:center;justify-content:center;min-height:44px;padding:8px;border-radius:999px;font-size:14px;font-weight:500;text-align:center;text-decoration:none;color:#4b4296}
+.vp-tab[aria-current="page"]{background:#fff;color:#242844;box-shadow:0 2px 10px rgba(52,58,94,.14)}
+.vp-grid.vp-mini .vp-tile{flex-direction:row;align-items:center;gap:10px;padding:12px}
+.vp-mini .vp-emoji{flex:none;font-size:24px}
+.vp-mini .vp-name{font-size:18px}
+.vp-mini .vp-meta{margin:0}
 .vp-search{display:block;width:100%;padding:13px 20px;border-radius:999px;border:1px solid rgba(122,95,190,.34);background:rgba(255,255,255,.8);font:300 16px 'Montserrat',sans-serif;color:#242844;outline:none}
 .vp-search:focus{border-color:#7a5fbe}
 .vp-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
@@ -113,26 +120,27 @@ body{min-height:100vh;position:relative;overflow-x:hidden}
   if (!D) return;
   var UI = {
     uk: { back: '← Назад', search: 'Пошук у вправах…', all: 'Усе', ex: 'Вправи', q: 'Запитання собі', random: '🎲 Випадкова вправа', again: '🎲 Ще одну',
-          root: 'Усі вправи', t: 'Теми', b: 'Книжки', s: 'Альберт Сафін', k: '3knowledge', star: 'Мої вправи',
+          root: 'Усі вправи', bySource: '📁 За уроками', byTopic: '🎯 За темами', topics: 'За темами', t: 'Розділи', b: 'Книжки', s: 'Альберт Сафін', k: '3knowledge', star: 'Мої вправи',
           go: 'Відкрити урок →', openAll: 'Відкрити всі', closeAll: 'Закрити всі', more: 'Показати ще', none: 'Нічого не знайдено',
           nostar: 'Натисни ☆ біля вправи — і вона з’явиться тут', save: 'Зберегти вправу',
-          n: { lesson: ['урок', 'уроки', 'уроків'], ex: ['вправа', 'вправи', 'вправ'], t: ['тема', 'теми', 'тем'], b: ['книжка', 'книжки', 'книжок'], saved: ['збережена', 'збережені', 'збережених'] } },
+          n: { lesson: ['урок', 'уроки', 'уроків'], ex: ['вправа', 'вправи', 'вправ'], t: ['розділ', 'розділи', 'розділів'], b: ['книжка', 'книжки', 'книжок'], saved: ['збережена', 'збережені', 'збережених'] } },
     de: { back: '← Zurück', search: 'In den Übungen suchen…', all: 'Alle', ex: 'Übungen', q: 'Fragen an dich', random: '🎲 Zufällige Übung', again: '🎲 Noch eine',
-          root: 'Alle Übungen', t: 'Themen', b: 'Bücher', s: 'Albert Safin', k: '3knowledge', star: 'Meine Übungen',
+          root: 'Alle Übungen', bySource: '📁 Nach Lektionen', byTopic: '🎯 Nach Themen', topics: 'Nach Themen', t: 'Rubriken', b: 'Bücher', s: 'Albert Safin', k: '3knowledge', star: 'Meine Übungen',
           go: 'Zur Lektion →', openAll: 'Alle öffnen', closeAll: 'Alle schließen', more: 'Mehr zeigen', none: 'Nichts gefunden',
           nostar: 'Tippe auf ☆ bei einer Übung – dann erscheint sie hier', save: 'Übung speichern',
-          n: { lesson: ['Lektion', 'Lektionen'], ex: ['Übung', 'Übungen'], t: ['Thema', 'Themen'], b: ['Buch', 'Bücher'], saved: ['gespeichert', 'gespeichert'] } }
+          n: { lesson: ['Lektion', 'Lektionen'], ex: ['Übung', 'Übungen'], t: ['Rubrik', 'Rubriken'], b: ['Buch', 'Bücher'], saved: ['gespeichert', 'gespeichert'] } }
   };
   var ICON = { t: '🧭', b: '📚', s: '🎬', k: '🌀' };
   var QUESTION = /^(запитай себе|питання|запитання|які запитання|перевір себе)/i;
   var KEY = 'sl-vpravy-stars', PAGE = 20;
-  var type = 'all', queries = {}, shown = PAGE, picked = null, de = null, loading = false, openBlocks = {}, scrolls = {};
+  var type = 'all', queries = {}, shown = PAGE, picked = null, de = null, loading = false, openBlocks = {}, scrolls = {}, pages = {}, onTopics = false;
   var stars = {};
   try { JSON.parse(localStorage.getItem(KEY) || '[]').forEach(function (k) { stars[k] = 1; }); } catch (e) {}
 
   var has = Object.prototype.hasOwnProperty;
   function hash(s) { for (var h = 5381, i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0; return h.toString(36); }
-  var items = [], bySlug = {}, hubAt = {};
+  var items = [], bySlug = {}, hubAt = {}, topicAt = {};
+  D.t.forEach(function (t, n) { topicAt[t[0]] = n; });
   D.h.forEach(function (h, n) { hubAt[h.s] = n; });
   D.l.forEach(function (l) {
     bySlug[l[0]] = l;
@@ -157,6 +165,7 @@ body{min-height:100vh;position:relative;overflow-x:hidden}
   function hubName(h) { return ger() ? h.d : h.t; }
   function hubSub(h) { return ger() ? h.v : h.u; }
   function blockName(h, i) { return h.b[i] ? h.b[i][ger() ? 1 : 0] : ''; }
+  function topicName(n) { return D.t[n][ger() ? 3 : 2]; }
   function title(l) { return ger() ? l[4] : l[3]; }
   function desc(l) { return ger() ? l[8] : l[7]; }
   function exercise(it) {
@@ -170,12 +179,15 @@ body{min-height:100vh;position:relative;overflow-x:hidden}
     if (p[0] === 'folder' && (p[1] === 't' || p[1] === 'b')) return { kind: 'folder', f: p[1], key: s, depth: 1 };
     if (p[0] === 'hub' && has.call(hubAt, p[1])) return { kind: 'hub', h: hubAt[p[1]], block: p[2], key: 'hub/' + p[1], depth: 2 };
     if (s === 'stars') return { kind: 'stars', key: s, depth: 1 };
+    if (s === 'temy') return { kind: 'topics', key: s, depth: 1 };
+    if (p[0] === 'tema' && has.call(topicAt, p[1])) return { kind: 'topic', t: topicAt[p[1]], key: s, depth: 2 };
     if (has.call(bySlug, s)) return { kind: 'lesson', l: bySlug[s], key: s, depth: 3 };
     return { kind: 'root', key: '', depth: 0 };
   }
   function scope(r) {
     if (r.kind === 'folder') return items.filter(function (it) { return it.h.f === r.f; });
     if (r.kind === 'hub') return items.filter(function (it) { return it.l[1] === r.h; });
+    if (r.kind === 'topic') return items.filter(function (it) { return it.l[9].indexOf(r.t) !== -1; });
     return items;
   }
   function query() { return (queries[route().key] || '').trim().toLowerCase().replace(/[’ʼ]/g, "'"); }
@@ -232,11 +244,12 @@ body{min-height:100vh;position:relative;overflow-x:hidden}
     a.appendChild(el('span', 'vp-meta', meta));
     return a;
   }
-  function row(part) {
+  function row(part, source) {
     var l = part[0].l, a = link('vp-lrow', l[0]), mid = el('span', 'vp-mid');
     a.appendChild(el('span', 'vp-emoji', l[2]));
     mid.appendChild(el('span', 'vp-name', title(l)));
-    if (desc(l)) mid.appendChild(el('span', 'vp-sub', desc(l)));
+    var sub = (source ? [hubName(part[0].h)] : []).concat(desc(l) || []).join(' · ');
+    if (sub) mid.appendChild(el('span', 'vp-sub', sub));
     a.appendChild(mid);
     a.appendChild(el('span', 'vp-meta', plural(part.length, T().n.ex)));
     return a;
@@ -272,15 +285,15 @@ body{min-height:100vh;position:relative;overflow-x:hidden}
     part.forEach(function (it) { box.appendChild(card(it, 0, opened)); });
     return box;
   }
-  function lessonList(list) {
-    var parts = byLesson(list);
-    parts.slice(0, shown).forEach(function (part) { view.appendChild(lessonBlock(part)); });
+  function page(parts, make) {
+    parts.slice(0, shown).forEach(function (part) { view.appendChild(make(part)); });
     if (parts.length > shown) {
       var wrap = el('div', 'vp-row');
       wrap.appendChild(button('vp-btn', T().more, function () { shown += PAGE; draw(); }));
       view.appendChild(wrap);
     }
   }
+  function lessonList(list) { page(byLesson(list), function (part) { return lessonBlock(part); }); }
 
   /* ---------- the screens ---------- */
   function rootScreen(pool) {
@@ -355,10 +368,35 @@ body{min-height:100vh;position:relative;overflow-x:hidden}
     if (list.length) lessonList(list);
     else view.appendChild(el('div', 'vp-empty', T().nostar));
   }
+  function topicsScreen(pool) {
+    D.g.forEach(function (g, gi) {
+      var grid = el('div', 'vp-grid vp-mini');
+      D.t.forEach(function (t, n) {
+        var num = t[4] === gi ? pool.filter(function (it) { return it.l[9].indexOf(n) !== -1; }).length : 0;
+        if (!num) return;
+        var a = link('vp-tile', 'tema/' + t[0]), mid = el('span', 'vp-mid');
+        a.appendChild(el('span', 'vp-emoji', t[1]));
+        mid.appendChild(el('span', 'vp-name', topicName(n)));
+        mid.appendChild(el('span', 'vp-meta', plural(num, T().n.ex)));
+        a.appendChild(mid);
+        grid.appendChild(a);
+      });
+      if (!grid.firstChild) return;
+      view.appendChild(el('div', 'vp-label', g[ger() ? 1 : 0]));
+      view.appendChild(grid);
+    });
+  }
+  /* lessons that are mainly about the topic come first, then the ones that only touch it */
+  function topicScreen(r, pool) {
+    var main = [], more = [];
+    byLesson(pool).forEach(function (part) { (part[0].l[9][0] === r.t ? main : more).push(part); });
+    page(main.concat(more), function (part) { return row(part, true); });
+  }
   /* one step back: close the random one or the search, else the screen before, else the folder above */
   function above(r) {
     if (r.kind === 'lesson') { var h = D.h[r.l[1]]; return 'hub/' + h.s + (h.b.length > 1 ? '/' + r.l[6] : ''); }
     if (r.kind === 'hub') { var f = D.h[r.h].f; return f === 't' || f === 'b' ? 'folder/' + f : ''; }
+    if (r.kind === 'topic') return 'temy';
     return '';
   }
   function goBack() {
@@ -369,7 +407,7 @@ body{min-height:100vh;position:relative;overflow-x:hidden}
     else location.hash = above(r);
   }
   function drawBack(r) {
-    var needed = r.kind !== 'root' || !!query() || !!picked;
+    var needed = (r.kind !== 'root' && r.kind !== 'topics') || !!query() || !!picked;
     [back, fab].forEach(function (b) { b.textContent = T().back; });
     back.hidden = !needed;
     if (!needed) fab.classList.remove('show');
@@ -378,6 +416,11 @@ body{min-height:100vh;position:relative;overflow-x:hidden}
     var r = route();
     view.textContent = '';
     drawBack(r);
+    if (r.kind !== 'lesson') onTopics = r.kind === 'topics' || r.kind === 'topic';
+    [[tabA, T().bySource, !onTopics], [tabB, T().byTopic, onTopics]].forEach(function (t) {
+      t[0].textContent = t[1];
+      if (t[2]) t[0].setAttribute('aria-current', 'page'); else t[0].removeAttribute('aria-current');
+    });
     tools.hidden = r.kind === 'lesson' || r.kind === 'stars';
     if (r.kind === 'lesson') return lessonScreen(r.l);
     if (r.kind === 'stars') return starScreen();
@@ -387,6 +430,10 @@ body{min-height:100vh;position:relative;overflow-x:hidden}
       var h = D.h[r.h];
       view.appendChild(crumbs(path(h).slice(0, -1).concat([[hubName(h), null]])));
       view.appendChild(top(h.e, hubName(h), hubSub(h)));
+    }
+    if (r.kind === 'topic') {
+      view.appendChild(crumbs([[T().topics, 'temy'], [topicName(r.t), null]]));
+      view.appendChild(top(D.t[r.t][1], topicName(r.t), D.g[D.t[r.t][4]][ger() ? 1 : 0]));
     }
     if (picked) {
       var box = el('div', 'vp-random'), again = el('div', 'vp-row');
@@ -402,6 +449,8 @@ body{min-height:100vh;position:relative;overflow-x:hidden}
     }
     if (r.kind === 'folder') folderScreen(r.f, pool);
     else if (r.kind === 'hub') hubScreen(r, pool);
+    else if (r.kind === 'topics') topicsScreen(pool);
+    else if (r.kind === 'topic') topicScreen(r, pool);
     else rootScreen(pool);
   }
   function random() {
@@ -417,6 +466,9 @@ body{min-height:100vh;position:relative;overflow-x:hidden}
 
   var tools = el('div'), search = el('input', 'vp-search'), chips = el('div', 'vp-row'), view = el('div', 'vp-view');
   var back = button('vp-back', '', goBack), fab = button('vp-back vp-fab', '', goBack);
+  var tabs = el('nav', 'vp-tabs'), tabA = link('vp-tab', ''), tabB = link('vp-tab', 'temy');
+  tabs.appendChild(tabA); tabs.appendChild(tabB);
+  app.appendChild(tabs);
   app.appendChild(back); document.body.appendChild(fab);
   /* the floating copy shows up once the one at the top has scrolled away */
   if (window.IntersectionObserver) new IntersectionObserver(function (seen) {
@@ -466,8 +518,9 @@ body{min-height:100vh;position:relative;overflow-x:hidden}
     step = history.state.vp;
     var r = route(), up = r.depth < depth;
     scrolls[at] = window.pageYOffset;
+    pages[at] = shown;
     at = location.hash; depth = r.depth;
-    picked = null; shown = PAGE;
+    picked = null; shown = (up && pages[at]) || PAGE;
     render();
     window.scrollTo(0, up ? scrolls[at] || 0 : 0);
   });
